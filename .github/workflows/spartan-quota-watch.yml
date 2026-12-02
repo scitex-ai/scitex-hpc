@@ -14,11 +14,18 @@
 # (red scheduled run) and opens/updates a pinned-title GitHub issue via the REST
 # API (curl + GITHUB_TOKEN; no gh-CLI dependency on the runner). Recovery runs
 # comment + close the issue.
+#
+# SCHEDULE DISABLED 2026-12-03. No runner carries the `spartan-cpu` label
+# (Spartan CI was stopped by operator ruling on 2026-08-05). The last
+# successful run was 2026-09-28; every scheduled run after it queued for a
+# label no machine serves and was cancelled (176 runs). Those runs only added
+# noise to the org queue. No open card plans to restore a Spartan runner. To
+# bring the alarm back, register a runner with this label first, then restore:
+#   schedule:
+#     - cron: "17 */6 * * *" # every 6h (17min offset avoids top-of-hour load)
 name: spartan-quota-watch
 
 on:
-  schedule:
-    - cron: "17 */6 * * *" # every 6h (17min offset avoids top-of-hour load)
   workflow_dispatch: {}
 
 permissions:

@@ -6,7 +6,18 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.9.2] - 2026-11-28
+## [0.9.3] - 2026-12-07
+
+### Fixed
+
+- Grid Engine submissions are accepted by sites that reject `qsub -C ''`
+  (TSUBAME 4.0: "Script length does not match declared length"). Embedded
+  directives are still disabled: each submission passes a fresh, unpredictable
+  `-C` prefix, and the plan is refused if any line of the generated job script
+  contains it, so workload text can never become a scheduler option (#136).
+- `status()` works on TSUBAME 4.0, whose `qstat` refuses `-xml`: the plain
+  `qstat` table is read instead (running, queued; other states are reported as
+  unknown and the accounting record decides) (#136).
 
 ### Fixed
 

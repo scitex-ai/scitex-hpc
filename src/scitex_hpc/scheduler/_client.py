@@ -11,9 +11,9 @@ from scitex_ssh import exec_remote
 from ._models import BatchRequest, HostProfile, JobHandle, JobState, JobStatus
 from ._plan import SubmissionPlan, login_command, plan_job
 from ._states import (
-    grid_engine_queue_text,
     grid_engine_accounting,
     grid_engine_queue,
+    grid_engine_queue_text,
     slurm_accounting,
     slurm_queue,
 )

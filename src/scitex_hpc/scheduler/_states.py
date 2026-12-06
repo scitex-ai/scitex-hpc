@@ -82,6 +82,29 @@ def grid_engine_queue(text: str, job_id: str) -> JobStatus | None:
     return None
 
 
+def grid_engine_queue_text(text: str, job_id: str) -> JobStatus | None:
+    """Plain ``qstat`` table, for sites whose qstat refuses ``-xml`` (TSUBAME 4.0).
+
+    Rows are ``job-ID prior name user state submit/start-date time queue ...``;
+    header and separator lines never start with a job number.
+    """
+    if len(text.encode("utf-8")) > 2 * 1024 * 1024:
+        raise ValueError("Scheduler output exceeds the bounded status response size")
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) < 5 or fields[0] != job_id:
+            continue
+        native = fields[4]
+        if native in ("r", "t", "Rr", "Rt"):
+            state = JobState.RUNNING
+        elif native in ("qw", "hqw", "hRqw"):
+            state = JobState.QUEUED
+        else:
+            state = JobState.UNKNOWN
+        return JobStatus(state, native)
+    return None
+
+
 def grid_engine_accounting(text: str, job_id: str) -> JobStatus:
     records = re.split(r"(?m)^=+\s*$", text)
     for record in records:

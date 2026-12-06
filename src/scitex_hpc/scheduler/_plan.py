@@ -8,6 +8,14 @@ from dataclasses import dataclass
 from ._models import BatchRequest, HostProfile, identifier
 
 
+# Grid Engine reads "#$" lines of a job script as qsub options. A prefix that no
+# line of the generated script can start with disables that, so workload text
+# can never become a scheduler option. It must not be empty: TSUBAME 4.0's Grid
+# Engine rejects ``-C ''`` with a script on stdin ("Script length does not match
+# declared length"), observed 2026-12-06.
+GRID_ENGINE_NO_DIRECTIVE_PREFIX = "#SCITEX_HPC_NO_DIRECTIVES"
+
+
 def path_argument(path: str) -> str:
     # Preserve home expansion without evaluating characters in the path.
     return (
@@ -102,7 +110,7 @@ def plan_job(profile: HostProfile, spec: BatchRequest, *, name: str) -> Submissi
             "-clear",
             "-terse",
             "-C",
-            "",
+            GRID_ENGINE_NO_DIRECTIVE_PREFIX,
             "-S",
             "/bin/bash",
             "-cwd",

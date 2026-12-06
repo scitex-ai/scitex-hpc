@@ -157,7 +157,7 @@ def test_grid_engine_disables_embedded_directives_and_request_defaults(submissio
         else (args[0], args[1])
     )
     expected = (
-        ("-clear", "")
+        ("-clear", "#SCITEX_HPC_NO_DIRECTIVES")
         if case["scheduler"] == "grid-engine"
         else ("--parsable", "--nodes=1")
     )
@@ -343,3 +343,19 @@ def test_slurm_does_not_apply_grid_engine_log_path_restrictions():
     plan = client.plan(BatchRequest(("hostname",), "/work/a,b:c"))
     # Assert
     assert plan.stdout_path.startswith("/work/a,b:c/")
+
+
+def test_grid_engine_directive_prefix_is_never_empty_and_matches_no_script_line(
+    submission_case,
+):
+    # Arrange
+    case = submission_case
+    if case["scheduler"] != "grid-engine":
+        return
+    args = case["captured"]["args"]
+    prefix = args[args.index("-C") + 1]
+    script_lines = case["captured"].get("script", "").splitlines()
+    # Act
+    actual = (bool(prefix), any(line.startswith(prefix) for line in script_lines))
+    # Assert
+    assert actual == (True, False)

@@ -13,6 +13,7 @@ from ._plan import SubmissionPlan, login_command, plan_job
 from ._states import (
     grid_engine_accounting,
     grid_engine_queue,
+    grid_engine_queue_text,
     slurm_accounting,
     slurm_queue,
 )
@@ -126,9 +127,15 @@ class ComputeClient:
                 queue.append(f"--clusters={job.cluster}")
                 accounting.append(f"--clusters={job.cluster}")
         else:
-            queue = ["qstat", "-xml"]
             accounting = ["qacct", "-j", job.native_id]
-            read_queue, read_accounting = grid_engine_queue, grid_engine_accounting
+            if self.profile.dialect == "tsubame":
+                # TSUBAME 4.0's qstat answers "xml format does not support" (2026-12-06).
+                queue = ["qstat"]
+                read_queue = grid_engine_queue_text
+            else:
+                queue = ["qstat", "-xml"]
+                read_queue = grid_engine_queue
+            read_accounting = grid_engine_accounting
         try:
             result = self._runner(job.host, login_command(shlex.join(queue)))
             if result.returncode:

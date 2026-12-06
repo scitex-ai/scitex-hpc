@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -15,6 +16,8 @@ from scitex_hpc.scheduler import (
     JobHandle,
     ResourceBundle,
 )
+from scitex_hpc.scheduler import _plan
+from scitex_hpc.scheduler._plan import check_grid_engine_directives
 
 
 def no_transport(*_):
@@ -157,7 +160,7 @@ def test_grid_engine_disables_embedded_directives_and_request_defaults(submissio
         else (args[0], args[1])
     )
     expected = (
-        ("-clear", "")
+        ("-clear", case["plan"].directive_prefix)
         if case["scheduler"] == "grid-engine"
         else ("--parsable", "--nodes=1")
     )
@@ -343,3 +346,132 @@ def test_slurm_does_not_apply_grid_engine_log_path_restrictions():
     plan = client.plan(BatchRequest(("hostname",), "/work/a,b:c"))
     # Assert
     assert plan.stdout_path.startswith("/work/a,b:c/")
+
+
+def test_grid_engine_directive_prefix_is_never_empty_and_matches_no_script_line(
+    submission_case,
+):
+    # Arrange
+    case = submission_case
+    if case["scheduler"] != "grid-engine":
+        return
+    args = case["captured"]["args"]
+    prefix = args[args.index("-C") + 1]
+    script_lines = case["captured"].get("script", "").splitlines()
+    # Act
+    actual = (bool(prefix), any(line.startswith(prefix) for line in script_lines))
+    # Assert
+    assert actual == (True, False)
+
+
+def _grid_engine_client(runner=None):
+    profile = HostProfile(
+        "example",
+        "grid-engine",
+        account="test",
+        dialect="tsubame",
+        bundle=ResourceBundle("test", 4, 8192),
+    )
+    return ComputeClient(profile, runner=runner)
+
+
+def _submitted_script(plan):
+    words = shlex.split(shlex.split(plan.command)[2])
+    return words[words.index("printf") + 2]
+
+
+def test_grid_engine_directive_prefix_is_drawn_fresh_for_every_plan():
+    # Arrange
+    client = _grid_engine_client(runner=no_transport)
+    spec = BatchRequest(("hostname",), "/work")
+    # Act
+    prefixes = {client.plan(spec).directive_prefix for _ in range(3)}
+    # Assert
+    assert len(prefixes) == 3 and all(
+        re.fullmatch(r"#SCITEX_HPC_[0-9a-f]{32}", p) for p in prefixes
+    )
+
+
+def test_grid_engine_plan_passes_its_own_prefix_to_qsub():
+    # Arrange
+    client = _grid_engine_client(runner=no_transport)
+    # Act
+    plan = client.plan(BatchRequest(("hostname",), "/work"))
+    words = shlex.split(shlex.split(plan.command)[2])
+    # Assert
+    assert words[words.index("-C") + 1] == plan.directive_prefix
+
+
+def test_directive_like_workload_lines_never_match_the_plan_prefix():
+    # Arrange
+    text = "\n".join(
+        [
+            "x",
+            "#$ -t 1-99",
+            "#$-l gpu=8",
+            "#SCITEX_HPC_NO_DIRECTIVES -l gpu=8",
+            "#SCITEX_HPC_ -q other",
+            "#SCITEX_HPC_0123456789abcdef0123456789abcdef -q other",
+        ]
+    )
+    client = _grid_engine_client(runner=no_transport)
+    # Act
+    plan = client.plan(BatchRequest(("echo", text), "/work"))
+    matching = [
+        line
+        for line in _submitted_script(plan).splitlines()
+        if line.startswith(plan.directive_prefix)
+    ]
+    # Assert
+    assert matching == []
+
+
+def test_workload_containing_the_plan_prefix_is_refused():
+    # Arrange
+    prefix = "#SCITEX_HPC_" + "0" * 32
+    profile = _grid_engine_client().profile
+    spec = BatchRequest(("echo", "x\n" + prefix + " -l gpu=8"), "/work")
+    # Act
+    plan = _plan.plan_job
+    # Assert
+    with pytest.raises(ValueError, match="Refusing to submit"):
+        plan(profile, spec, name="safe123", directive_prefix=prefix)
+
+
+@pytest.mark.parametrize(
+    "script, expected",
+    [
+        ("#!/bin/bash\n#P -l x=1\nexec true\n", ()),
+        ("#!/bin/bash\nexec true\n", ("#P -l x=1",)),
+        ("#!/bin/bash\n#P -l x=1\n#P -l y=2\n", ("#P -l x=1",)),
+        ("#!/bin/bash\necho '#P -l x=1'\n", ()),
+    ],
+)
+def test_directive_block_must_equal_what_the_planner_produced(script, expected):
+    # Arrange
+    prefix = "#P"
+    # Act
+    check = check_grid_engine_directives
+    # Assert
+    with pytest.raises(ValueError, match="Refusing to submit"):
+        check(script, prefix, expected)
+
+
+def test_directive_block_equal_to_the_planned_block_is_accepted():
+    # Arrange
+    script = "#!/bin/bash\n#P -l x=1\nexec true\n"
+    # Act
+    result = check_grid_engine_directives(script, "#P", ("#P -l x=1",))
+    # Assert
+    assert result is None
+
+
+@pytest.mark.parametrize("prefix", ["", " "])
+def test_empty_directive_prefix_is_refused(prefix):
+    # Arrange
+    script = "#!/bin/bash\nexec true\n"
+    # Act
+    check = check_grid_engine_directives
+    # Assert
+    with pytest.raises(ValueError, match="non-empty"):
+        check(script, prefix)

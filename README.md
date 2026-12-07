@@ -158,6 +158,58 @@ scitex-hpc lease cancel dev-pool
 
 </details>
 
+## Installing the gate (forced command)
+
+`scitex-hpc gate` lets an SSH key run TSUBAME job actions (`submit`, `status`,
+`fetch`, `cancel`, `push-code`, `tunnel`, `help`) on the host that holds the
+cluster credentials, and never gives that key a shell. The workflow uses three
+keys in `~/.ssh/authorized_keys` on that host, one line each; only the gate key
+may forward a port:
+
+```text
+# gate key: job verbs + one tunnel port
+restrict,port-forwarding,command="/home/USER/.venv/bin/scitex-hpc gate --config /home/USER/.scitex/hpc/gate.yaml",from="127.0.0.1,::1",permitopen="127.0.0.1:18780" ssh-ed25519 AAAA... agent-gate@host
+# id_mesh: file sync only (rrsync; reference)
+restrict,command="/usr/bin/rrsync /home/USER/proj/affairs",from="127.0.0.1,::1" ssh-ed25519 AAAA... id_mesh@host
+# code-sync key: job code into the copy that push-code sends
+restrict,command="/usr/bin/rrsync /home/USER/proj/scitex-on-tsubame-copy",from="127.0.0.1,::1" ssh-ed25519 AAAA... agent-code@host
+```
+
+```yaml
+# ~/.scitex/hpc/gate.yaml  (chmod 600; missing or invalid means every request is refused)
+allowed_profiles: [tsubame]
+handle_dir: ~/.scitex/hpc/gate/handles     # this and every dir below: owned by you, chmod 700
+spec_dirs: [~/.scitex/hpc/gate/specs]
+fetch_dirs: [~/.scitex/hpc/gate/results]
+allow_stdin_spec: false                    # the default; true lets 'submit --spec -' run any program
+tunnel_port: 18780
+max_tunnel_seconds: 3600
+log_path: ~/.scitex/hpc/gate/gate.log
+profiles:
+  tsubame:
+    code_src: ~/proj/scitex-on-tsubame-copy
+    code_dst: ~/proj/scitex-on-tsubame
+    code_excludes: [data/, outputs, .git]
+    code_delete: false
+    post_fetch_chgrp: tsubame-users        # TSUBAME project group quota is 0 GB
+```
+
+On the agent host, give each new key its own `Host` alias with
+`IdentitiesOnly yes` (for example `scitex-gate` and `scitex-code-sync`), so ssh
+never falls back to `id_mesh`. Then `rsync -a ./ scitex-code-sync:` followed by
+`ssh scitex-gate push-code --profile tsubame` puts job code on TSUBAME.
+
+`from=` is loopback because the host is reached through a Cloudflare Tunnel:
+`cloudflared` connects to sshd from localhost. `restrict` turns off forwarding,
+`port-forwarding` turns it back on, and `permitopen` limits local forwards to
+the one tunnel port. `port-forwarding` also re-enables remote (`-R`) forwards,
+so the host's `sshd_config` needs `AllowTcpForwarding local`. `ssh -N -L`
+reaches port 18780 without running the gate, so that port must serve only the
+gate/relay service. The gate restricts what the key can do. Who can reach the
+tunnel at all is decided by the Cloudflare Access policy. The full guide,
+including the install checklist, client `~/.ssh/config` and the threat model,
+is in [docs/sphinx/gate.md](docs/sphinx/gate.md).
+
 ## Defaults & overrides
 
 Every `JobConfig` field has a `SCITEX_HPC_*` env-var override:

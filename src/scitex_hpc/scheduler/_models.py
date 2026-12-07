@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
@@ -17,6 +18,18 @@ def identifier(value: str, field: str) -> str:
         r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", value
     ):
         raise ValueError(f"{field} must be a simple nonempty identifier")
+    return value
+
+
+_GROUP_NAME = re.compile(r"[a-z_][a-z0-9_-]{0,31}")
+
+
+def group_name(value: str, field: str) -> str:
+    """A POSIX-portable Unix group name (lowercase, <= 32 chars, no leading '-')."""
+    if not isinstance(value, str) or not _GROUP_NAME.fullmatch(value):
+        raise ValueError(
+            f"{field} must be a Unix group name matching [a-z_][a-z0-9_-]{{0,31}}"
+        )
     return value
 
 
@@ -149,6 +162,15 @@ class BatchRequest:
         for field in ("cpus", "memory_mib", "walltime_seconds"):
             positive(getattr(self, field), field)
         positive(self.gpus, "gpus", minimum=0)
+
+
+def batch_request_from_json(text: str) -> BatchRequest:
+    """Parse the portable BatchRequest JSON used by the CLI and the SSH gate."""
+    data = json.loads(text)
+    if not isinstance(data, dict) or not isinstance(data.get("argv"), list):
+        raise ValueError("Job JSON must be a mapping containing an argv array")
+    data["argv"] = tuple(data["argv"])
+    return BatchRequest(**data)
 
 
 @dataclass(frozen=True)

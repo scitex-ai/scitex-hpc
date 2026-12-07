@@ -9,6 +9,7 @@ Generic SLURM dispatch (srun, sbatch, sync, poll, fetch) for the SciTeX ecosyste
 
    api
    cli_reference
+   gate
 
 Indices and tables
 ==================

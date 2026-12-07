@@ -158,6 +158,37 @@ scitex-hpc lease cancel dev-pool
 
 </details>
 
+## Installing the gate (forced command)
+
+`scitex-hpc gate` lets an SSH key run TSUBAME job actions (`submit`, `status`,
+`fetch`, `cancel`, `tunnel`, `help`) on the host that holds the cluster
+credentials, and never gives that key a shell. Install it as a forced command,
+on one line in `~/.ssh/authorized_keys`:
+
+```text
+restrict,port-forwarding,command="/home/USER/.venv/bin/scitex-hpc gate --config /home/USER/.scitex/hpc/gate.yaml",from="127.0.0.1,::1",permitopen="127.0.0.1:18780" ssh-ed25519 AAAA... agent@host
+```
+
+```yaml
+# ~/.scitex/hpc/gate.yaml  (chmod 600; missing or invalid means every request is refused)
+allowed_profiles: [tsubame]
+handle_dir: ~/.scitex/hpc/gate/handles
+spec_dirs: [~/.scitex/hpc/gate/specs]
+fetch_dirs: [~/.scitex/hpc/gate/results]
+allow_stdin_spec: true
+tunnel_port: 18780
+max_tunnel_seconds: 3600
+log_path: ~/.scitex/hpc/gate/gate.log
+```
+
+`from=` is loopback because the host is reached through a Cloudflare Tunnel:
+`cloudflared` connects to sshd from localhost. `restrict` turns off forwarding,
+`port-forwarding` turns it back on, and `permitopen` limits it to the one
+tunnel port. The gate restricts what the key can do. Who can reach the tunnel
+at all is decided by the Cloudflare Access policy. The full guide, including
+the threat model, is in
+[docs/sphinx/gate.md](docs/sphinx/gate.md).
+
 ## Defaults & overrides
 
 Every `JobConfig` field has a `SCITEX_HPC_*` env-var override:

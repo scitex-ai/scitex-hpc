@@ -10,3 +10,8 @@ nouns:
   # abbreviation (high-performance computing), absent from Moby POS.
   - hpc
   - walltime
+intransitive_verbs:
+  # why: `scitex-hpc gate` is an SSH forced-command entry point that acts as
+  # the gate for one request read from SSH_ORIGINAL_COMMAND; it takes no
+  # object, and authorized_keys lines name it as exactly `scitex-hpc gate`.
+  - gate

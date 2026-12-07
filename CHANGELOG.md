@@ -6,6 +6,21 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `scitex-hpc gate`: an SSH forced-command entry point (`authorized_keys`
+  `command="scitex-hpc gate"`). It reads `SSH_ORIGINAL_COMMAND`, splits it with
+  `shlex` (never a shell), and allows only `submit`, `status`, `fetch`,
+  `cancel`, `tunnel` and `help`, with profile and directory allowlists from
+  `gate.yaml`. It refuses everything else with exit 2, fails closed on missing
+  or invalid config, and writes one JSON audit line per invocation to a 0600
+  log. See "Installing the gate (forced command)" in the docs.
+
+### Fixed
+
+- `python -m scitex_hpc` now exits with the command's exit code (it always
+  exited 0).
+
 ## [0.9.3] - 2026-12-07
 
 ### Fixed

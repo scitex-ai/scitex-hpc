@@ -24,6 +24,7 @@ PKG = "scitex-hpc"
 
 COMMAND_CATEGORIES = [
     ("Compute", ["compute"]),
+    ("SSH gate", ["gate"]),
     ("Leases", ["lease"]),
     ("CI runners", ["ci-runners"]),
     ("Login-node guard", ["sentinel"]),
@@ -144,6 +145,7 @@ from ._compute import compute as _compute  # noqa: E402
 from ._deploy_audit import audit_deploys_cmd as _audit_deploys_cmd  # noqa: E402
 from ._deprecated_group import deprecated_alias_group  # noqa: E402
 from ._dev import dev as _dev_grp  # noqa: E402
+from ._gate import gate as _gate_cmd  # noqa: E402
 from ._liveness import liveness as _liveness_grp  # noqa: E402
 from ._login_guard import login_guard as _login_guard_grp  # noqa: E402
 from ._mcp_commands import mcp_group as _mcp_group  # noqa: E402
@@ -168,6 +170,7 @@ cli.add_command(_reservations_alias)
 cli.add_command(_list_python_apis)
 cli.add_command(_mcp_group)
 cli.add_command(_compute)
+cli.add_command(_gate_cmd)
 
 # §13 (operator directive, doctrine 20_dev-commands.md): self-maintenance
 # surfaces mount under ONE `dev` group, so the top level reads as the domain

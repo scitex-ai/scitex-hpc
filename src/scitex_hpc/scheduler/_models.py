@@ -26,17 +26,17 @@ def positive(value: int, field: str, *, minimum: int = 1) -> int:
     return value
 
 
-def remote_path(value: str) -> str:
+def remote_path(value: str, field: str = "working_directory") -> str:
     if not isinstance(value, str) or not value or any(ord(c) < 32 for c in value):
         raise ValueError(
-            "working_directory must be a nonempty remote path without control characters"
+            f"{field} must be a nonempty remote path without control characters"
         )
     if (
         not (value.startswith("/") or value.startswith("~/"))
         or ".." in PurePosixPath(value).parts
     ):
         raise ValueError(
-            "working_directory must be absolute or home-relative, without '..'"
+            f"{field} must be absolute or home-relative, without '..'"
         )
     return value
 
@@ -161,9 +161,17 @@ class JobHandle:
     scheduler: str
     native_id: str
     cluster: str | None = None
+    # Scheduler log-path templates from the submission plan ("$JOB_ID" for Grid
+    # Engine, "%j" for Slurm). Optional so handles saved before 0.9.4 still load.
+    stdout_path: str | None = None
+    stderr_path: str | None = None
 
     def __post_init__(self):
         identifier(self.host, "host SSH alias")
+        for field in ("stdout_path", "stderr_path"):
+            value = getattr(self, field)
+            if value is not None:
+                remote_path(value, field)
         if self.scheduler not in ("slurm", "grid-engine"):
             raise ValueError("unsupported scheduler")
         if not isinstance(self.native_id, str) or not re.fullmatch(
@@ -176,6 +184,26 @@ class JobHandle:
             identifier(self.cluster, "Slurm cluster")
             if self.scheduler != "slurm":
                 raise ValueError("cluster is only meaningful for Slurm job handles")
+
+
+@dataclass(frozen=True)
+class JobLogs:
+    """Tail of a job's scheduler stdout/stderr; None means not written yet."""
+
+    stdout: str | None
+    stderr: str | None
+    stdout_bytes: int | None
+    stderr_bytes: int | None
+    max_bytes: int
+    stdout_path: str | None = None
+    stderr_path: str | None = None
+
+    @property
+    def truncated(self) -> bool:
+        return any(
+            size is not None and size > self.max_bytes
+            for size in (self.stdout_bytes, self.stderr_bytes)
+        )
 
 
 class JobState(str, Enum):

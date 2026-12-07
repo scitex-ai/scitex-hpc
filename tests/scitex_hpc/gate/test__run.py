@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import stat
 from dataclasses import dataclass
 
@@ -247,7 +248,6 @@ def test_audit_log_is_created_private(gate_env):
 
 def test_audit_log_that_was_loosened_is_tightened_to_0600(gate_env):
     # Arrange
-    gate_env.log.parent.mkdir(parents=True, exist_ok=True)
     gate_env.log.write_text("")
     gate_env.log.chmod(0o644)
     # Act
@@ -269,7 +269,7 @@ def test_missing_config_refuses_even_help(tmp_path):
 
 def test_unwritable_audit_log_refuses_the_request(gate_env):
     # Arrange: the log path is a directory, so it cannot be opened for append
-    gate_env.log.mkdir(parents=True)
+    gate_env.log.mkdir()
     # Act
     outcome = gate(gate_env, "help")
     # Assert
@@ -280,7 +280,6 @@ def test_symlink_at_the_log_path_is_refused_not_followed(gate_env):
     # Arrange
     target = gate_env.root / "elsewhere.log"
     target.write_text("")
-    gate_env.log.parent.mkdir(parents=True)
     gate_env.log.symlink_to(target)
     # Act
     outcome = gate(gate_env, "help")
@@ -288,10 +287,10 @@ def test_symlink_at_the_log_path_is_refused_not_followed(gate_env):
     assert (outcome.code, target.read_text()) == (2, "")
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason="root ignores directory modes")
 def test_submitted_job_id_survives_a_handle_storage_failure(gate_env):
-    # Arrange: handle_dir is a file, so storing the handle fails after submit
-    gate_env.handle_dir.rmdir()
-    gate_env.handle_dir.write_text("")
+    # Arrange: handle_dir is read-only, so storing the handle fails after submit
+    gate_env.handle_dir.chmod(0o500)
     transport = Transport(Result("31337\n"))
     # Act
     outcome = gate(gate_env, "submit --profile tsubame --spec job.json", transport)

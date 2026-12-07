@@ -188,12 +188,65 @@ def fetch(request, config, *, stdout, client_factory, syncer, record) -> int:
     )
     if getattr(result, "returncode", 1):
         raise RuntimeError("Result transfer did not complete; nothing is verified")
+    group = config.profile_policy(request.profile).post_fetch_chgrp
+    if group:
+        # The results are already local; a chgrp failure is still exit 1, so
+        # the caller knows the remote files may count against the wrong quota.
+        record["chgrp"] = {"group": group, "done": False}
+        client.change_group(working_directory, group)
+        record["chgrp"]["done"] = True
     stdout.write(
         json.dumps(
             {
                 "job": asdict(job),
                 "remote_dir": working_directory,
                 "dest": str(request.dest),
+                "chgrp": group,
+            }
+        )
+        + "\n"
+    )
+    return 0
+
+
+def push_code(request, config, *, stdout, client_factory, syncer, record) -> int:
+    """rsync the profile's configured ``code_src`` to ``code_dst`` on its host.
+
+    Both ends come from gate.yaml; the client names only the profile.
+    """
+    policy = config.profile_policy(request.profile)
+    client = client_factory(request.profile, config)
+    # rsync resolves a relative remote path against the login home directory.
+    dst = policy.code_dst
+    remote = (dst[2:] if dst.startswith("~/") else dst).rstrip("/") + "/"
+    record["push_code"] = {
+        "src": str(policy.code_src),
+        "dst": dst,
+        "delete": policy.code_delete,
+        "excludes": list(policy.code_excludes),
+    }
+    result = syncer(
+        client.profile.host,
+        str(policy.code_src) + "/",
+        remote,
+        direction="push",
+        exclude=policy.code_excludes,
+        delete=policy.code_delete,
+        # Skip symlinks that point outside code_src, so a link planted in the
+        # laptop copy cannot carry a reference to the laptop's other files.
+        extra_opts=("--safe-links",),
+    )
+    if getattr(result, "returncode", 1):
+        raise RuntimeError(
+            "Code transfer did not complete; the cluster copy may be partial"
+        )
+    stdout.write(
+        json.dumps(
+            {
+                "profile": request.profile,
+                "host": client.profile.host,
+                "code_dst": dst,
+                "delete": policy.code_delete,
             }
         )
         + "\n"
@@ -262,6 +315,7 @@ def help_text(config: GateConfig) -> str:
         "status": "status --profile P --job-handle H",
         "fetch": "fetch --profile P --job-handle H [--dest D]   (D under fetch_dirs)",
         "cancel": "cancel --profile P --job-handle H",
+        "push-code": "push-code --profile P   (rsync the profile's code_src to code_dst)",
         "tunnel": f"tunnel   (hold the 127.0.0.1:{config.tunnel_port} forward open, <= {config.max_tunnel_seconds}s)",
         "help": "help",
     }

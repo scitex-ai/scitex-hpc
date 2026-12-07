@@ -30,6 +30,7 @@ VERBS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "status": (("--profile", "--job-handle"), ()),
     "fetch": (("--profile", "--job-handle"), ("--dest",)),
     "cancel": (("--profile", "--job-handle"), ()),
+    "push-code": (("--profile",), ()),
     "tunnel": ((), ()),
     "help": ((), ()),
 }
@@ -157,6 +158,15 @@ def authorize(request: GateRequest, config: GateConfig) -> AuthorizedRequest:
     profile = opts["--profile"]
     if profile not in config.allowed_profiles:
         raise GateRefusal(f"profile {profile!r} is not in the gate allowlist")
+    if verb == "push-code":
+        policy = config.profile_policy(profile)
+        if policy.code_src is None or policy.code_dst is None:
+            raise GateRefusal(
+                f"push-code is disabled for {profile!r}: no code_src/code_dst in gate.yaml"
+            )
+        if not policy.code_src.is_dir():
+            raise GateRefusal("push-code: code_src is not a directory")
+        return AuthorizedRequest(verb, profile)
     if verb == "submit":
         spec = opts["--spec"]
         if spec == STDIN:

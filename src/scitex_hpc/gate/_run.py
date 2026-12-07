@@ -153,4 +153,13 @@ def _dispatch(
             syncer=syncer,
             record=record,
         )
+    if verb == "push-code":
+        return _actions.push_code(
+            request,
+            config,
+            stdout=stdout,
+            client_factory=client_factory,
+            syncer=syncer,
+            record=record,
+        )
     raise GateRefusal(f"verb {verb!r} has no handler")

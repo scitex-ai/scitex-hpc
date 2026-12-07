@@ -30,7 +30,7 @@ Universal options at every level (per `general/03_interface_02_cli/08`):
 `scitex-hpc gate [--config PATH]` is an SSH forced command (authorized_keys
 `command=`), not an interactive tool. It reads one request from
 `SSH_ORIGINAL_COMMAND` and allows only `submit`, `status`, `fetch`, `cancel`,
-`tunnel` and `help`. Exit codes: 0 done, 1 failed, 2 refused. See
+`push-code`, `tunnel` and `help`. Exit codes: 0 done, 1 failed, 2 refused. See
 [21_ssh-gate.md](21_ssh-gate.md).
 
 ## Leases (the headline workflow)

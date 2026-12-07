@@ -59,4 +59,4 @@ allocated compute nodes.
 
 ### Meta (20+)
 - [20_env-vars.md](20_env-vars.md) — Environment variables (`SCITEX_HPC_*`)
-- [21_ssh-gate.md](21_ssh-gate.md) — `scitex-hpc gate`: SSH forced command that gives an agent key TSUBAME job verbs (submit/status/fetch/cancel/tunnel/help), never a shell
+- [21_ssh-gate.md](21_ssh-gate.md) — `scitex-hpc gate`: SSH forced command that gives an agent key TSUBAME job verbs (submit/status/fetch/cancel/push-code/tunnel/help), never a shell

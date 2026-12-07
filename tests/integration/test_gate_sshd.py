@@ -4,7 +4,10 @@ The authorized_keys lines are the documented install line (key "gate") and
 the line WITHOUT ``port-forwarding`` (key "noforward"), so these tests show
 what sshd itself enforces: no shell, the gate's verdicts, and that
 ``restrict`` disables forwarding unless ``port-forwarding`` re-enables it,
-with ``permitopen`` limiting the target. Skipped when OpenSSH is absent.
+with ``permitopen`` limiting the target. ``port-forwarding`` also re-enables
+remote (-R) listens, which only sshd_config ``AllowTcpForwarding local``
+stops; the default fixture runs that documented setting. Skipped when
+OpenSSH is absent.
 """
 
 from __future__ import annotations
@@ -119,11 +122,11 @@ def _keygen(path: Path) -> str:
     return path.with_suffix(".pub").read_text().strip()
 
 
-@pytest.fixture
-def sshd(tmp_path):
-    root = tmp_path
+def start_sshd(root: Path, forwarding: str):
+    """Start sshd with ``AllowTcpForwarding <forwarding>``; yield an ``Sshd``."""
     for sub in ("handles", "specs", "results"):
-        (root / sub).mkdir()
+        (root / sub).mkdir(mode=0o700)
+    root.chmod(0o700)  # the log directory; the gate refuses group-writable dirs
     permitted, other = free_port(), free_port()
     config = root / "gate.yaml"
     config.write_text(
@@ -166,7 +169,7 @@ def sshd(tmp_path):
                 "PasswordAuthentication no",
                 "KbdInteractiveAuthentication no",
                 "PubkeyAuthentication yes",
-                "AllowTcpForwarding yes",
+                f"AllowTcpForwarding {forwarding}",
                 "LogLevel VERBOSE",
                 "",
             ]
@@ -194,6 +197,18 @@ def sshd(tmp_path):
     process.terminate()
     process.wait(timeout=10)
     sshd_log.close()
+
+
+@pytest.fixture
+def sshd(tmp_path):
+    """The documented install: sshd_config ``AllowTcpForwarding local``."""
+    yield from start_sshd(tmp_path, "local")
+
+
+@pytest.fixture
+def permissive_sshd(tmp_path):
+    """sshd left at ``AllowTcpForwarding yes`` (the OpenSSH default)."""
+    yield from start_sshd(tmp_path, "yes")
 
 
 def run(argv, timeout=60):
@@ -309,3 +324,54 @@ def test_sshd_invocations_are_in_the_audit_log(sshd):
     records = [json.loads(line) for line in sshd.log.read_text().splitlines()]
     # Assert
     assert records[-1]["ssh_connection"].startswith("127.0.0.1 ")
+
+
+def remote_listener_opens(sshd, key, extra_opts=()):
+    """Ask for ``-R`` on the gate host; True if sshd started listening there."""
+    remote = free_port()
+    argv = sshd.ssh(
+        key,
+        "-o",
+        "ExitOnForwardFailure=yes",
+        *extra_opts,
+        "-R",
+        f"127.0.0.1:{remote}:127.0.0.1:{sshd.permitted_port}",
+        command="tunnel",
+    )
+    process = subprocess.Popen(
+        argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    )
+    try:
+        return wait_for_port(remote, time.monotonic() + 8)
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
+
+
+def test_local_only_sshd_refuses_a_remote_listen_with_the_gate_key(sshd):
+    # Arrange
+    key = "gate"
+    # Act
+    opened = remote_listener_opens(sshd, key)
+    # Assert
+    assert opened is False
+
+
+def test_gate_key_line_alone_does_not_stop_a_remote_listen(permissive_sshd):
+    # Arrange: why the docs require AllowTcpForwarding local in sshd_config:
+    # port-forwarding re-enables -R as well, and authorized_keys has no
+    # permitlisten="none" (OpenSSH rejects the whole key line).
+    key = "gate"
+    # Act
+    opened = remote_listener_opens(permissive_sshd, key)
+    # Assert
+    assert opened is True
+
+
+def test_local_only_sshd_still_carries_the_permitted_tunnel(sshd):
+    # Arrange
+    local = free_port()
+    # Act
+    data = read_forward(sshd, "gate", local, sshd.permitted_port)
+    # Assert
+    assert data == b"permitted-ok\n"

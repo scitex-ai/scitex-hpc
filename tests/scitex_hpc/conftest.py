@@ -86,8 +86,11 @@ def gate_env(tmp_path) -> GateEnv:
         log=root / "log" / "gate.log",
         hpc_config=root / "hpc.yaml",
     )
-    for directory in (env.spec_dir, env.handle_dir, env.fetch_dir):
+    for directory in (env.spec_dir, env.handle_dir, env.fetch_dir, env.log.parent):
         directory.mkdir(parents=True)
+        # Explicit: the gate refuses group/world-writable allowlisted dirs, and
+        # the result must not depend on the umask of the machine running tests.
+        directory.chmod(0o700)
     env.hpc_config.write_text(HPC_CONFIG)
     (env.spec_dir / "job.json").write_text(json.dumps(SPEC))
     env.write_config()

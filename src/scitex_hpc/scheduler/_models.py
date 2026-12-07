@@ -21,6 +21,18 @@ def identifier(value: str, field: str) -> str:
     return value
 
 
+_GROUP_NAME = re.compile(r"[a-z_][a-z0-9_-]{0,31}")
+
+
+def group_name(value: str, field: str) -> str:
+    """A POSIX-portable Unix group name (lowercase, <= 32 chars, no leading '-')."""
+    if not isinstance(value, str) or not _GROUP_NAME.fullmatch(value):
+        raise ValueError(
+            f"{field} must be a Unix group name matching [a-z_][a-z0-9_-]{{0,31}}"
+        )
+    return value
+
+
 def positive(value: int, field: str, *, minimum: int = 1) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         raise ValueError(f"{field} must be an integer >= {minimum}")

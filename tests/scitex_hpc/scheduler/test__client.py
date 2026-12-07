@@ -65,7 +65,16 @@ def test_batch_submission_returns_host_scoped_identity(scheduler):
         BatchRequest(("python", "analysis.py"), "~/project"), name="correlation123"
     )
     # Assert
-    assert handle == JobHandle("cluster", scheduler, "12345")
+    placeholder = "%j" if scheduler == "slurm" else ".$JOB_ID"
+    separator = "-" if scheduler == "slurm" else ""
+    stem = f"~/project/.scitex-hpc/logs/correlation123{separator}{placeholder}"
+    assert handle == JobHandle(
+        "cluster",
+        scheduler,
+        "12345",
+        stdout_path=stem + ".out",
+        stderr_path=stem + ".err",
+    )
 
 
 @pytest.mark.parametrize(
@@ -181,7 +190,7 @@ def test_slurm_parsable_cluster_suffix_is_preserved_in_job_identity():
     # Act
     handle = client.submit(BatchRequest(("hostname",), "/work"))
     # Assert
-    assert handle == JobHandle("cluster", "slurm", "12345", cluster="compute-a")
+    assert (handle.native_id, handle.cluster) == ("12345", "compute-a")
 
 
 @pytest.mark.parametrize("operation", ["status", "cancel"])

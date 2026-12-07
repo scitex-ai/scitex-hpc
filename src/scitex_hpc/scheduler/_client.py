@@ -6,10 +6,18 @@ import re
 import shlex
 import uuid
 
-from scitex_ssh import exec_remote
+from scitex_ssh import exec_remote, sync_dir
 
-from ._models import BatchRequest, HostProfile, JobHandle, JobState, JobStatus
-from ._plan import SubmissionPlan, login_command, plan_job
+from ._models import (
+    BatchRequest,
+    HostProfile,
+    JobHandle,
+    JobLogs,
+    JobState,
+    JobStatus,
+    remote_path,
+)
+from ._plan import SubmissionPlan, login_command, path_argument, plan_job
 from ._states import (
     grid_engine_accounting,
     grid_engine_queue,
@@ -35,9 +43,10 @@ class ComputeClient:
     existing scitex-ssh exec_remote signature and is useful for offline tests.
     """
 
-    def __init__(self, profile: HostProfile, *, runner=None):
+    def __init__(self, profile: HostProfile, *, runner=None, syncer=None):
         self.profile = profile
         self._runner = runner if runner is not None else exec_remote
+        self._syncer = syncer if syncer is not None else sync_dir
 
     def capabilities(self) -> dict:
         return {
@@ -52,8 +61,8 @@ class ComputeClient:
             "mpi": False,
             "allocation_reuse": False,
             "renewal": False,
-            "log_retrieval": False,
-            "result_retrieval": False,
+            "log_retrieval": True,
+            "result_retrieval": True,
             "site_admission": "not_probed",
         }
 
@@ -98,7 +107,14 @@ class ComputeClient:
                 name=plan.name,
             )
         cluster = match.group(2) if plan.scheduler == "slurm" else None
-        return JobHandle(plan.host, plan.scheduler, match.group(1), cluster)
+        return JobHandle(
+            plan.host,
+            plan.scheduler,
+            match.group(1),
+            cluster,
+            stdout_path=plan.stdout_path,
+            stderr_path=plan.stderr_path,
+        )
 
     def _check_handle(self, job: JobHandle) -> None:
         if job.host != self.profile.host or job.scheduler != self.profile.scheduler:
@@ -167,3 +183,80 @@ class ComputeClient:
             raise RuntimeError(
                 "Cancellation was not acknowledged; query job status before retrying"
             )
+
+    def logs(self, job: JobHandle, *, max_bytes: int = 65536) -> JobLogs:
+        """Read the tail of the job's stdout/stderr; a not-yet-written file is None."""
+        return _logs(self, job, max_bytes)
+
+    def fetch(self, job: JobHandle, remote_dir: str, local_dir: str):
+        """Pull a remote result directory to ``local_dir`` (rsync, no delete).
+
+        Transfer only: the caller verifies content (e.g. a manifest of SHA-256).
+        """
+        return _fetch(self, job, remote_dir, local_dir)
+
+
+def job_log_path(job: JobHandle, template: str | None) -> str | None:
+    """Resolve a plan log-path template to this job's concrete remote path."""
+    if template is None:
+        return None
+    placeholder = "%j" if job.scheduler == "slurm" else "$JOB_ID"
+    path = template.replace(placeholder, job.native_id)
+    if "$" in path or "%" in path:
+        raise ValueError("Log path keeps an unresolved scheduler placeholder")
+    return path
+
+
+def _logs(client, job: JobHandle, max_bytes: int) -> JobLogs:
+    client._check_handle(job)
+    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
+        raise ValueError("max_bytes must be a positive integer")
+    paths = [job_log_path(job, job.stdout_path), job_log_path(job, job.stderr_path)]
+    if paths == [None, None]:
+        raise ValueError(
+            "Job handle carries no log paths; it was saved before scitex-hpc 0.9.4"
+        )
+    texts, sizes = [], []
+    for path in paths:
+        if path is None:
+            texts.append(None)
+            sizes.append(None)
+            continue
+        quoted = path_argument(path)
+        # Size first, then the tail; a missing file (job still queued) is None.
+        command = (
+            f"test -f {quoted} || exit 3; stat -c %s -- {quoted}; "
+            f"tail -c {max_bytes} -- {quoted}"
+        )
+        result = client._runner(job.host, login_command(command))
+        if result.returncode == 3:
+            texts.append(None)
+            sizes.append(None)
+            continue
+        if result.returncode:
+            raise RuntimeError("Log read failed; the job may still be writing")
+        size_line, _, body = (result.stdout or "").partition("\n")
+        sizes.append(int(size_line.strip()))
+        texts.append(body)
+    return JobLogs(
+        stdout=texts[0],
+        stderr=texts[1],
+        stdout_bytes=sizes[0],
+        stderr_bytes=sizes[1],
+        max_bytes=max_bytes,
+        stdout_path=paths[0],
+        stderr_path=paths[1],
+    )
+
+
+def _fetch(client, job: JobHandle, remote_dir: str, local_dir: str):
+    client._check_handle(job)
+    remote_path(remote_dir, "remote_dir")
+    if any(c.isspace() for c in remote_dir):
+        raise ValueError("remote_dir must not contain whitespace (rsync remote spec)")
+    # Trailing slash: copy the directory's contents into local_dir.
+    source = remote_dir.rstrip("/") + "/"
+    result = client._syncer(job.host, local_dir, source, direction="pull")
+    if getattr(result, "returncode", 1):
+        raise RuntimeError("Result transfer did not complete; nothing is verified")
+    return result

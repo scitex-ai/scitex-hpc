@@ -104,7 +104,16 @@ scitex-hpc compute plan --profile my-cluster --spec job.json --name my-project-c
 scitex-hpc compute submit --profile my-cluster --spec job.json --name my-project-check --yes > job-handle.json
 scitex-hpc compute status --profile my-cluster --job-handle job-handle.json --json
 scitex-hpc compute cancel --profile my-cluster --job-handle job-handle.json --yes
+scitex-hpc compute logs --profile my-cluster --job-handle job-handle.json --max-bytes 65536
+scitex-hpc compute fetch --profile my-cluster --job-handle job-handle.json --remote-dir '~/runs/out' --local-dir ./out
 ```
+
+`logs` reads the tail of the scheduler stdout/stderr files named in the handle
+(handles from 0.9.4 on record the plan's log paths; older handles are refused
+with a clear error). A stream not written yet is `null`, not empty; `truncated`
+says the file was longer than `--max-bytes`. `fetch` pulls a remote directory
+with rsync (no delete, no stage-in) and verifies nothing: check the content
+yourself, for example against a SHA-256 manifest the job wrote.
 
 The package's existing FastMCP server registers `compute_plan`, `compute_submit`,
 `compute_status`, and `compute_cancel`. The request schema comes from the same

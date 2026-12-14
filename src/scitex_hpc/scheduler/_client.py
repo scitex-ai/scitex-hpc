@@ -5,10 +5,19 @@ from __future__ import annotations
 import re
 import shlex
 import uuid
+from pathlib import PurePosixPath
 
 from scitex_ssh import exec_remote
 
-from ._models import BatchRequest, HostProfile, JobHandle, JobState, JobStatus
+from ._models import (
+    BatchRequest,
+    HostProfile,
+    JobHandle,
+    JobState,
+    JobStatus,
+    group_name,
+    remote_path,
+)
 from ._plan import SubmissionPlan, login_command, plan_job
 from ._states import (
     grid_engine_accounting,
@@ -167,3 +176,26 @@ class ComputeClient:
             raise RuntimeError(
                 "Cancellation was not acknowledged; query job status before retrying"
             )
+
+    def change_group(self, path: str, group: str) -> None:
+        """Run ``chgrp -R <group> <path>`` on the profile's login node.
+
+        For sites whose project group has no storage quota (TSUBAME): files a
+        job creates must be moved to a group that does. ``path`` must be an
+        absolute or ``~/`` remote path below the top level; a ``~/`` path is
+        sent relative, because an ssh command starts in the home directory.
+        """
+        group_name(group, "group")
+        remote_path(path)
+        if any(ch.isspace() for ch in path):
+            raise ValueError("change_group path must not contain whitespace")
+        target = path[2:] if path.startswith("~/") else path
+        target = target.rstrip("/")
+        if not target or (
+            target.startswith("/") and len(PurePosixPath(target).parts) < 3
+        ):
+            raise ValueError("change_group refuses home, '/' and top-level directories")
+        command = login_command(shlex.join(["chgrp", "-R", "--", group, target]))
+        result = self._runner(self.profile.host, command)
+        if result.returncode:
+            raise RuntimeError(f"chgrp -R {group} did not complete on {path}")

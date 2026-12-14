@@ -6,6 +6,31 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `scitex-hpc gate`: an SSH forced-command entry point (`authorized_keys`
+  `command="scitex-hpc gate"`). It reads `SSH_ORIGINAL_COMMAND`, splits it with
+  `shlex` (never a shell), and allows only `submit`, `status`, `fetch`,
+  `cancel`, `tunnel` and `help`, with profile and directory allowlists from
+  `gate.yaml`. It refuses everything else with exit 2, fails closed on missing
+  or invalid config, and writes one JSON audit line per invocation to a 0600
+  log. See "Installing the gate (forced command)" in the docs.
+- Gate verb `push-code --profile P`: rsyncs the profile's `code_src` to its
+  `code_dst` on the cluster (paths, excludes and `--delete` from `gate.yaml`
+  `profiles:`; the client passes no paths).
+- Gate `fetch`: optional per-profile `post_fetch_chgrp: <group>` runs
+  `chgrp -R` on the job's remote directory after a successful pull
+  (`ComputeClient.change_group`; group names checked against
+  `[a-z_][a-z0-9_-]{0,31}`).
+- The gate refuses to start when an allowlisted directory (`handle_dir`,
+  `spec_dirs`, `fetch_dirs`, `code_src`, the log directory) is group- or
+  world-writable or not owned by the gate user.
+
+### Fixed
+
+- `python -m scitex_hpc` now exits with the command's exit code (it always
+  exited 0).
+
 ## [0.9.3] - 2026-12-07
 
 ### Fixed

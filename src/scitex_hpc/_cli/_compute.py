@@ -8,7 +8,8 @@ from pathlib import Path
 
 import click
 
-from ..scheduler import BatchRequest, ComputeClient, JobHandle, load_profile
+from ..scheduler import ComputeClient, JobHandle, load_profile
+from ..scheduler._models import batch_request_from_json
 
 try:
     from scitex_dev.ecosystem import CliHelp, Example, SpecCommand, SpecGroup
@@ -52,11 +53,7 @@ def _client(profile, config):
 
 
 def _spec(path):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or not isinstance(data.get("argv"), list):
-        raise ValueError("Job JSON must be a mapping containing an argv array")
-    data["argv"] = tuple(data["argv"])
-    return BatchRequest(**data)
+    return batch_request_from_json(Path(path).read_text(encoding="utf-8"))
 
 
 def _handle(path):

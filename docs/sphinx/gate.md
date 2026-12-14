@@ -133,16 +133,27 @@ forward *without running the forced command*, so a `permitopen` on an rrsync
 key would hand that key a tunnel that neither rrsync nor the gate ever sees.
 The two rrsync keys keep plain `restrict` (no forwarding at all).
 
-**Remote forwards (`-R`) need an sshd_config line.** `port-forwarding`
-re-enables remote forwarding as well as local, and `authorized_keys` has no
-way to switch only `-R` off: `permitlisten="none"` makes OpenSSH reject the
-whole key line, and leaving `permitlisten` out allows a listen on any port.
-Put this in the gate host's `sshd_config` (globally, or in a
+**Remote forwards (`-R`): optional sshd hardening, a host decision.**
+`port-forwarding` re-enables remote forwarding as well as local, and
+`authorized_keys` has no way to switch only `-R` off: `permitlisten="none"`
+makes OpenSSH reject the whole key line, and leaving `permitlisten` out allows
+a listen on any port. So with the OpenSSH default (`AllowTcpForwarding yes`) a
+holder of the gate key **can open a remote listener on the gate host**.
+
+To block that, put this in the gate host's `sshd_config` (globally, or in a
 `Match User USER` block) and reload sshd:
 
 ```text
 AllowTcpForwarding local
 ```
+
+This is host-wide: it also stops every other remote forward to that host
+(for example a reverse tunnel an operator asks agents to set up). Whether to
+apply it is the host owner's decision. On scitex-laptop-01 the operator chose
+to keep remote forwarding (2026-12, agents set up reverse tunnels for him on
+request), so there the remote-listener ability of the gate key is an accepted
+risk. The gate itself still limits commands; the Cloudflare Access policy
+limits who can connect at all.
 
 The e2e tests show both halves against a real sshd: with
 `AllowTcpForwarding yes` the gate key line can open a remote listener; with
@@ -199,8 +210,9 @@ Access policy as narrow as the key.
       on purpose.
 - [ ] The gate key line has exactly `permitopen="127.0.0.1:18780"` and **no
       `permitlisten`**.
-- [ ] `sshd_config` has `AllowTcpForwarding local`, so no key can open a
-      remote (`-R`) listener.
+- [ ] Decide on remote forwards: either `sshd_config` has
+      `AllowTcpForwarding local` (no key can open a remote `-R` listener), or
+      the host owner has knowingly kept remote forwarding (see above).
 - [ ] Port 18780 on the gate host serves **only** the gate/relay service.
       `ssh -N -L` reaches that port without running the gate, so whatever
       listens there is reachable by every holder of the gate key.

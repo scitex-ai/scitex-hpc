@@ -358,7 +358,7 @@ def test_local_only_sshd_refuses_a_remote_listen_with_the_gate_key(sshd):
 
 
 def test_gate_key_line_alone_does_not_stop_a_remote_listen(permissive_sshd):
-    # Arrange: why the docs require AllowTcpForwarding local in sshd_config:
+    # Arrange: why the docs describe AllowTcpForwarding local as optional host hardening:
     # port-forwarding re-enables -R as well, and authorized_keys has no
     # permitlisten="none" (OpenSSH rejects the whole key line).
     key = "gate"

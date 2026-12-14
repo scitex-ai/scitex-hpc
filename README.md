@@ -202,8 +202,9 @@ never falls back to `id_mesh`. Then `rsync -a ./ scitex-code-sync:` followed by
 `from=` is loopback because the host is reached through a Cloudflare Tunnel:
 `cloudflared` connects to sshd from localhost. `restrict` turns off forwarding,
 `port-forwarding` turns it back on, and `permitopen` limits local forwards to
-the one tunnel port. `port-forwarding` also re-enables remote (`-R`) forwards,
-so the host's `sshd_config` needs `AllowTcpForwarding local`. `ssh -N -L`
+the one tunnel port. `port-forwarding` also re-enables remote (`-R`) forwards;
+blocking them needs `AllowTcpForwarding local` in the host's `sshd_config`,
+which is host-wide and therefore the host owner's decision (see the guide). `ssh -N -L`
 reaches port 18780 without running the gate, so that port must serve only the
 gate/relay service. The gate restricts what the key can do. Who can reach the
 tunnel at all is decided by the Cloudflare Access policy. The full guide,

@@ -74,8 +74,10 @@ install checklist, an example `gate.yaml`, and the threat model. In short:
   no `permitlisten`. `id_mesh` and the code-sync key use `restrict,command="rrsync <dir>"`
   (rrsync ships with rsync, e.g. `/usr/bin/rrsync`) and never get `permitopen`:
   `ssh -N -L` opens a permitted forward without running the forced command.
-- sshd_config needs `AllowTcpForwarding local`: `port-forwarding` re-enables
-  `-R` too. Port 18780 must serve only the gate/relay service.
+- `port-forwarding` re-enables `-R` too. Blocking remote listeners needs
+  `AllowTcpForwarding local` in sshd_config; it is host-wide, so it is optional
+  and the host owner's call (scitex-laptop-01 keeps remote forwarding by the
+  operator's choice). Port 18780 must serve only the gate/relay service.
 - If `gate.yaml` is missing or invalid, or an allowlisted directory is
   group/world-writable or not owned by the gate user, every request is
   refused (fail closed). `allow_stdin_spec` is off by default.

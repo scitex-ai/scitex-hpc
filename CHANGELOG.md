@@ -6,6 +6,15 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `ComputeClient.logs()` / `scitex-hpc compute logs`: tail of a job's scheduler
+  stdout/stderr, with byte sizes and a `truncated` flag; an unwritten stream is
+  `None`. `ComputeClient.fetch()` / `scitex-hpc compute fetch`: pull a remote
+  result directory with rsync. Submit handles now carry the plan's
+  `stdout_path`/`stderr_path` (optional fields, so older handles still load).
+  Needed for the HPCI hp260523 Hub-integration demo (submit/status/cancel/logs/results).
+
 ## [0.9.3] - 2026-12-07
 
 ### Fixed

@@ -6,6 +6,19 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The `compute` Web API and MCP tools (`scitex_hpc._rest`, entry point
+  `scitex.apis: compute`; install `scitex-hpc[all]`): project-scoped
+  `compute.jobs.create` (202 + Job; Python `code` up to 65536 UTF-8 bytes,
+  `cpus`, `memory_gb`, `time_limit_minutes`, `project_access` `ro`/`rw`),
+  `get`, `list` (newest first), `cancel` and `logs` (read-only tail of
+  stdout/stderr). Errors are `compute.*` problems.
+- `scitex_hpc.compute_port` (stdlib-only, `PORT_VERSION = "1.0"`): the
+  `JobRunner` protocol a host implements and names in the Django setting
+  `SCITEX_COMPUTE_RUNNER`. The plugin never executes code; with no runner
+  configured every operation answers 503 `compute.unavailable`.
+
 ## [0.9.3] - 2026-12-07
 
 ### Fixed

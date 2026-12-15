@@ -11,4 +11,3 @@ nouns:
   - hpc
   - walltime
 verb_exceptions:
-  - logs  # why: compute.jobs.logs reads a job's stdout/stderr tail; the name the hub, CLI users and MCP agents already use for job output (API-V003)

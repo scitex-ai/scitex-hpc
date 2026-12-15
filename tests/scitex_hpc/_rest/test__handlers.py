@@ -95,7 +95,7 @@ def test_the_plugin_declares_five_job_operations():
         ("GET", "/api/v1/compute/jobs/{job_id}", "compute:jobs:read", "light"),
         ("POST", "/api/v1/compute/jobs", "compute:jobs:write", "standard"),
         ("POST", "/api/v1/compute/jobs/{job_id}/cancel", "compute:jobs:write", "light"),
-        ("POST", "/api/v1/compute/jobs/{job_id}/logs", "compute:jobs:read", "light"),
+        ("POST", "/api/v1/compute/jobs/{job_id}/tail", "compute:jobs:read", "light"),
     ]
 
 
@@ -121,7 +121,7 @@ def test_only_create_is_asynchronous():
         "get": 200,
         "create": 202,
         "cancel": 200,
-        "logs": 200,
+        "tail": 200,
     }
 
 
@@ -422,7 +422,7 @@ def test_logs_is_read_only_under_the_read_scope():
     from scitex_hpc._rest import OPERATIONS
 
     # Act
-    (logs,) = [op for op in OPERATIONS if op.verb == "logs"]
+    (logs,) = [op for op in OPERATIONS if op.verb == "tail"]
     # Assert
     assert (logs.read_only, logs.scope) == (True, "compute:jobs:read")
 
@@ -431,7 +431,7 @@ def test_logs_answers_the_tail_with_the_read_scope(created):
     # Arrange
     api, _, body = created
     # Act
-    status, got = api("compute.jobs.logs", scopes=READ, item_id=body["job"]["id"])
+    status, got = api("compute.jobs.tail", scopes=READ, item_id=body["job"]["id"])
     # Assert
     assert (status, set(got["data"])) == (200, {"text", "truncated", "size"})
 
@@ -441,7 +441,7 @@ def test_logs_never_answers_more_than_max_bytes(created):
     api, _, body = created
     # Act
     _, got = api(
-        "compute.jobs.logs", scopes=READ, item_id=body["job"]["id"], max_bytes=10
+        "compute.jobs.tail", scopes=READ, item_id=body["job"]["id"], max_bytes=10
     )
     data = got["data"]
     # Assert
@@ -454,7 +454,7 @@ def test_logs_with_max_bytes_out_of_range_is_400(created, max_bytes):
     api, _, body = created
     # Act
     status, got = api(
-        "compute.jobs.logs",
+        "compute.jobs.tail",
         scopes=READ,
         item_id=body["job"]["id"],
         max_bytes=max_bytes,
@@ -468,7 +468,7 @@ def test_logs_of_another_callers_job_is_404(created):
     api, _, body = created
     # Act
     status, got = api(
-        "compute.jobs.logs", scopes=READ, item_id=body["job"]["id"], user="eve"
+        "compute.jobs.tail", scopes=READ, item_id=body["job"]["id"], user="eve"
     )
     # Assert
     assert (status, got["code"]) == (404, "compute.job_not_found")

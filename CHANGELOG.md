@@ -6,6 +6,14 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-16
+
+### Changed
+
+- `compute.jobs.logs` is now `compute.jobs.tail` (`POST /api/v1/compute/jobs/{job_id}/tail`,
+  MCP `compute_jobs_tail`): `tail` is in the canonical action catalogue (API-V006),
+  `logs` is not. Same parameters and answer; the host port is unchanged.
+
 ## [0.10.0] - 2026-12-16
 
 ### Added

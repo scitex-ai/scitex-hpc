@@ -16,7 +16,7 @@ compute_jobs_list    GET  /api/v1/compute/jobs?project=                  compute
 compute_jobs_get     GET  /api/v1/compute/jobs/{job_id}?project=         compute:jobs:read    light
 compute_jobs_create  POST /api/v1/compute/jobs                           compute:jobs:write   standard
 compute_jobs_cancel  POST /api/v1/compute/jobs/{job_id}/cancel           compute:jobs:write   light
-compute_jobs_logs    POST /api/v1/compute/jobs/{job_id}/logs             compute:jobs:read    light
+compute_jobs_tail    POST /api/v1/compute/jobs/{job_id}/tail             compute:jobs:read    light
 ===================  ==================================================  ===================  ========
 
 ``create`` runs Python source (``code``, at most 65536 UTF-8 bytes, no NUL)
@@ -24,7 +24,7 @@ in an isolated sandbox with no network, and answers 202 ``{"job": Job}``.
 With ``project_access="ro"`` (the default) the project is mounted read-only;
 ``"rw"`` lets the job write outputs into the project, read back through the
 host's file API. ``list`` answers the caller's jobs in the project, newest
-first. ``logs`` answers the tail of the combined stdout/stderr log.
+first. ``tail`` answers the end of the combined stdout/stderr log.
 
 Job (one schema for every operation)::
 
@@ -193,7 +193,7 @@ OPERATIONS = (
     ApiOperation(
         "compute",
         "jobs",
-        "logs",
+        "tail",
         "scitex_hpc._rest._handlers:read_job_logs",
         summary="The tail of the job's combined stdout and stderr",
         params=(

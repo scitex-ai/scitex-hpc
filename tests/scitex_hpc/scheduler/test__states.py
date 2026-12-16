@@ -93,6 +93,24 @@ def test_grid_engine_accounting_needs_both_failed_and_exit_status(
 
 
 @pytest.mark.parametrize(
+    "deleted_by,expected",
+    [("user1@login2", "cancelled"), ("NONE", "failed")],
+)
+def test_grid_engine_accounting_deleted_job_is_cancelled_not_failed(
+    deleted_by, expected
+):
+    # Arrange: what qacct shows for a job removed with qdel while running
+    text = (
+        "jobnumber 123\ntaskid undefined\nfailed 100 : assumedly after job\n"
+        f"deleted_by {deleted_by}\nexit_status 137"
+    )
+    # Act
+    actual = grid_engine_accounting(text, "123")
+    # Assert
+    assert (actual.state, actual.exit_code) == (expected, 137)
+
+
+@pytest.mark.parametrize(
     "text",
     ["jobnumber 123\nfailed 0\nexit_status 0\ntaskid 1", "jobnumber 123\nfailed 0"],
 )

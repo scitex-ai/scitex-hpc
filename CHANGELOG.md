@@ -6,6 +6,17 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-17
+
+### Fixed
+
+- Grid Engine: a job removed with `qdel` is reported as **cancelled**, not failed.
+  qacct records `deleted_by user@host` for such a job together with `failed 100`
+  and `exit_status 137` (Altair Grid Engine, TSUBAME 4.0), so
+  `grid_engine_accounting` used to answer failed. A `deleted_by` other than `NONE`
+  now maps to cancelled; the native failed code, exit code and who deleted the
+  job are kept (`reason=deleted_by=...`) (#150).
+
 ## [0.10.1] - 2026-12-16
 
 ### Changed

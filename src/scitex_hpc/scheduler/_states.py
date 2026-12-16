@@ -128,6 +128,16 @@ def grid_engine_accounting(text: str, job_id: str) -> JobStatus:
                 JobState.UNKNOWN,
                 reason="Accounting exit evidence is missing or invalid",
             )
+        # qdel leaves a "deleted_by user@host" field (Altair/Univa Grid Engine; "NONE" otherwise). A
+        # deleted job usually also shows failed=100 and exit 137 (SIGKILL), which alone reads as a crash.
+        deleted_by = fields.get("deleted_by", "NONE")
+        if deleted_by not in ("NONE", "", "-"):
+            return JobStatus(
+                JobState.CANCELLED,
+                f"failed={failed}",
+                exit_code,
+                reason=f"deleted_by={deleted_by}",
+            )
         state = JobState.FAILED if failed or exit_code else JobState.SUCCEEDED
         return JobStatus(state, f"failed={failed}", exit_code)
     return JobStatus(

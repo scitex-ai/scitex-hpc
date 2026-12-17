@@ -38,4 +38,8 @@ def load_profile(name: str, *, path: str | Path | None = None) -> HostProfile:
         if not isinstance(values["bundle"], Mapping):
             raise ValueError("bundle must be a resource mapping")
         values["bundle"] = ResourceBundle(**values["bundle"])
+    if "priority_range" in values:
+        if not isinstance(values["priority_range"], list):
+            raise ValueError("priority_range must be a [lowest, highest] list")
+        values["priority_range"] = tuple(values["priority_range"])
     return HostProfile(**values)

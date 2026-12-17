@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
-from scitex_ssh import copy_from, exec_remote
+from scitex_ssh import copy_from
 
 from ._config import JobConfig
+from .site_policy._enforce import (
+    exec_remote,  # policy-checked scitex_ssh.exec_remote
+    guard_connection,
+)
 
 
 def poll_job(config: JobConfig, job_id: str) -> dict:
@@ -55,4 +59,5 @@ def fetch_result(
     import os
 
     os.makedirs(local_dir, exist_ok=True)
+    guard_connection(host, tool="scp", purpose="fetch_result")
     return copy_from(host, remote_src, local_dir).success

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-hpc"
-version = "0.10.2"
+version = "0.11.0"
 description = "HPC batch dispatch across Slurm and Grid Engine, with persistent Slurm allocations for SciTeX"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -114,6 +114,8 @@ scitex_hpc = [
     # Owner CLI-audit dictionary: read from the INSTALLED package when the
     # CLI is mounted under the scitex umbrella (scitex-dev audit-cli §1d).
     "_cli_audit_dict.yaml",
+    # Site policies (site_policy/): the shipped, cited rules per HPC site.
+    "site_policy/policies/*.yaml",
 ]
 
 [tool.pytest.ini_options]

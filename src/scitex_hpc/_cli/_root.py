@@ -24,6 +24,7 @@ PKG = "scitex-hpc"
 
 COMMAND_CATEGORIES = [
     ("Compute", ["compute"]),
+    ("Site policy", ["policy", "approve", "hook"]),
     ("Leases", ["lease"]),
     ("CI runners", ["ci-runners"]),
     ("Login-node guard", ["sentinel"]),
@@ -147,6 +148,9 @@ from ._dev import dev as _dev_grp  # noqa: E402
 from ._liveness import liveness as _liveness_grp  # noqa: E402
 from ._login_guard import login_guard as _login_guard_grp  # noqa: E402
 from ._mcp_commands import mcp_group as _mcp_group  # noqa: E402
+from ._policy import approve_cmd as _approve_cmd  # noqa: E402
+from ._policy import hook as _hook_grp  # noqa: E402
+from ._policy import policy as _policy_grp  # noqa: E402
 from ._quota import quota as _quota_grp  # noqa: E402
 from ._reservations import lease as _lease_grp  # noqa: E402
 from ._reservations import reservations as _reservations_alias  # noqa: E402
@@ -168,6 +172,9 @@ cli.add_command(_reservations_alias)
 cli.add_command(_list_python_apis)
 cli.add_command(_mcp_group)
 cli.add_command(_compute)
+cli.add_command(_policy_grp)
+cli.add_command(_approve_cmd)
+cli.add_command(_hook_grp)
 
 # §13 (operator directive, doctrine 20_dev-commands.md): self-maintenance
 # surfaces mount under ONE `dev` group, so the top level reads as the domain

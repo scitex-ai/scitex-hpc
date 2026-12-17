@@ -6,6 +6,48 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-17
+
+### Added
+
+- **Site policies, enforced mechanically** (`scitex_hpc.site_policy`). A
+  declarative policy per HPC site ships with the package
+  (`site_policy/policies/tsubame4.yaml`, `spartan.yaml`); every rule cites its
+  source URL and section, and a rule the official documents do not state is
+  `value: null` (shown, never enforced). User (`~/.scitex/hpc/policies/`) and
+  project (`<repo>/.scitex/hpc/policies/`) overrides may only tighten a shipped
+  limit; relaxing needs `allow_relax: true` in the user file.
+  - TSUBAME4 (handbook ch. 8, AI agent policy): 30 new SSH connections per hour,
+    one status poll per minute, at most 3 retries, 99 submissions per 5 min,
+    2 s between qsub, 2000 queued, serial scheduler operations, no agents,
+    resident programs, IDE servers, cron or parallel builds on login nodes,
+    `-p -4/-3`, `-q prior` and `-ar` only with the user's approval.
+  - Spartan: only what the KB states; SSH, poll, retry and submit-rate limits
+    are marked unknown.
+- A host-wide **ledger** (`~/.scitex/hpc/ledger/<site>.jsonl`, flock-guarded):
+  every ssh, scp, rsync, poll, submit and retry that scitex-hpc performs is
+  checked and recorded first, in one atomic step shared by all processes and
+  agents of the user. A refusal raises `PolicyViolation` and nothing is sent.
+  `ComputeClient` holds a per-site scheduler lock when the site requires serial
+  scheduler operations, and waits out the short minimum submit interval.
+- **Approvals**: `scitex-hpc approve <site> priority --by WHO --ref EVIDENCE`
+  records the user's approval for priority options (expires, default 24 h).
+- **Agent hook**: `scitex-hpc hook check` is a Claude Code PreToolUse gate (and
+  `--format plain` exit codes for other agents). It finds ssh/scp/sftp/rsync to
+  registered sites and the scheduler commands run there, checks the policy and
+  ledger, and denies or asks with the rule and its source. Unrelated commands
+  pass silently in about 0.1 s; internal errors on HPC commands ask, never allow.
+  `scitex-hpc hook show-snippet` prints the settings.json snippet.
+- CLI `scitex-hpc policy list|show|show-usage|acquire|show-ledger|approvals`, MCP
+  tools `site_policy_*`, and the skill leaf `21_site-policies.md`.
+
+### Changed
+
+- `scitex_hpc` resolves its top-level exports lazily, and `scitex-hpc hook check`
+  dispatches before the click tree is imported, so the hook stays fast.
+- `python -m scitex_hpc` now exits with the command's return code (it returned
+  0 for every command).
+
 ## [0.10.2] - 2026-12-17
 
 ### Fixed

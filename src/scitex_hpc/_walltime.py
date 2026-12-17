@@ -17,10 +17,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from scitex_ssh import exec_remote
-
 from ._config import JobConfig
 from ._dispatch import _quote, _wrap_in_login_shell
+from .site_policy._enforce import exec_remote  # policy-checked
 
 
 @dataclass

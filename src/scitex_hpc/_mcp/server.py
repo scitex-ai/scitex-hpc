@@ -243,5 +243,7 @@ def load_apptainer(version: str | None = "1.3.3") -> dict:
 
 
 from ._compute import register_compute_tools  # noqa: E402
+from ._site_policy import register_site_policy_tools  # noqa: E402
 
 register_compute_tools(mcp)
+register_site_policy_tools(mcp)

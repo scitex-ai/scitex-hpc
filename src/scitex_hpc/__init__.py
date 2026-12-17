@@ -49,25 +49,56 @@ try:
     del _v, PackageNotFoundError
 except ImportError:  # pragma: no cover — only on ancient Pythons
     __version__ = "0.0.0+local"
-from . import scheduler
-from ._config import HPC_DEFAULTS, JobConfig
-from ._customer_policy import (
-    AssociationPolicyEvidence,
-    CustomerPolicyEvidence,
-    CustomerPolicyRequirements,
-    JobAllocationEvidence,
-    QosPolicyEvidence,
-    TresValue,
-    validate_customer_policy,
-)
-from ._dispatch import sbatch, srun
-from ._job_stats import job_stats
-from ._liveness import LivenessResult, job_liveness
-from ._modules import detect_module_system, load_apptainer, module_load
-from ._reservation import Reservation
-from ._results import fetch_result, poll_job
-from ._sync import sync
-from .scheduler import compute_cancel, compute_plan, compute_status, compute_submit
+# Exports resolve lazily (PEP 562) so light entry points -- above all the
+# agent hook, which runs before every shell command an agent issues -- do not
+# pay for pydantic, scitex-ssh and the scheduler stack they never touch.
+_EXPORTS = {
+    "scheduler": (".scheduler", None),
+    "site_policy": (".site_policy", None),
+    "HPC_DEFAULTS": ("._config", "HPC_DEFAULTS"),
+    "JobConfig": ("._config", "JobConfig"),
+    "AssociationPolicyEvidence": ("._customer_policy", "AssociationPolicyEvidence"),
+    "CustomerPolicyEvidence": ("._customer_policy", "CustomerPolicyEvidence"),
+    "CustomerPolicyRequirements": ("._customer_policy", "CustomerPolicyRequirements"),
+    "JobAllocationEvidence": ("._customer_policy", "JobAllocationEvidence"),
+    "QosPolicyEvidence": ("._customer_policy", "QosPolicyEvidence"),
+    "TresValue": ("._customer_policy", "TresValue"),
+    "validate_customer_policy": ("._customer_policy", "validate_customer_policy"),
+    "sbatch": ("._dispatch", "sbatch"),
+    "srun": ("._dispatch", "srun"),
+    "job_stats": ("._job_stats", "job_stats"),
+    "LivenessResult": ("._liveness", "LivenessResult"),
+    "job_liveness": ("._liveness", "job_liveness"),
+    "detect_module_system": ("._modules", "detect_module_system"),
+    "load_apptainer": ("._modules", "load_apptainer"),
+    "module_load": ("._modules", "module_load"),
+    "Reservation": ("._reservation", "Reservation"),
+    "fetch_result": ("._results", "fetch_result"),
+    "poll_job": ("._results", "poll_job"),
+    "sync": ("._sync", "sync"),
+    "compute_cancel": (".scheduler", "compute_cancel"),
+    "compute_plan": (".scheduler", "compute_plan"),
+    "compute_status": (".scheduler", "compute_status"),
+    "compute_submit": (".scheduler", "compute_submit"),
+}
+
+
+def __getattr__(name):
+    try:
+        module_name, attr = _EXPORTS[name]
+    except KeyError:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}") from None
+    import importlib
+
+    module = importlib.import_module(module_name, __name__)
+    value = module if attr is None else getattr(module, attr)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()) | set(_EXPORTS))
+
 
 __all__ = [
     "__version__",
@@ -91,6 +122,7 @@ __all__ = [
     "srun",
     "sync",
     "scheduler",
+    "site_policy",
     "compute_plan",
     "compute_submit",
     "compute_status",

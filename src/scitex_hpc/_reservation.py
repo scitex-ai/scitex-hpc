@@ -38,10 +38,11 @@ from pathlib import Path
 from typing import Any
 
 from scitex_config._ecosystem import local_state
-from scitex_ssh import exec_remote as _default_exec_remote
 
 from ._config import JobConfig
 from ._dispatch import _quote, _wrap_in_login_shell
+from .site_policy._enforce import exec_remote as _default_exec_remote  # policy-checked
+from .site_policy._enforce import guard_connection
 
 
 # Test-injection seams. Tests pass real fake callables via the
@@ -57,6 +58,11 @@ def _default_runner(host, command, *, check=False, timeout=None):
 
 def _default_attach_runner(args):
     """Default local subprocess runner for ``attach()`` (interactive ssh)."""
+    host_index = next(
+        i for i, a in enumerate(args[1:], start=1) if not a.startswith("-")
+    )
+    remote = args[host_index + 1] if len(args) > host_index + 1 else None
+    guard_connection(args[host_index], remote_command=remote, purpose="attach")
     return subprocess.run(args)
 
 

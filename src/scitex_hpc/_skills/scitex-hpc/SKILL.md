@@ -18,7 +18,7 @@ interfaces:
   cli: 2
   mcp: 2
   skills: 1
-  hook: 0
+  hook: 2
   http: 0
 tags: [scitex-hpc]
 ---
@@ -56,6 +56,7 @@ allocated compute nodes.
 - [17_verifying-a-fix-is-live.md](17_verifying-a-fix-is-live.md) — four ways a fix reads as applied and is not (declared-not-applied / applied-in-wrong-place / layers-disagree / doctrine-as-description); why applied-in-wrong-place needs a SECOND observer and destroys the signal; why a job log cannot testify about the launcher; merged ≠ deployed ≠ effective; why a flake rate is the wrong statistic for a compounding failure. **NOTE: the CI runners have NO container/overlay — 14's freshness section is the target design, not the deployment**
 - [18_gpu-model-serving-leases.md](18_gpu-model-serving-leases.md) — persistent 80 GB GPU-pair leases, one TP-group step with `srun --overlap`, and safe handoff
 - [19_scheduler-portability.md](19_scheduler-portability.md) — batch profiles, shared Python/CLI/MCP operations, explicit resource bundles and uncertain outcomes
+- [21_site-policies.md](21_site-policies.md) — HPC site rules as code: cited per-site YAML (TSUBAME4, Spartan), a shared flock ledger, checks before every ssh/poll/submit/retry, user approvals for priority options, and the `scitex-hpc hook check` agent PreToolUse gate
 
 ### Meta (20+)
 - [20_env-vars.md](20_env-vars.md) — Environment variables (`SCITEX_HPC_*`)

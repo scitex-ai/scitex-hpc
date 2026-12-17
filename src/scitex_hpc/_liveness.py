@@ -61,8 +61,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping
 
-from scitex_ssh import exec_remote
-
 from ._dispatch import _quote
 from ._liveness_probe import (
     ACTIVE_STATES,
@@ -77,6 +75,7 @@ from ._liveness_probe import (
     run_probe,
     squash,
 )
+from .site_policy._enforce import exec_remote  # policy-checked
 
 __all__ = [
     "ACTIVE_STATES",

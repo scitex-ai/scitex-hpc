@@ -114,6 +114,8 @@ scitex_hpc = [
     # Owner CLI-audit dictionary: read from the INSTALLED package when the
     # CLI is mounted under the scitex umbrella (scitex-dev audit-cli §1d).
     "_cli_audit_dict.yaml",
+    # Site policies (site_policy/): the shipped, cited rules per HPC site.
+    "site_policy/policies/*.yaml",
 ]
 
 [tool.pytest.ini_options]

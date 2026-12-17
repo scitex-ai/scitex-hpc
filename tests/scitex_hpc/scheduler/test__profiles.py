@@ -21,6 +21,20 @@ def test_named_profile_resolves_explicit_backend_and_bundle(profile_path):
     assert (profile.host, profile.bundle.resource_type) == ("example", "cpu_example")
 
 
+def test_profile_priority_range_loads_as_a_pair(tmp_path):
+    # Arrange
+    path = tmp_path / "hpc.yaml"
+    path.write_text(
+        "profiles:\n  test:\n    host: example\n    scheduler: grid-engine\n    dialect: tsubame\n"
+        "    account: billing\n    priority_range: [-5, -3]\n    priority_default: -5\n"
+        "    bundle:\n      resource_type: gpu_1\n      cpus: 8\n      memory_mib: 98304\n      gpus: 1\n"
+    )
+    # Act
+    profile = load_profile("test", path=path)
+    # Assert
+    assert (profile.priority_range, profile.priority_default) == ((-5, -3), -5)
+
+
 def test_missing_profile_is_not_silently_inferred(profile_path):
     # Arrange
     name = "missing"

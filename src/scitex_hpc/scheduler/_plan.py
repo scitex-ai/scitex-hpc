@@ -8,7 +8,6 @@ from dataclasses import dataclass
 
 from ._models import BatchRequest, HostProfile, identifier
 
-
 # Grid Engine reads job-script lines that start with the ``-C`` prefix (default
 # "#$") as qsub options. Every option is passed on the command line instead, so
 # the script must carry no directives at all. The prefix cannot be empty: TSUBAME
@@ -105,6 +104,27 @@ def plan_job(
     requested = {key: getattr(spec, key) for key in ("cpus", "memory_mib", "gpus")}
     allocated = dict(requested)
     warnings = []
+    priority_args = []
+    if spec.priority is not None:
+        if profile.priority_range is None:
+            raise ValueError("this profile does not declare a priority_range")
+        low, high = profile.priority_range
+        if not low <= spec.priority <= high:
+            raise ValueError(
+                f"priority {spec.priority} is outside this profile's range {low}..{high}"
+            )
+        if profile.scheduler == "slurm":
+            priority_args = [f"--nice={spec.priority}"]
+        else:
+            priority_args = ["-p", str(spec.priority)]
+        if (
+            profile.scheduler == "grid-engine"
+            and profile.priority_default is not None
+            and spec.priority > profile.priority_default
+        ):
+            warnings.append(
+                "Priority above the site default; the site may charge more points for it."
+            )
     prefix = None
     hours, remainder = divmod(spec.walltime_seconds, 3600)
     minutes, seconds = divmod(remainder, 60)
@@ -131,6 +151,7 @@ def plan_job(
             args.append(f"--partition={profile.partition}")
         if spec.gpus:
             args.append(f"--gpus={spec.gpus}")
+        args += priority_args
     else:
         bundle = profile.bundle
         assert bundle is not None  # HostProfile validates the backend contract.
@@ -162,6 +183,7 @@ def plan_job(
             f"{bundle.resource_type}=1",
             "-l",
             f"h_rt={walltime}",
+            *priority_args,
         ]
     # Redirection paths may contain spaces; scheduler arguments are individually
     # quoted. No workload content is ever rendered into #SBATCH/#$ directives.

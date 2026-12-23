@@ -9,6 +9,7 @@ before it opens an SSH connection.
 
 from __future__ import annotations
 
+import inspect
 import os
 import time
 from typing import Optional
@@ -16,12 +17,19 @@ from typing import Optional
 from ._commands import Analysis, Connection, analyze, approval_hits
 from ._evaluate import HOUR, Decision, Intent, PolicyViolation, evaluate, times_of
 from ._ledger import Ledger, LedgerBusy, actor, scheduler_lock
-from ._probe import agent_detected, local_site, master_alive, resolve_hostname
+from ._probe import (
+    agent_detected,
+    local_site,
+    master_alive,
+    resolve_hostname,
+    shared_connection_options,
+)
 from ._registry import SitePolicy, load_all, load_policy, match_site
 
 __all__ = [
     "DEFAULT_WAIT_S",
     "acquire",
+    "copy_from",
     "exec_remote",
     "guard_connection",
     "guard_remote",
@@ -238,6 +246,7 @@ def guard_connection(
     wait_s: float = DEFAULT_WAIT_S,
     probe: bool = True,
     count_polls: bool = True,
+    reused: Optional[bool] = None,
 ) -> Decision:
     """Check and record one connection scitex-hpc is about to make.
 
@@ -248,6 +257,10 @@ def guard_connection(
     ``count_polls=False`` is for the follow-up query of one logical status
     check (e.g. accounting after the queue said nothing), which is part of the
     same poll rather than a second one.
+
+    ``reused`` states whether the caller really sends its command over an open
+    shared connection. Without it the state of the master is asked, which is
+    right only for a caller that runs plain ``ssh`` with the user's own config.
     """
     policies = load_all()
     analysis = Analysis(
@@ -256,11 +269,15 @@ def guard_connection(
     if remote_command:
         analyze(remote_command, _context=0, _result=analysis)
     local = local_site(policies)
+    if reused is not None:
+        is_reused = lambda c: reused  # noqa: E731
+    else:
+        is_reused = (lambda c: master_alive(c.destination)) if probe else None
     intents = intents_for_analysis(
         analysis,
         policies,
         resolver=(lambda c: resolve_hostname(c.destination)) if probe else None,
-        is_reused=(lambda c: master_alive(c.destination)) if probe else None,
+        is_reused=is_reused,
         local=local,
         purpose=purpose or tool,
     )
@@ -297,15 +314,46 @@ def _serial_site(host: str, command: str) -> Optional[str]:
     return policy.site if analysis.scheduler_calls else None
 
 
+def _shared_options(host: str, given=()) -> list:
+    """Options for the shared connection to a registered site, else ``[]``.
+
+    A caller who chose a ControlPath or ProxyCommand keeps that choice; a host
+    outside every site is not looked at.
+    """
+    chosen = {str(o).split("=", 1)[0].strip().lower() for o in given}
+    if chosen & {"controlpath", "controlmaster", "proxycommand"}:
+        return []
+    if _site_for(
+        Connection("ssh", host),
+        load_all(),
+        lambda c: resolve_hostname(c.destination),
+    ) is None:
+        return []
+    return shared_connection_options(host)
+
+
 def guarded_runner(runner, *, probe: bool = True, count_polls: bool = True):
     """Wrap an ``exec_remote``-shaped callable with the policy check.
 
     Holds the site's scheduler lock around the call when the site requires
     strictly serial scheduler operations (TSUBAME 8.6).
+
+    A runner with an ``ssh_opts`` parameter (``scitex_ssh.exec_remote``) opens
+    a login of its own unless it is told otherwise. It is sent over the open
+    shared connection when there is one that answers, and the ledger records
+    what really happens: ``ssh_reuse`` then, ``ssh`` (a new login) otherwise.
     """
+    takes_options = "ssh_opts" in inspect.signature(runner).parameters
 
     def run(host: str, command: str, *args, **kwargs):
-        guard_remote(host, command, probe=probe, count_polls=count_polls)
+        reused = None
+        if takes_options:
+            shared = _shared_options(host, kwargs.get("ssh_opts", ())) if probe else []
+            reused = bool(shared)
+            kwargs["ssh_opts"] = [*shared, *kwargs.get("ssh_opts", ())]
+        guard_remote(
+            host, command, probe=probe, count_polls=count_polls, reused=reused
+        )
         site = _serial_site(host, command)
         if site is None:
             return runner(host, command, *args, **kwargs)
@@ -321,3 +369,12 @@ def exec_remote(host: str, command: str, *args, **kwargs):
     from scitex_ssh import exec_remote as _exec_remote
 
     return guarded_runner(_exec_remote)(host, command, *args, **kwargs)
+
+
+def copy_from(host: str, src: str, dest: str, *, purpose: str = "copy_from"):
+    """Policy-checked :func:`scitex_ssh.copy_from`, over the shared connection if one answers."""
+    from scitex_ssh import copy_from as _copy_from
+
+    shared = _shared_options(host)
+    guard_connection(host, tool="scp", purpose=purpose, reused=bool(shared))
+    return _copy_from(host, src, dest, ssh_opts=shared)

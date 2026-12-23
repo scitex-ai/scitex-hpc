@@ -6,6 +6,13 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- `model_serve/serve-model.sh`, `serve-pair.sh`, `models.d/*.conf`, the names
+  `SERVE_SCRIPT`, `MODELS_DIR` and `PACKAGE_DIR` of `scitex_hpc.model_serve`,
+  and `scripts/qwen_tunnel.sh`: replaced by `scitex-genai serve`. The last
+  release that contains them is **0.11.1** (commit `73d84af`).
+
 ## [0.11.1] - 2026-12-23
 
 ### Fixed

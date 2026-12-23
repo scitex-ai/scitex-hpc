@@ -10,7 +10,13 @@ from typing import Optional
 
 from ._registry import SitePolicy
 
-__all__ = ["agent_detected", "local_site", "master_alive", "resolve_hostname"]
+__all__ = [
+    "agent_detected",
+    "local_site",
+    "master_alive",
+    "resolve_hostname",
+    "shared_connection_options",
+]
 
 #: Environment variables that mark the caller as an AI agent.
 AGENT_ENV = (
@@ -105,3 +111,37 @@ def master_alive(
     except (OSError, subprocess.SubprocessError):
         return False
     return out.returncode == 0
+
+
+def shared_connection_options(destination: str, timeout: float = 15.0) -> list:
+    """ssh options that send a command over an already open shared connection.
+
+    Empty when there is none, or when it does not answer: a master whose
+    network line is gone still says "running" to ``ssh -O check``, and a
+    command sent over it hangs. So one ``true`` has to come back first.
+
+    ``ProxyCommand=false`` keeps the promise "no new login": if the master
+    disappears in between, ssh fails instead of quietly connecting anew.
+    """
+    if not master_alive(destination):
+        return []
+    try:
+        config = subprocess.run(
+            ["ssh", "-G", destination], capture_output=True, text=True, timeout=2.0
+        )
+        path = next(
+            line.split(" ", 1)[1].strip()
+            for line in config.stdout.splitlines()
+            if line.lower().startswith("controlpath ")
+        )
+        options = ["-o", "ControlMaster=no", "-o", f"ControlPath={path}"]
+        options += ["-o", "ProxyCommand=false"]
+        answer = subprocess.run(
+            ["ssh", "-o", "BatchMode=yes", *options, destination, "true"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=timeout,
+        )
+    except (OSError, StopIteration, subprocess.SubprocessError):
+        return []
+    return options if answer.returncode == 0 else []

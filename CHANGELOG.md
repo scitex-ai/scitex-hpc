@@ -6,6 +6,20 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-23
+
+### Fixed
+
+- **New logins are counted as new logins.** With a shared ssh connection open,
+  the ledger recorded a command as `ssh_reuse`, while `scitex_ssh.exec_remote`
+  and `copy_from` opened a login of their own (they set `ControlPath=none`).
+  The count against a site's hourly limit was too low. Commands and fetched
+  files now really go over the shared connection of a registered site, and the
+  ledger records what happened.
+- A shared connection is used only if it answers. A master whose network line
+  is gone still says "running" to `ssh -O check`; such a one is left alone, and
+  the command logs in by itself and is counted.
+
 ## [0.11.0] - 2026-12-17
 
 ### Added

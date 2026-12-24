@@ -28,7 +28,21 @@ RUNNER_SETTING = "SCITEX_COMPUTE_RUNNER"
 
 
 class RunnerUnavailable(Exception):
-    """No runner is configured, or the host cannot isolate a job now (503)."""
+    """No runner is configured, or the host cannot isolate a job now (503).
+
+    ``retryable`` is what the caller is told: True (the default) when a later
+    call can work without anybody changing the host (a node or a service that
+    comes back), False when it cannot (compute is off, or misconfigured).
+    """
+
+    def __init__(self, *args, retryable: bool = True):
+        super().__init__(*args)
+        self.retryable = bool(retryable)
+
+
+def _not_on_this_host() -> RunnerUnavailable:
+    """No runner here: only the host's operator can change that."""
+    return RunnerUnavailable("Compute is not available on this host", retryable=False)
 
 
 class QuotaExceeded(Exception):
@@ -88,17 +102,17 @@ def runner() -> JobRunner:
         from django.conf import settings
         from django.utils.module_loading import import_string
     except ImportError as exc:
-        raise RunnerUnavailable("Compute is not available on this host") from exc
+        raise _not_on_this_host() from exc
     if not settings.configured:
-        raise RunnerUnavailable("Compute is not available on this host")
+        raise _not_on_this_host()
     value = getattr(settings, RUNNER_SETTING, None)
     if not value:
-        raise RunnerUnavailable("Compute is not available on this host")
+        raise _not_on_this_host()
     if isinstance(value, str):
         try:
             value = import_string(value)
         except ImportError as exc:
-            raise RunnerUnavailable("Compute is not available on this host") from exc
+            raise _not_on_this_host() from exc
     return value() if isinstance(value, type) else value
 
 

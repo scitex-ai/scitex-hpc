@@ -24,7 +24,7 @@ system is on PATH.
 
 ## State files
 
-`~/.scitex/hpc/leases/<host>-<name>.json` — one JSON per lease.
+`~/.scitex/hpc/runtime/leases/<host>-<name>.json` — one JSON per lease.
 Override the directory via `SCITEX_HPC_LEASE_DIR` (used by tests).
 Format is plain JSON (one dataclass dump per file);
 `Reservation.list()` round-trips through it.
@@ -46,8 +46,11 @@ Format is plain JSON (one dataclass dump per file);
 |---|---|
 | `_config.py` | `JobConfig` + default-resolution cascade (env → user yaml → built-ins) |
 | `_dispatch.py` | One-shot `srun`/`sbatch` |
-| `_reservation.py` | `Reservation` class (Phase 1-4) |
-| `_cli.py` | `scitex-hpc reservations …` argparse CLI |
+| `_reservation.py` | `Reservation` class |
+| `_cli/` | the `scitex-hpc` commands, one file per group |
+| `places/` | the freest machine of a pool |
+| `scheduler/` | batch jobs on Slurm and Grid Engine |
+| `site_policy/` | rules of computing sites |
 | `_results.py` / `_sync.py` | `poll_job` + `fetch_result` + `sync` (rsync) |
 
 ## See also

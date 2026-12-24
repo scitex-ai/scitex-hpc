@@ -73,16 +73,16 @@ Reported as "login1 intermittently loses the punim0264 group; sssd/LDAP cache
 flap". The authoritative probe said otherwise:
 
 ```
-getent group punim0264   → punim0264:*:10278:karolyp,stirlingr,pokhims,jieying1   # no ywatanabe
-getent passwd ywatanabe  → ywatanabe:*:17107:12453:...                            # primary GID = punim2354
-getent group punim2354   → punim2354:*:12453:ywatanabe                            # his only membership
-login1 (ControlPath=none) → uid=17107 gid=12453(punim2354) groups=12453(punim2354)
-login2 / login3          → id -Gn = punim2354 ;  /data/gpfs/projects/punim0264 → DENIED
+getent group <old-group>    → <old-group>:*:<gid-old>:<other members>     # the user is not listed
+getent passwd <user>        → <user>:*:<uid>:<gid-new>:...                 # primary group is another one
+getent group <new-group>    → <new-group>:*:<gid-new>:<user>               # the only membership
+login1 (ControlPath=none)   → uid=<uid>(<user>) gid=<gid-new> groups=<gid-new>
+login2 / login3             → id -Gn = <new-group> ;  the old project's folder → DENIED
 ```
 
 Not primary, not secondary, absent from the member list: membership was
 **revoked**, not flapping. The only probe that showed it healthy was one over an
-existing ControlMaster on login1. Fix was account-side (re-add to gid 10278) —
+existing ControlMaster on login1. Fix was account-side (add the user to the group again) —
 there was nothing to repair in sssd, and nothing to wait out.
 
 ## Why losing a project group breaks the SHELL, not just data

@@ -6,6 +6,29 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-24
+
+### Added
+
+- `compute choose` and `compute execute`: pick the machine with most room in a named pool
+  (`pools:` in the HPC configuration), by its own load, memory and free GPUs and by the
+  kind of data allowed there; copy a folder, run a command through Slurm, bring output,
+  exit code and `--collect` folders back, remove the copy. Python: `scitex_hpc.places`.
+
+### Fixed
+
+- `compute.unavailable` says truthfully whether a retry can work. It was always
+  `retryable: true`, so a program kept asking a host where compute is off. Now
+  it is `false` without a runner and when the runner's answer breaks the port
+  contract, and a host decides with `RunnerUnavailable(..., retryable=False)`
+  (default: `true`, as before).
+
+### Documentation
+
+- Skill pages compared with the code: Quick Start and Python API are written (they were
+  empty templates), the command overview names every group, five environment variables are
+  added, and the place of the lease files, moved commands and login node limits are correct.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

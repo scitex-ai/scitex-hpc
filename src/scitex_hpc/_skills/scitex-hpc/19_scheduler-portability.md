@@ -122,10 +122,31 @@ profile by name. MCP startup diagnostics use scitex-logging on stderr, preservin
 JSON-RPC stdout. Confirm an installed umbrella's `scitex hpc --help` routing before
 substituting that prefix; no umbrella version is assumed here.
 
+## Slurm accounting records
+
+Interpreting Slurm accounting requires one row matching the allocation's native ID.
+Multiple matching rows, a blank state or an incomplete row produce `unknown`
+with no exit code; the first row alone cannot establish success. Unrelated job
+IDs and step entries do not certify the parent allocation's state.
+
+`_states.slurm_accounting` owns this interpretation. Offline parser and public
+client controls live in `tests/scitex_hpc/scheduler/test__states.py`;
+they use an injected recording runner, with no actual cluster query or job.
+The [Slurm accounting reference](https://slurm.schedmd.com/sacct.html) describes
+multiple records, including resize records shown by default. This facade does
+not disambiguate those records by order or establish live-site behavior.
+
 ## Interpret uncertain outcomes conservatively
 
 - Query/transport/parse failures, missing exit evidence, and delayed accounting
   produce `unknown`, never successful completion or proof an agent is dead.
+- Grid Engine status requires one matching batch accounting record. Multiple
+  matching records or a parallel-task `pe_taskid` other than `NONE` produce
+  `unknown`; record order does not establish completion of the parent job.
+  `_states.grid_engine_accounting` owns this interpretation, with offline
+  parser/client controls in `tests/scitex_hpc/scheduler/test__states.py` and
+  `tests/scitex_hpc/scheduler/test__client.py`. These do not establish live-site
+  accounting behavior or support for arrays/MPI.
 - A lost submission response, signal-terminated SSH process, or unrecognized returned ID may mean the job was
   accepted. `SubmissionError` retains the correlation name and outcome. Reconcile
   with the scheduler before another submission; the client never auto-retries.

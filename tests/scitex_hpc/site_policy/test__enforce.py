@@ -12,6 +12,7 @@ from scitex_hpc.scheduler import (
 )
 from scitex_hpc.scheduler._models import JobHandle
 from scitex_hpc.site_policy import Ledger, PolicyViolation, approve, guard_connection
+from scitex_hpc.site_policy._enforce import guarded_syncer
 
 from .conftest import raised
 
@@ -108,3 +109,60 @@ def test_hosts_outside_every_site_are_not_recorded():
     guard_connection(host, remote_command="squeue", probe=False)
     # Assert
     assert list((Ledger("tsubame4").directory).glob("*.jsonl")) == []
+
+
+class RecordingSyncer:
+    """A real sync_dir-shaped callable; remembers what would be transferred."""
+
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, host, local, remote, *, direction="push"):
+        self.calls.append((host, remote, direction))
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+
+def test_a_transfer_is_recorded_as_a_login_in_the_shared_ledger():
+    # Arrange
+    syncer = RecordingSyncer()
+    # Act
+    guarded_syncer(syncer, probe=False)("tsubame", "results", "~/work/results/")
+    # Assert
+    logins = [e for e in Ledger("tsubame4").events() if e["kind"] == "ssh"]
+    assert (len(syncer.calls), len(logins)) == (1, 1)
+
+
+def test_a_transfer_past_the_hourly_limit_is_not_started():
+    # Arrange
+    syncer = RecordingSyncer()
+    for _ in range(30):
+        guard_connection("tsubame", probe=False)
+    transfer = guarded_syncer(syncer, probe=False)
+    # Act
+    raised(PolicyViolation, lambda: transfer("tsubame", "results", "~/work/results/"))
+    # Assert
+    assert syncer.calls == []
+
+
+def test_fetch_goes_through_the_policy():
+    # Arrange
+    syncer = RecordingSyncer()
+    client = ComputeClient(_profile(), runner=RecordingRunner(), syncer=syncer)
+    # Act
+    client.fetch(JobHandle("tsubame", "grid-engine", "1"), "~/work/results", "results")
+    # Assert
+    # (a new login, or the shared connection where the test host has one)
+    kinds = [e["kind"] for e in Ledger("tsubame4").events()]
+    assert len(syncer.calls) == 1 and kinds in (["ssh"], ["ssh_reuse"])
+
+
+def test_fetch_from_a_host_without_a_policy_is_not_recorded():
+    # Arrange
+    syncer = RecordingSyncer()
+    client = ComputeClient(
+        HostProfile("cluster", "slurm"), runner=RecordingRunner(), syncer=syncer
+    )
+    # Act
+    client.fetch(JobHandle("cluster", "slurm", "1"), "~/work/results", "results")
+    # Assert
+    assert (len(syncer.calls), Ledger("tsubame4").events()) == (1, [])

@@ -6,6 +6,18 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
+### Added
+
+- `ComputeClient.logs()` / `scitex-hpc compute logs`: tail of a job's scheduler
+  stdout/stderr, with byte sizes and a `truncated` flag; an unwritten stream is
+  `None`. `ComputeClient.fetch()` / `scitex-hpc compute fetch`: pull a remote
+  result directory with rsync. Submit handles now carry the plan's
+  `stdout_path`/`stderr_path` (optional fields, so older handles still load).
+  The transfer obeys the site policy: it uses the shared connection if one
+  answers, is recorded in the ledger, and is refused past the hourly limit.
+
 ### Fixed
 
 - **Grid Engine: a failed job could be reported as succeeded.** `qacct` can return

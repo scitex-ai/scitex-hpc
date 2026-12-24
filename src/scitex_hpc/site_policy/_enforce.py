@@ -34,6 +34,7 @@ __all__ = [
     "guard_connection",
     "guard_remote",
     "guarded_runner",
+    "guarded_syncer",
     "intents_for_analysis",
     "record_retry",
     "usage",
@@ -361,6 +362,30 @@ def guarded_runner(runner, *, probe: bool = True, count_polls: bool = True):
             return runner(host, command, *args, **kwargs)
 
     run.__wrapped__ = runner
+    return run
+
+
+def guarded_syncer(syncer, *, probe: bool = True):
+    """Wrap a ``scitex_ssh.sync_dir``-shaped callable with the policy check.
+
+    As in :func:`guarded_runner`, a syncer with an ``ssh_opts`` parameter is
+    sent over the open shared connection when one answers, and the ledger
+    records what really happens: ``ssh_reuse`` then, ``ssh`` otherwise.
+    """
+    takes_options = "ssh_opts" in inspect.signature(syncer).parameters
+
+    def run(host: str, local: str, remote: str, **kwargs):
+        reused = None
+        if takes_options:
+            shared = _shared_options(host, kwargs.get("ssh_opts", ())) if probe else []
+            reused = bool(shared)
+            kwargs["ssh_opts"] = [*shared, *kwargs.get("ssh_opts", ())]
+        guard_connection(
+            host, tool="rsync", purpose="sync_dir", probe=probe, reused=reused
+        )
+        return syncer(host, local, remote, **kwargs)
+
+    run.__wrapped__ = syncer
     return run
 
 

@@ -6,6 +6,13 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Slurm: a failed job could be reported as succeeded.** `sacct` can return
+  several rows for one job, and only the first complete one was read. Status now
+  needs exactly one row; several rows, a blank state or an incomplete row are
+  `unknown` with the reason. A blank state no longer raises an error.
+
 ### Removed
 
 - `model_serve/serve-model.sh`, `serve-pair.sh`, `models.d/*.conf`, the names

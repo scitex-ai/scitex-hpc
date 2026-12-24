@@ -8,6 +8,7 @@ from scitex_hpc.scheduler import ComputeClient, HostProfile, JobHandle, JobState
 from scitex_hpc.scheduler._states import (
     grid_engine_accounting,
     grid_engine_queue,
+    grid_engine_queue_text,
     slurm_accounting,
     slurm_queue,
 )
@@ -168,6 +169,24 @@ def test_grid_engine_accounting_needs_both_failed_and_exit_status(
 
 
 @pytest.mark.parametrize(
+    "deleted_by,expected",
+    [("user1@login2", "cancelled"), ("NONE", "failed")],
+)
+def test_grid_engine_accounting_deleted_job_is_cancelled_not_failed(
+    deleted_by, expected
+):
+    # Arrange: what qacct shows for a job removed with qdel while running
+    text = (
+        "jobnumber 123\ntaskid undefined\nfailed 100 : assumedly after job\n"
+        f"deleted_by {deleted_by}\nexit_status 137"
+    )
+    # Act
+    actual = grid_engine_accounting(text, "123")
+    # Assert
+    assert (actual.state, actual.exit_code) == (expected, 137)
+
+
+@pytest.mark.parametrize(
     "text",
     ["jobnumber 123\nfailed 0\nexit_status 0\ntaskid 1", "jobnumber 123\nfailed 0"],
 )
@@ -205,3 +224,34 @@ def test_another_job_or_step_does_not_establish_parent_success(parse, text):
     result = parse(text, target)
     # Assert
     assert result is None or result.state == JobState.UNKNOWN
+
+
+# Fictitious rows in the shape of TSUBAME 4.0's plain qstat table.
+_TSUBAME_QSTAT = """job-ID     prior   name       user         state submit/start at     queue                          jclass                         slots ja-task-ID
+------------------------------------------------------------------------------------------------------------------------------------------------
+    1000001 0.55500 example-a  user0000     r     01/01/2026 00:00:00 all.q@node0000                                                    8
+    1000002 0.00000 example-b  user0000     qw    01/01/2026 00:00:00                                                                  48
+    1000003 0.00000 example-c  user0000     Eqw   01/01/2026 00:00:00                                                                  48
+"""
+
+
+@pytest.mark.parametrize(
+    "job_id, expected",
+    [("1000001", "running"), ("1000002", "queued"), ("1000003", "unknown")],
+)
+def test_grid_engine_queue_text_reads_tsubame_plain_qstat(job_id, expected):
+    # Arrange
+    text = _TSUBAME_QSTAT
+    # Act
+    status = grid_engine_queue_text(text, job_id)
+    # Assert
+    assert status.state.value == expected
+
+
+def test_grid_engine_queue_text_absent_job_defers_to_accounting():
+    # Arrange
+    text = _TSUBAME_QSTAT
+    # Act
+    status = grid_engine_queue_text(text, "1")
+    # Assert
+    assert status is None

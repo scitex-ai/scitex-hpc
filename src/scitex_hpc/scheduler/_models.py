@@ -76,9 +76,33 @@ class HostProfile:
     module_init: str | None = None
     modules: tuple[str, ...] = ()
     dialect: str | None = None
+    # The job priorities a user may request at this site, in the scheduler's own
+    # units (Grid Engine ``qsub -p``; Slurm ``sbatch --nice``), and the site
+    # default. Unset: requests may not set a priority. Sites may charge more for
+    # a raised priority (TSUBAME 4.0: -5 default, -4 and -3 at 2x and 4x points).
+    priority_range: tuple[int, int] | None = None
+    priority_default: int | None = None
 
     def __post_init__(self):
         identifier(self.host, "host SSH alias")
+        if self.priority_range is not None:
+            low_high = self.priority_range
+            if (
+                not isinstance(low_high, tuple)
+                or len(low_high) != 2
+                or any(isinstance(v, bool) or not isinstance(v, int) for v in low_high)
+                or low_high[0] > low_high[1]
+            ):
+                raise ValueError(
+                    "priority_range must be a (lowest, highest) integer pair"
+                )
+        if self.priority_default is not None:
+            if self.priority_range is None or not (
+                self.priority_range[0]
+                <= self.priority_default
+                <= self.priority_range[1]
+            ):
+                raise ValueError("priority_default must lie within priority_range")
         if self.scheduler not in ("slurm", "grid-engine"):
             raise ValueError("scheduler must be explicitly 'slurm' or 'grid-engine'")
         for field in ("account", "partition"):
@@ -135,8 +159,15 @@ class BatchRequest:
     memory_mib: StrictInt = 1024
     gpus: StrictInt = 0
     walltime_seconds: StrictInt = 60
+    # Scheduler-native job priority (Grid Engine ``-p``, Slurm ``--nice``);
+    # None keeps the site default. Checked against the profile's priority_range.
+    priority: StrictInt | None = None
 
     def __post_init__(self):
+        if self.priority is not None and (
+            isinstance(self.priority, bool) or not isinstance(self.priority, int)
+        ):
+            raise ValueError("priority must be an integer or None")
         if not isinstance(self.argv, tuple) or not self.argv:
             raise ValueError("argv must be a nonempty tuple of arguments")
         if not self.argv[0] or any(

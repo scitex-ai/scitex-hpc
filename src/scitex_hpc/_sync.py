@@ -6,6 +6,7 @@ import os
 import subprocess
 
 from ._config import JobConfig
+from .site_policy._enforce import guard_connection
 
 _RSYNC_EXCLUDES = [
     ".git",
@@ -64,4 +65,5 @@ def sync(
         cmd.extend(["--exclude", ex])
     cmd.extend([src, dest])
 
+    guard_connection(host, tool="rsync", purpose="sync")
     return subprocess.run(cmd).returncode == 0

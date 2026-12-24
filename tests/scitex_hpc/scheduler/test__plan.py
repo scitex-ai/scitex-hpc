@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -14,7 +15,9 @@ from scitex_hpc.scheduler import (
     HostProfile,
     JobHandle,
     ResourceBundle,
+    _plan,
 )
+from scitex_hpc.scheduler._plan import check_grid_engine_directives
 
 
 def no_transport(*_):
@@ -157,7 +160,7 @@ def test_grid_engine_disables_embedded_directives_and_request_defaults(submissio
         else (args[0], args[1])
     )
     expected = (
-        ("-clear", "")
+        ("-clear", case["plan"].directive_prefix)
         if case["scheduler"] == "grid-engine"
         else ("--parsable", "--nodes=1")
     )
@@ -343,3 +346,261 @@ def test_slurm_does_not_apply_grid_engine_log_path_restrictions():
     plan = client.plan(BatchRequest(("hostname",), "/work/a,b:c"))
     # Assert
     assert plan.stdout_path.startswith("/work/a,b:c/")
+
+
+def test_grid_engine_directive_prefix_is_never_empty_and_matches_no_script_line(
+    submission_case,
+):
+    # Arrange
+    case = submission_case
+    if case["scheduler"] != "grid-engine":
+        return
+    args = case["captured"]["args"]
+    prefix = args[args.index("-C") + 1]
+    script_lines = case["captured"].get("script", "").splitlines()
+    # Act
+    actual = (bool(prefix), any(line.startswith(prefix) for line in script_lines))
+    # Assert
+    assert actual == (True, False)
+
+
+def _grid_engine_client(runner=None):
+    profile = HostProfile(
+        "example",
+        "grid-engine",
+        account="test",
+        dialect="tsubame",
+        bundle=ResourceBundle("test", 4, 8192),
+    )
+    return ComputeClient(profile, runner=runner)
+
+
+def _submitted_script(plan):
+    words = shlex.split(shlex.split(plan.command)[2])
+    return words[words.index("printf") + 2]
+
+
+def test_grid_engine_directive_prefix_is_drawn_fresh_for_every_plan():
+    # Arrange
+    client = _grid_engine_client(runner=no_transport)
+    spec = BatchRequest(("hostname",), "/work")
+    # Act
+    prefixes = {client.plan(spec).directive_prefix for _ in range(3)}
+    # Assert
+    assert len(prefixes) == 3 and all(
+        re.fullmatch(r"#SCITEX_HPC_[0-9a-f]{32}", p) for p in prefixes
+    )
+
+
+def test_grid_engine_plan_passes_its_own_prefix_to_qsub():
+    # Arrange
+    client = _grid_engine_client(runner=no_transport)
+    # Act
+    plan = client.plan(BatchRequest(("hostname",), "/work"))
+    words = shlex.split(shlex.split(plan.command)[2])
+    # Assert
+    assert words[words.index("-C") + 1] == plan.directive_prefix
+
+
+def test_directive_like_workload_lines_never_match_the_plan_prefix():
+    # Arrange
+    text = "\n".join(
+        [
+            "x",
+            "#$ -t 1-99",
+            "#$-l gpu=8",
+            "#SCITEX_HPC_NO_DIRECTIVES -l gpu=8",
+            "#SCITEX_HPC_ -q other",
+            "#SCITEX_HPC_0123456789abcdef0123456789abcdef -q other",
+        ]
+    )
+    client = _grid_engine_client(runner=no_transport)
+    # Act
+    plan = client.plan(BatchRequest(("echo", text), "/work"))
+    matching = [
+        line
+        for line in _submitted_script(plan).splitlines()
+        if line.startswith(plan.directive_prefix)
+    ]
+    # Assert
+    assert matching == []
+
+
+def test_workload_containing_the_plan_prefix_is_refused():
+    # Arrange
+    prefix = "#SCITEX_HPC_" + "0" * 32
+    profile = _grid_engine_client().profile
+    spec = BatchRequest(("echo", "x\n" + prefix + " -l gpu=8"), "/work")
+    # Act
+    plan = _plan.plan_job
+    # Assert
+    with pytest.raises(ValueError, match="Refusing to submit"):
+        plan(profile, spec, name="safe123", directive_prefix=prefix)
+
+
+@pytest.mark.parametrize(
+    "script, expected",
+    [
+        ("#!/bin/bash\n#P -l x=1\nexec true\n", ()),
+        ("#!/bin/bash\nexec true\n", ("#P -l x=1",)),
+        ("#!/bin/bash\n#P -l x=1\n#P -l y=2\n", ("#P -l x=1",)),
+        ("#!/bin/bash\necho '#P -l x=1'\n", ()),
+    ],
+)
+def test_directive_block_must_equal_what_the_planner_produced(script, expected):
+    # Arrange
+    prefix = "#P"
+    # Act
+    check = check_grid_engine_directives
+    # Assert
+    with pytest.raises(ValueError, match="Refusing to submit"):
+        check(script, prefix, expected)
+
+
+def test_directive_block_equal_to_the_planned_block_is_accepted():
+    # Arrange
+    script = "#!/bin/bash\n#P -l x=1\nexec true\n"
+    # Act
+    result = check_grid_engine_directives(script, "#P", ("#P -l x=1",))
+    # Assert
+    assert result is None
+
+
+def priority_profile(scheduler, priority_range=(-5, -3), priority_default=-5):
+    if scheduler == "slurm":
+        return HostProfile(
+            "example", "slurm", priority_range=(0, 10), priority_default=0
+        )
+    return HostProfile(
+        "example",
+        "grid-engine",
+        account="test",
+        dialect="tsubame",
+        bundle=ResourceBundle("test", 4, 8192),
+        priority_range=priority_range,
+        priority_default=priority_default,
+    )
+
+
+@pytest.mark.parametrize(
+    "scheduler,priority,expected",
+    [("grid-engine", -4, ["-p", "-4"]), ("slurm", 5, ["--nice=5"])],
+)
+def test_priority_reaches_the_scheduler_argv(tmp_path, scheduler, priority, expected):
+    # Arrange: an inert scheduler executable records the arguments it receives
+    scripts = tmp_path / "bin"
+    scripts.mkdir()
+    capture = tmp_path / "args.json"
+    executable = scripts / ("sbatch" if scheduler == "slurm" else "qsub")
+    executable.write_text(
+        "#!"
+        + sys.executable
+        + "\nimport os,sys,json\nfrom pathlib import Path\n"
+        + "Path(os.environ['CAPTURE']).write_text(json.dumps(sys.argv[1:]))\n"
+        + "sys.stdin.read()\nsys.stdout.write('12345\\n')\n"
+    )
+    executable.chmod(0o700)
+    work = tmp_path / "work"
+    work.mkdir()
+    client = ComputeClient(priority_profile(scheduler), runner=no_transport)
+    plan = client.plan(BatchRequest(("hostname",), str(work), priority=priority))
+    env = {
+        **os.environ,
+        "PATH": str(scripts) + os.pathsep + os.environ["PATH"],
+        "CAPTURE": str(capture),
+        "HOME": str(tmp_path),
+    }
+    # Act
+    subprocess.run(
+        ["bash", "--noprofile", "--norc", "-c", shlex.split(plan.command)[2]],
+        env=env,
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=15,
+    )
+    args = json.loads(capture.read_text())
+    # Assert
+    assert any(args[i : i + len(expected)] == expected for i in range(len(args))), args
+
+
+@pytest.mark.parametrize("priority", [-6, -2])
+def test_priority_outside_the_profile_range_is_refused(priority):
+    # Arrange
+    client = ComputeClient(priority_profile("grid-engine"), runner=no_transport)
+    # Act
+    plan = client.plan
+    # Assert
+    with pytest.raises(ValueError, match="outside this profile's range"):
+        plan(BatchRequest(("hostname",), "/work", priority=priority))
+
+
+def test_priority_needs_a_profile_range():
+    # Arrange
+    client = ComputeClient(
+        priority_profile("grid-engine", priority_range=None, priority_default=None),
+        runner=no_transport,
+    )
+    # Act
+    plan = client.plan
+    # Assert
+    with pytest.raises(ValueError, match="does not declare a priority_range"):
+        plan(BatchRequest(("hostname",), "/work", priority=-5))
+
+
+@pytest.mark.parametrize("priority,warned", [(-5, False), (-4, True), (None, False)])
+def test_raised_priority_warns_about_site_charges(priority, warned):
+    # Arrange
+    client = ComputeClient(priority_profile("grid-engine"), runner=no_transport)
+    # Act
+    plan = client.plan(
+        BatchRequest(("hostname",), "/work", cpus=4, memory_mib=8192, priority=priority)
+    )
+    # Assert
+    assert any("Priority above the site default" in w for w in plan.warnings) is warned
+
+
+def test_unset_priority_adds_no_scheduler_option():
+    # Arrange
+    client = ComputeClient(priority_profile("grid-engine"), runner=no_transport)
+    # Act
+    words = shlex.split(
+        shlex.split(client.plan(BatchRequest(("hostname",), "/work")).command)[2]
+    )
+    qsub_args = words[words.index("qsub") :]
+    # Assert
+    assert "-p" not in qsub_args
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"priority_range": (-3, -5)},
+        {"priority_range": (-5, -3), "priority_default": -1},
+        {"priority_default": -5},
+    ],
+)
+def test_inconsistent_priority_profile_is_refused(kwargs):
+    # Arrange
+    values = {
+        "account": "test",
+        "dialect": "tsubame",
+        "bundle": ResourceBundle("test", 4, 8192),
+        **kwargs,
+    }
+    # Act
+    build = HostProfile
+    # Assert
+    with pytest.raises(ValueError, match="priority"):
+        build("example", "grid-engine", **values)
+
+
+@pytest.mark.parametrize("prefix", ["", " "])
+def test_empty_directive_prefix_is_refused(prefix):
+    # Arrange
+    script = "#!/bin/bash\nexec true\n"
+    # Act
+    check = check_grid_engine_directives
+    # Assert
+    with pytest.raises(ValueError, match="non-empty"):
+        check(script, prefix)

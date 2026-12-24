@@ -28,7 +28,7 @@ def discover_fleet(host: str, ci_base: str, exclude: tuple[str, ...]) -> FleetSp
     Light ``ls`` only (admin-flagged: no recursive scans on the login
     node).
     """
-    from scitex_ssh import exec_remote
+    from ..site_policy._enforce import exec_remote  # policy-checked
 
     out = exec_remote(host, f"bash -lc 'ls {ci_base} 2>/dev/null'")
     runners = parse_runner_dirs(out.stdout or "", ci_base=ci_base)

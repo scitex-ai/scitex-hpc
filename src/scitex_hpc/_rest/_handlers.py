@@ -51,8 +51,13 @@ JOB_KEYS = (
 )
 
 
-def _unavailable(detail: str) -> ApiProblem:
-    return ApiProblem(503, "compute.unavailable", detail, retryable=True)
+def _unavailable(detail: str, *, retryable: bool) -> ApiProblem:
+    return ApiProblem(503, "compute.unavailable", detail, retryable=retryable)
+
+
+def _invalid_answer(what: str) -> ApiProblem:
+    """The host's runner broke the port contract: the same call breaks again."""
+    return _unavailable(f"The compute runner answered {what}", retryable=False)
 
 
 def _invalid(detail: str) -> ApiProblem:
@@ -69,7 +74,9 @@ def _runner_calls():
     try:
         yield
     except _port.RunnerUnavailable as exc:
-        raise _unavailable(str(exc) or "Compute is not available") from None
+        raise _unavailable(
+            str(exc) or "Compute is not available", retryable=exc.retryable
+        ) from None
     except _port.QuotaExceeded as exc:
         raise ApiProblem(
             429,
@@ -94,9 +101,9 @@ def _job(raw) -> dict:
     as if it were isolated.
     """
     if not isinstance(raw, dict) or raw.get("status") not in STATE_OF:
-        raise _unavailable("The compute runner answered an invalid job")
+        raise _invalid_answer("an invalid job")
     if raw.get("network") != "none" or not raw.get("id"):
-        raise _unavailable("The compute runner answered an invalid job")
+        raise _invalid_answer("an invalid job")
     job = {key: raw.get(key) for key in JOB_KEYS}
     job["id"] = str(job["id"])
     return {"id": job["id"], "state": STATE_OF[job["status"]], **job}
@@ -192,7 +199,7 @@ def read_job_logs(call) -> dict:
     if raw is None:
         raise _not_found()
     if not isinstance(raw, dict) or not isinstance(raw.get("text"), str):
-        raise _unavailable("The compute runner answered invalid logs")
+        raise _invalid_answer("invalid logs")
     text, truncated = raw["text"], bool(raw.get("truncated"))
     encoded = text.encode("utf-8", errors="replace")
     if len(encoded) > max_bytes:

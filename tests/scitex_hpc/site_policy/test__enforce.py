@@ -150,7 +150,8 @@ def test_fetch_goes_through_the_policy():
     client = ComputeClient(_profile(), runner=RecordingRunner(), syncer=syncer)
     # Act
     client.fetch(JobHandle("tsubame", "grid-engine", "1"), "~/work/results", "results")
-    # Assert: a new login, or the shared connection where the test host has one
+    # Assert
+    # (a new login, or the shared connection where the test host has one)
     kinds = [e["kind"] for e in Ledger("tsubame4").events()]
     assert len(syncer.calls) == 1 and kinds in (["ssh"], ["ssh_reuse"])
 

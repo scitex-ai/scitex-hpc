@@ -34,8 +34,13 @@ Other knobs not in the field cascade:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SCITEX_HPC_LEASE_DIR` | `~/.scitex/hpc/runtime/leases` | Where reservation lease JSON files live (used in tests via `monkeypatch.setenv`) |
+| `SCITEX_HPC_LEASE_DIR` | `~/.scitex/hpc/runtime/leases` | Where reservation lease JSON files live |
 | `SCITEX_HPC_CONFIG` | unset | Explicit user-config path (overrides the `~/.scitex/...` lookup) |
+| `SCITEX_HPC_LEDGER_DIR` | `$SCITEX_DIR/hpc/ledger` | Where connections and queries are counted ([21_site-policies.md](21_site-policies.md)) |
+| `SCITEX_HPC_APPROVALS_DIR` | `approvals` beside the ledger folder | Where recorded approvals are read |
+| `SCITEX_HPC_LOCAL_SITE` | unset | Says that this machine is a login node of that site; otherwise the host name decides |
+| `SCITEX_HPC_ACTOR` | agent id, else `user@host` | Who is written into the ledger |
+| `SCITEX_HPC_AGENT` | unset | Any value: the caller is an AI agent, so the rules for agents apply |
 
 ## Example: forget the per-cluster knobs
 

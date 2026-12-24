@@ -33,8 +33,13 @@ TSUBAME4.0 (handbook ch. 8, AI agent policy, last modified 2026-12-11):
 | `submit_max_queued` | 2000 (enforced when the caller passes the queue count) | 8.7 |
 | `scheduler_ops_serial` | true (scitex-hpc holds a per-site scheduler lock) | 8.6 |
 | `login_node_forbidden` | ai_agent, resident_or_auto_restart, parallel_build, ide_server, cron | 8.10, FAQ |
+| `login_node_max_*` | 600 s, 10 GiB, 100 processes, 500 processes and threads | see `policy show` |
 | `approval_required.priority` | `-p` other than -5, `-q prior`, `-ar` | 8.7 |
 | `third_party_use` | forbidden | FAQ "prohibited acts" |
+
+The limits of a site are for the ACCOUNT, but a ledger counts only its own host. When several
+machines use one account, give each a part: 12 in the override file of each of two hosts
+instead of 30 (see Overrides).
 
 Spartan: only what the KB states. Most limits are unknown (no SSH, poll,
 retry or submit-rate numbers are published). Stated: third parties may not

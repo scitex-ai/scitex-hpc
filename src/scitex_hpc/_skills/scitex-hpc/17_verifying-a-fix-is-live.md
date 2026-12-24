@@ -154,8 +154,8 @@ rate hid an accelerating failure behind a number that looked stable.
 
 ## When the mechanism stays unproven, fix what IS measured
 
-The `exit 127`-on-a-path-that-exists failure above still has no confirmed
-mechanism. But the fix does not depend on one: **79 of 79 runners share a
+One CI failure of the same day (`exit 127` for a tool whose path exists) has no
+confirmed mechanism. But the fix does not depend on one: **79 of 79 runners share a
 single tool-cache tree**, which is measured, and giving each runner its own
 tree removes the contention surface whatever the precise collision turns out
 to be.

@@ -25,11 +25,11 @@ res = Reservation.book(
 )
 
 # Many times: run commands inside the allocation — no queue wait
-res.exec("hostname")                        # → "spartan-bm022.hpc..."
+res.exec("hostname").stdout                 # → "spartan-bm022.hpc..."; also .returncode, .stderr
 res.exec(["python", "-m", "pytest", "-n", "8"])
 res.attach(cmd="bash")                      # interactive shell on compute node
 
-# Look up later (state lives in ~/.scitex/hpc/leases/)
+# Look up later (state lives in ~/.scitex/hpc/runtime/leases/)
 res = Reservation.get("dev-pool")
 res.refresh()                               # picks up new job_id after walltime-resubmit
 res.release()                               # scancel + clear state

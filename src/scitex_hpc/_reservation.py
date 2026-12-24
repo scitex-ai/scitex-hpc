@@ -147,7 +147,7 @@ _USR1_TRAP_FUNC = "_scitex_hpc_walltime_resubmit"
 
 
 def _lease_dir() -> Path:
-    """Return ``~/.scitex/hpc/leases/`` (override via ``SCITEX_HPC_LEASE_DIR``)."""
+    """Return ``~/.scitex/hpc/runtime/leases/`` (override via ``SCITEX_HPC_LEASE_DIR``)."""
     override = os.environ.get(_LEASE_DIR_ENV)
     if override:
         return Path(override).expanduser()

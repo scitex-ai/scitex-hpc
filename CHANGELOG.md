@@ -13,6 +13,12 @@ follows [SemVer](https://semver.org/).
   kind of data allowed there; copy a folder, run a command through Slurm, bring output,
   exit code and `--collect` folders back, remove the copy. Python: `scitex_hpc.places`.
 
+### Documentation
+
+- Skill pages compared with the code: Quick Start and Python API are written (they were
+  empty templates), the command overview names every group, five environment variables are
+  added, and the place of the lease files, moved commands and login node limits are correct.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

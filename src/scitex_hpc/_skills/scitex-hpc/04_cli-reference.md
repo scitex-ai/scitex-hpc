@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] CLI Reference
-  [DETAILS] scitex-hpc CLI subcommand catalog — `lease` book/list/get/exec/refresh/attach/cancel (the `reservations` group is a deprecated alias); `mcp` start/doctor/list-tools/install; `skills` list/get/install; `install-shell-completion` / `print-shell-completion` for tab completion; introspection via `list-python-apis` and `mcp list-tools -v|-vv|-vvv`. Universal flags (-V/-h/--help-recursive/--json) and per-verb pass-throughs (--dry-run / -y / --gpus). Read this when wiring scitex-hpc into a workflow or scripting around the CLI.
+  [DETAILS] scitex-hpc CLI subcommand catalog — `lease` book/list/get/exec/refresh/attach/cancel (the `reservations` group is a deprecated alias); `mcp` start/doctor/list-tools/install; `dev skills` list/get/install; `install-shell-completion` / `print-shell-completion` for tab completion; introspection via `list-python-apis` and `mcp list-tools -v|-vv|-vvv`. Universal flags (-V/-h/--help-recursive/--json) and per-verb pass-throughs (--dry-run / -y / --gpus). Read this when wiring scitex-hpc into a workflow or scripting around the CLI.
 tags: [scitex-hpc-cli-reference, scitex-hpc, scitex-package]
 ---
 
@@ -16,7 +16,7 @@ this leaf is a curated overview.
 scitex-hpc [OPTIONS] COMMAND [ARGS]...
 ```
 
-Universal options at every level (per `general/03_interface_02_cli/08`):
+Options of `scitex-hpc` itself (every subcommand has `--help`; many, not all, take their own `--json`):
 
 | Flag | Meaning |
 |---|---|
@@ -24,6 +24,24 @@ Universal options at every level (per `general/03_interface_02_cli/08`):
 | `-h`, `--help` | Show help |
 | `--help-recursive` | Recursive help dump (every subcommand) |
 | `--json` | Emit structured JSON output (propagates to subcommands) |
+
+## All groups
+
+| Group or command | Purpose | Page |
+|---|---|---|
+| `compute choose`, `compute execute` | run a folder on the freest machine of a pool | [22](22_choose-a-machine.md) |
+| `compute plan/submit/status/cancel/logs/fetch` | batch jobs on Slurm or Grid Engine | [19](19_scheduler-portability.md) |
+| `lease …` | hold an allocation and run many commands in it | below |
+| `policy …`, `approve`, `hook …` | rules of a computing site | [21](21_site-policies.md) |
+| `walltime show PARTITION` | longest walltime you really get: partition, QOS and account together | `--help` |
+| `quota validate` | warns when the file count nears the quota (`--threshold`, default 90 %) | `--help` |
+| `liveness check` | is a Slurm job alive, dead or unknown, with evidence | `--help` |
+| `liveness check-heartbeat --log FILE` | is a program still writing its log | `--help` |
+| `ci-runners …` | the CI runners held in an allocation (`discover`, `show-*`, `watch`, supervisors) | [14](14_permanent-allocation-doctrine.md), `--help` |
+| `audit-deploys` | are the editable installs of an environment behind their upstream (exit 20) or is their source gone (21) | `--help` |
+| `sentinel …` | guard on a site's login node; `install` changes `~/.bashrc` there and is a dry run without `--yes` | `--help` |
+| `tunnel-supervisor …` | script that keeps a tunnel open: `show` prints it, `install` writes it; starting it is up to you | `--help` |
+| `dev skills …`, `mcp …`, `list-python-apis`, `*-shell-completion` | the package itself | below |
 
 ## Leases (the headline workflow)
 
@@ -45,6 +63,7 @@ so the lease and queue position survive across operator workflows.
 | `lease exec NAME 'CMD'` | Run `CMD` inside the allocation (returns stdout/stderr/exit) |
 | `lease sync-state NAME` | Reconcile the local lease record from `squeue --name=...` (after walltime resubmit, or after a `book` poll-timeout). Moves no files — `scitex_hpc.sync` is the file transfer |
 | `lease attach NAME` | Open an interactive shell on the compute node |
+| `lease verify NAME` | Compare the size in the lease's name with what Slurm granted; exit 30 when they differ |
 | `lease close NAME` | `scancel` + clear lease state |
 
 Deprecated spellings still accepted for one minor-version cycle, each
@@ -104,13 +123,13 @@ makes the CLI dangerous for agents that retry.
 | `mcp list-tools [-v\|-vv\|-vvv] [--json]` | List registered tools |
 | `mcp install [--json]` | Print install + claude-desktop config snippet |
 
-## Skills group (`_skills/scitex-hpc/` access)
+## Skills (`dev skills`; the old spelling `skills` still works and warns)
 
 | Command | Purpose |
 |---|---|
-| `skills list [--json]` | List bundled skill files |
-| `skills get NAME [--json]` | Print a skill's contents |
-| `skills install [--claude-symlink] [--no-link] [--dry-run] [-y]` | Install to `~/.scitex/dev/skills/scitex-hpc/`; with `--claude-symlink`, also expose at `~/.claude/skills/scitex/` |
+| `dev skills list [--json]` | List bundled skill files |
+| `dev skills get NAME [--json]` | Print a skill's contents |
+| `dev skills install [--claude-symlink] [--no-link] [--dry-run] [-y]` | Install to `~/.scitex/dev/skills/scitex-hpc/`; with `--claude-symlink`, also expose at `~/.claude/skills/scitex/` |
 
 ## Tab completion
 
@@ -139,5 +158,5 @@ stdout if you'd rather wire it in by hand.
 ## See also
 
 - `general/03_interface_02_cli/` — universal CLI conventions, banned leaves, audit rules.
-- `[11_reservations-api.md](11_reservations-api.md)` — programmatic Python API for leases.
-- `[20_env-vars.md](20_env-vars.md)` — `SCITEX_HPC_*` environment overrides that match every flag above.
+- [11_reservations-api.md](11_reservations-api.md) — programmatic Python API for leases.
+- [20_env-vars.md](20_env-vars.md) — `SCITEX_HPC_*` environment overrides for the resource flags of `lease book`.

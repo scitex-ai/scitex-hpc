@@ -1,0 +1,144 @@
+# Spartan (University of Melbourne) site policy for scitex-hpc.
+#
+# Encodes ONLY what the official Spartan documentation states. Rules the
+# documentation does not state are listed with `value: null` and
+# `status: unknown`: they are shown by `scitex-hpc policy show spartan` and
+# never enforced, so nobody mistakes a guess for a site rule. Add your own
+# limits (for example a self-imposed SSH budget) in
+#   ~/.scitex/hpc/policies/spartan.yaml
+# or <project-root>/.scitex/hpc/policies/spartan.yaml.
+schema: 1
+site: spartan
+title: Spartan, University of Melbourne
+scheduler: slurm
+
+sources:
+  usage_policies:
+    title: "Spartan KB: Complying with Spartan usage policies"
+    url: https://rcs-knowledge-hub.atlassian.net/wiki/spaces/KB/pages/958595073/Complying+with+Spartan+usage+policies
+    retrieved: "2026-12-17"
+  using_ssh:
+    title: "Spartan KB: Using SSH"
+    url: https://rcs-knowledge-hub.atlassian.net/wiki/spaces/KB/pages/957022211/Using+SSH
+    retrieved: "2026-12-17"
+  scheduling:
+    title: "Spartan KB: Understanding scheduling"
+    url: https://rcs-knowledge-hub.atlassian.net/wiki/spaces/KB/pages/958398465/Understanding+scheduling
+    retrieved: "2026-12-17"
+  submitting_jobs:
+    title: "Spartan KB: Submitting jobs"
+    url: https://rcs-knowledge-hub.atlassian.net/wiki/spaces/KB/pages/957775887/Submitting+jobs
+    retrieved: "2026-12-17"
+  monitoring_jobs:
+    title: "Spartan KB: Monitoring jobs"
+    url: https://rcs-knowledge-hub.atlassian.net/wiki/spaces/KB/pages/958431233/Monitoring+jobs
+    retrieved: "2026-12-17"
+  terms_of_service:
+    title: "Research Computing Services Terms of Service (PDF; not retrievable by automated fetch on 2026-12-17, HTTP 403)"
+    url: https://gateway.research.unimelb.edu.au/__data/assets/pdf_file/0009/4672872/RCS-TOS-pub.pdf
+    retrieved: null
+
+match:
+  hostnames:
+    - spartan.hpc.unimelb.edu.au          # using_ssh
+    - "spartan*.hpc.unimelb.edu.au"
+  aliases:
+    - spartan
+    - "spartan-*"
+
+rules:
+  ssh_new_connections_per_hour:
+    value: null
+    status: unknown
+    source: using_ssh
+    section: "SSH Config Files"
+    note: "No SSH connection limit is stated. The page mentions only the client option ServerAliveInterval 120."
+
+  poll_min_interval_s:
+    value: null
+    status: unknown
+    source: monitoring_jobs
+    note: "squeue / sacct are documented without any frequency guidance."
+
+  max_retries_per_operation:
+    value: null
+    status: unknown
+    note: "No retry guidance is stated in the KB pages."
+
+  submit_max_per_window:
+    value: null
+    status: unknown
+    source: scheduling
+    note: "No submission rate is stated."
+
+  submit_min_interval_s:
+    value: null
+    status: unknown
+    note: "No interval between submissions is stated."
+
+  submit_max_queued:
+    value: null
+    status: unknown
+    source: scheduling
+    section: "Partitions and limits"
+    note: "There is no single limit; queued jobs per user are limited per partition (table below)."
+    by_partition:
+      cascade: 15000
+      sapphire: 15000
+      interactive: 3
+      long: 200
+      bigmem: 200
+      gpu-a100-short: 200
+      gpu-a100: 200
+      gpu-h100: 200
+      gpu-l40s: 200
+
+  scheduler_ops_serial:
+    value: null
+    status: unknown
+    note: "Not stated."
+
+  login_node_forbidden:
+    value: [ai_agent, ide_server, tcp_server, compute, ssh_out]
+    source: usage_policies
+    section: "Login node etiquette; Use of compute nodes to connect to 3rd party services; Usage of applications which use TCP ports in batch jobs"
+    quote: >-
+      "No applications other than operating system utilities, code editors (vim, emacs), data moving
+      applications" on login nodes; "do not run code on Spartan through those external code editors";
+      "Do not run applications opening TCP ports on the login nodes"; "You may not ssh out from Spartan's
+      login or compute nodes"; users are forbidden from "running software that establishes a persistent
+      control channel which allows an external service" (e.g. an AI agent) to execute commands.
+
+  login_node_max_runtime_s:
+    value: null
+    status: unknown
+    source: usage_policies
+    section: "Login node etiquette"
+    note: "No number is stated; 'using excessive CPU or memory will be killed when run on the login nodes.'"
+
+  login_node_max_memory_gib:
+    value: null
+    status: unknown
+    source: usage_policies
+    section: "Login node etiquette"
+
+  approval_required:
+    value:
+      priority:
+        - commands: [sbatch, srun, salloc]
+          option: "--qos"
+          values: ["covid19"]
+          note: "Only for COVID-19 projects."
+    source: scheduling
+    section: "Job Priority"
+    quote: "Users with COVID-19 projects may gain an additional priority with the directive --qos=covid19."
+
+  third_party_use:
+    value: forbidden
+    source: usage_policies
+    section: "Use of compute nodes to connect to 3rd party services"
+    quote: "users are expressly forbidden from ... allowing third parties to connect to Spartan's compute nodes"
+
+notes:
+  - "Use of autonomous agent systems: 'we will not directly support or endorse them'; 'You are directly responsible for any actions performed with your authority.' (usage_policies)"
+  - "The Terms of Service PDF may contain rules not in the KB; it was not retrievable by automated fetch, so nothing from it is encoded."

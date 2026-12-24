@@ -1,0 +1,158 @@
+# TSUBAME4.0 (Institute of Science Tokyo) site policy for scitex-hpc.
+#
+# Every rule carries the document and section it encodes. A rule whose
+# value is null is UNKNOWN: it is recorded but never enforced, so a gap
+# in the official documents is visible instead of being filled by a guess.
+#
+# Override any field (usually `value`) in
+#   ~/.scitex/hpc/policies/tsubame4.yaml            (user scope)
+#   <project-root>/.scitex/hpc/policies/tsubame4.yaml (project scope, wins)
+# An override may only make a limit stricter unless it sets
+# `allow_relax: true` at the top level (see `scitex-hpc policy show`).
+schema: 1
+site: tsubame4
+title: TSUBAME4.0, Institute of Science Tokyo
+scheduler: grid-engine
+
+sources:
+  ai_policy:
+    title: "TSUBAME4.0 handbook, ch. 8: AI agent usage policy (AIエージェント利用ポリシー)"
+    url: https://www.t4.cii.isct.ac.jp/docs/handbook.ja/ai_policy/
+    last_modified: "2026-12-11"
+    retrieved: "2026-12-17"
+  faq_prohibit:
+    title: "TSUBAME4.0 FAQ: rules of use and prohibited acts"
+    url: https://www.t4.cii.isct.ac.jp/docs/faq.ja/general/#prohibit
+    retrieved: "2026-12-17"
+  handbook_start:
+    title: "TSUBAME4.0 handbook: getting started (login hostnames)"
+    url: https://www.t4.cii.isct.ac.jp/docs/handbook.ja/start/
+    retrieved: "2026-12-17"
+
+# Which SSH destinations belong to this site. Hostnames are matched against
+# the destination as written AND against the HostName that `ssh -G` resolves
+# an alias to; aliases are matched against the destination as written.
+match:
+  hostnames:
+    - login.t4.gsic.titech.ac.jp      # handbook_start
+    - login?.t4.gsic.titech.ac.jp     # handbook_start: login1, login2
+    - "*.t4.gsic.titech.ac.jp"
+    - "*.t4.cii.isct.ac.jp"           # the site's current domain
+  aliases:
+    - tsubame
+    - tsubame4
+    - "tsubame-*"
+    - "tsubame4-*"
+    - t4
+
+rules:
+  policy_recheck_after_hours:
+    value: 24
+    source: ai_policy
+    section: "8.2 #update"
+    quote: "24時間以上経過している場合 (re-check the published policy when 24 h or more have passed)"
+
+  ssh_new_connections_per_hour:
+    value: 30
+    source: ai_policy
+    section: "8.10 #login-node"
+    quote: "新規SSH接続 (ssh, scp, sftp, rsync 等) は1時間あたり30回以下; reuse sessions or multiplex with OpenSSH ControlMaster"
+    note: >-
+      Counted per user across every process and agent on this host. A command
+      that rides an already-open ControlMaster connection is not a new connection.
+
+  poll_min_interval_s:
+    value: 60
+    source: ai_policy
+    section: "8.9 #polling"
+    quote: "1分あたり1回以下の頻度 (qstat / qrstat status checks: once per minute or less)"
+
+  max_retries_per_operation:
+    value: 3
+    source: ai_policy
+    section: "8.5 #failure"
+    quote: "最大3回までとし、4回以上実施してはならない (at most 3 automatic retries)"
+
+  submit_max_per_window:
+    value: 99
+    window_s: 300
+    source: ai_policy
+    section: "8.7 #job-submission"
+    quote: "5分以内に100以上のジョブを投入する場合 (100 or more jobs within 5 minutes is prohibited)"
+    note: "100 or more is prohibited, so the largest permitted count is 99."
+
+  submit_min_interval_s:
+    value: 2
+    source: ai_policy
+    section: "8.7 #job-submission"
+    quote: "次のジョブ投入まで2秒以上待機 (wait 2 s or more before the next qsub)"
+
+  submit_max_queued:
+    value: 2000
+    source: ai_policy
+    section: "8.7 #job-submission"
+    quote: "投入済みで未終了のジョブと投入予定のジョブの合計が2,000を超える場合 (submitted-unfinished plus planned must not exceed 2,000)"
+    note: "Enforced when the caller supplies the current queue count; the ledger alone cannot know which jobs finished."
+
+  scheduler_ops_serial:
+    value: true
+    source: ai_policy
+    section: "8.6 #scheduler"
+    quote: "ジョブスケジューラに対するすべての操作は、必ず直列に実行しなければならない (all scheduler operations strictly serial)"
+
+  login_node_forbidden:
+    value: [ai_agent, resident_or_auto_restart, parallel_build, ide_server, cron]
+    source: ai_policy
+    section: "8.10 #login-node; FAQ #prohibit"
+    quote: "AIエージェントはログインノード上で動作してはならない; resident or auto-restarting programs and parallel work are prohibited; cron is prohibited; VSCode Server / Jupyter on login nodes violates the execution limits"
+
+  login_node_max_runtime_s:
+    value: 600
+    source: ai_policy
+    section: "8.10 #login-node"
+    quote: "10分を超えるプログラムの実行（転送処理を除く） is prohibited"
+
+  login_node_max_memory_gib:
+    value: 10
+    source: ai_policy
+    section: "8.10 #login-node"
+    quote: "メモリ使用量: 10 GB"
+
+  login_node_max_processes:
+    value: 100
+    source: ai_policy
+    section: "8.10 #login-node"
+    quote: "同時実行プロセス数: 100"
+
+  login_node_max_processes_plus_threads:
+    value: 500
+    source: ai_policy
+    section: "8.10 #login-node"
+    quote: "プロセス数とスレッド数の合計: 500"
+
+  approval_required:
+    value:
+      priority:
+        - commands: [qsub, qrsh, qalter]
+          option: "-p"
+          except_values: ["-5"]
+          note: "-p -4 and -p -3 (higher priority, more points); -5 is the default"
+        - commands: [qsub, qrsh, qalter]
+          option: "-q"
+          values: ["prior"]
+        - commands: [qsub, qrsh, qalter]
+          option: "-ar"
+    source: ai_policy
+    section: "8.7 #job-submission"
+    quote: "-p (-4, -3), -q prior, -ar: ユーザーから明示的な指示を受けていない場合は使用してはならない"
+
+  third_party_use:
+    value: forbidden
+    source: faq_prohibit
+    section: "自身のアカウントを第三者に利用させる"
+    quote: "利用細則違反です。アカウント停止、取り消しの対象となります (letting a third party use your account)"
+
+notes:
+  - "8.7 also restricts qsub/qrsh to the options documented in the handbook plus -g, -q prior and -cwd; -g is mandatory. Not enforced here yet."
+  - "8.8 interactive queue: at most 1 interactive job; 120 CPU-s per 60 s; GPU context <= 30 s. Not enforced here."
+  - "8.11 agents must not use /tmp for their own files. Not enforced here."

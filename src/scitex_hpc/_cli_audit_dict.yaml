@@ -10,3 +10,4 @@ nouns:
   # abbreviation (high-performance computing), absent from Moby POS.
   - hpc
   - walltime
+verb_exceptions:

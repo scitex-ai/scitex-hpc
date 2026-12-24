@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-hpc"
-version = "0.9.3"
+version = "0.11.1"
 description = "HPC batch dispatch across Slurm and Grid Engine, with persistent Slurm allocations for SciTeX"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -29,7 +29,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "coverage[toml]>=7.13.0", "pytest-cov>=7.0.0", "pytest-timeout", "ruff", "scitex-dev>=0.11.7"]
+dev = ["pytest", "coverage[toml]>=7.13.0", "pytest-cov>=7.0.0", "pytest-timeout", "ruff", "scitex-dev>=0.11.7", "scitex-sdk>=0.5.22", "django>=4.2"]
 # Every entry here is a Sphinx extension enabled in docs/sphinx/conf.py.
 # Dev tooling belongs in `dev`, which already carries it.
 docs = [
@@ -49,7 +49,11 @@ docs = [
 # THE COST, stated because it is a real trade and not an oversight: there is now
 # no way to get MCP support without also installing dev (pytest, ruff) and docs
 # (six sphinx packages).
-all = ["scitex-hpc[dev,docs]", "fastmcp>=0.1.0"]
+#
+# scitex-sdk is here for the same reason: the compute Web API plugin
+# (scitex_hpc._rest) is served by a SciTeX host, which already carries
+# scitex-sdk, so a batch-only user should not; PS-225 forbids an `api` extra.
+all = ["scitex-hpc[dev,docs]", "fastmcp>=0.1.0", "scitex-sdk>=0.5.22"]
 
 [project.urls]
 Homepage = "https://github.com/scitex-ai/scitex-hpc"
@@ -64,6 +68,12 @@ scitex-hpc = "scitex_hpc.ci_runners._jobs:jobs"
 
 [project.entry-points."scitex_hub.dev"]
 slurm = "scitex_hpc:validate_customer_policy"
+
+# The compute Web API and MCP tools, declared through scitex-sdk's operation
+# contract. The host implements scitex_hpc.compute_port.JobRunner and runs
+# the jobs; the plugin never executes code itself.
+[project.entry-points."scitex.apis"]
+compute = "scitex_hpc._rest:PLUGIN"
 
 [project.scripts]
 scitex-hpc = "scitex_hpc._cli:main"
@@ -104,6 +114,8 @@ scitex_hpc = [
     # Owner CLI-audit dictionary: read from the INSTALLED package when the
     # CLI is mounted under the scitex umbrella (scitex-dev audit-cli §1d).
     "_cli_audit_dict.yaml",
+    # Site policies (site_policy/): the shipped, cited rules per HPC site.
+    "site_policy/policies/*.yaml",
 ]
 
 [tool.pytest.ini_options]

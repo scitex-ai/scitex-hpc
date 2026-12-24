@@ -109,7 +109,7 @@ scitex-hpc compute fetch --profile my-cluster --job-handle job-handle.json --rem
 ```
 
 `logs` reads the tail of the scheduler stdout/stderr files named in the handle
-(handles from 0.9.4 on record the plan's log paths; older handles are refused
+(handles from 0.12.0 on record the plan's log paths; older handles are refused
 with a clear error). A stream not written yet is `null`, not empty; `truncated`
 says the file was longer than `--max-bytes`. `fetch` pulls a remote directory
 with rsync (no delete, no stage-in) and verifies nothing: check the content

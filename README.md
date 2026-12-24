@@ -158,6 +158,30 @@ scitex-hpc lease cancel dev-pool
 
 </details>
 
+## Site policies (HPC usage rules as code)
+
+Rules written as instructions are weak, and several agents on one host do not
+share what each has used. scitex-hpc ships a cited policy per site
+(TSUBAME4, Spartan), checks and records every ssh, poll, submit and retry it
+performs in a shared ledger (`~/.scitex/hpc/ledger/`), and refuses with the
+rule and its source when a limit would be exceeded.
+
+```bash
+scitex-hpc policy show tsubame4          # every rule, value and source section
+scitex-hpc policy show-usage tsubame4    # this host's use against the limits
+scitex-hpc approve tsubame4 priority --by "<user>" --ref "<evidence>"
+```
+
+The same checks run for AI agents as a Claude Code PreToolUse hook
+(`scitex-hpc hook show-snippet` prints it):
+
+```json
+{"hooks": {"PreToolUse": [{"matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+  "hooks": [{"type": "command", "command": "scitex-hpc hook check", "timeout": 15}]}]}}
+```
+
+Details: [`21_site-policies.md`](src/scitex_hpc/_skills/scitex-hpc/21_site-policies.md).
+
 ## Defaults & overrides
 
 Every `JobConfig` field has a `SCITEX_HPC_*` env-var override:

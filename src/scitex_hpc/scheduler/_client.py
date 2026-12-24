@@ -8,6 +8,8 @@ import uuid
 
 from scitex_ssh import exec_remote, sync_dir
 
+from ..site_policy._enforce import guarded_runner, guarded_syncer
+from ..site_policy._evaluate import PolicyViolation
 from ._models import (
     BatchRequest,
     HostProfile,
@@ -41,12 +43,21 @@ class ComputeClient:
     Does not modify legacy Slurm reservations, stage files, read credentials,
     auto-resubmit, or claim site admission. The runner injection uses the
     existing scitex-ssh exec_remote signature and is useful for offline tests.
+
+    Every call goes through the site policy (``scitex_hpc.site_policy``): a
+    host that belongs to a registered site is checked against its limits and
+    recorded in the shared ledger first, and a refusal raises
+    ``PolicyViolation`` -- the command was NOT sent.
     """
 
     def __init__(self, profile: HostProfile, *, runner=None, syncer=None):
         self.profile = profile
-        self._runner = runner if runner is not None else exec_remote
-        self._syncer = syncer if syncer is not None else sync_dir
+        raw = runner if runner is not None else exec_remote
+        self._runner = guarded_runner(raw)
+        # The accounting query after an empty queue answer is the same status
+        # check, not a second poll.
+        self._followup = guarded_runner(raw, count_polls=False)
+        self._syncer = guarded_syncer(syncer if syncer is not None else sync_dir)
 
     def capabilities(self) -> dict:
         return {
@@ -75,6 +86,8 @@ class ComputeClient:
         plan = self.plan(spec, name=name)
         try:
             result = self._runner(plan.host, plan.command)
+        except PolicyViolation:
+            raise  # refused before anything was sent: not an unknown outcome
         except Exception as exc:
             raise SubmissionError(
                 "Submission transport failed; reconcile the job name before retrying",
@@ -159,13 +172,15 @@ class ComputeClient:
             observed = read_queue(result.stdout or "", job.native_id)
             if observed is not None:
                 return observed
-            result = self._runner(job.host, login_command(shlex.join(accounting)))
+            result = self._followup(job.host, login_command(shlex.join(accounting)))
             if result.returncode:
                 return JobStatus(
                     JobState.UNKNOWN,
                     reason="Accounting query failed or is not yet available",
                 )
             return read_accounting(result.stdout or "", job.native_id)
+        except PolicyViolation:
+            raise  # the poll was refused, not failed: the caller must slow down
         except Exception:
             return JobStatus(
                 JobState.UNKNOWN, reason="Status transport or parsing failed"
@@ -214,7 +229,7 @@ def _logs(client, job: JobHandle, max_bytes: int) -> JobLogs:
     paths = [job_log_path(job, job.stdout_path), job_log_path(job, job.stderr_path)]
     if paths == [None, None]:
         raise ValueError(
-            "Job handle carries no log paths; it was saved before scitex-hpc 0.9.4"
+            "Job handle carries no log paths; it was saved before scitex-hpc 0.12.0"
         )
     texts, sizes = [], []
     for path in paths:

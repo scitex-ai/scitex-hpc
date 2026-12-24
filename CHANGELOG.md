@@ -12,6 +12,13 @@ follows [SemVer](https://semver.org/).
   several records for one job number (restarts, parallel tasks), and only the
   first was read. Status now needs exactly one record of a batch job; anything
   else is `unknown` with the reason.
+- **Slurm: a failed job could be reported as succeeded.** `sacct` can return
+  several rows for one job, and only the first complete one was read. Status now
+  needs exactly one row; several rows, a blank state or an incomplete row are
+  `unknown` with the reason. A blank state no longer raises an error.
+- **`poll_job` could report a failed job array as completed.** Only the first
+  `sacct` row was read. Rows that disagree now give the state `UNKNOWN`;
+  `job_stats` still lists every array task.
 
 ### Removed
 

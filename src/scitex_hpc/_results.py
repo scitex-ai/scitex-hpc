@@ -13,22 +13,30 @@ def poll_job(config: JobConfig, job_id: str) -> dict:
     ``exit_code`` (None when not yet finished), ``elapsed`` (HH:MM:SS).
     Empty dict if sacct doesn't know the job (queued for too long, or
     invalid ID).
+
+    ``sacct`` can answer with several rows (array tasks, a resized job). If
+    they disagree, ``state`` is ``UNKNOWN`` and ``exit_code`` None; use
+    :func:`scitex_hpc.job_stats` for one record per array task.
     """
     host = config.resolve("host")
     cmd = f"sacct -j {job_id} -X --format=State,ExitCode,Elapsed --parsable2 -n"
     result = exec_remote(host, f"bash -lc '{cmd}'")
-    line = (result.stdout or "").strip().splitlines()
-    if not line:
+    return _parse_poll(result.stdout or "")
+
+
+def _parse_poll(stdout: str) -> dict:
+    """One status from ``State|ExitCode|Elapsed`` rows; the first row never decides alone."""
+    rows = [
+        [field.strip() for field in line.split("|")]
+        for line in stdout.splitlines()
+        if line.strip()
+    ]
+    if not rows:
         return {}
-    parts = line[0].split("|")
-    if len(parts) < 3:
-        return {}
-    state, exit_code, elapsed = parts[:3]
-    return {
-        "state": state.strip(),
-        "exit_code": exit_code.strip() if exit_code.strip() else None,
-        "elapsed": elapsed.strip(),
-    }
+    if any(len(row) < 3 for row in rows) or len({tuple(row[:2]) for row in rows}) > 1:
+        return {"state": "UNKNOWN", "exit_code": None, "elapsed": ""}
+    state, exit_code, elapsed = rows[0][:3]
+    return {"state": state, "exit_code": exit_code or None, "elapsed": elapsed}
 
 
 def fetch_result(

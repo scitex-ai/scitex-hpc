@@ -14,9 +14,9 @@ or the TSUBAME Grid Engine dialect. The existing `srun`, `sbatch`, `JobConfig`, 
 interfaces retain their Slurm semantics. `BatchRequest` describes a workload;
 it is distinct from Dev's `JobSpec`, which declares fleet services and timers.
 
-This source adds batch planning, submission, status, and cancellation. It does
+It plans, submits, queries and cancels batch jobs, reads their logs and fetches a folder. It does
 not establish site admission or live TSUBAME validation. Interactive allocation,
-arrays, MPI, shared allocation reuse, renewal, result retrieval, and Web API
+arrays, MPI, shared allocation reuse, renewal, sending files to the site, and Web API
 serving are not implemented by this new interface. Existing Slurm facilities
 remain available separately; do not infer equivalent Grid Engine capabilities.
 

@@ -52,6 +52,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # The promote job waits for the required checks of the pull request.
+      checks: read
+      statuses: read
     with:
       # ADJUST for a self-hosted/SIF repo: '["self-hosted","Linux","X64","scitex-ci"]'
       runs-on-json: '["ubuntu-latest"]'

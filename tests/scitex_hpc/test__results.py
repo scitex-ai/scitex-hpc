@@ -18,8 +18,10 @@ _UNKNOWN = {"state": "UNKNOWN", "exit_code": None, "elapsed": ""}
     ],
 )
 def test_rows_that_disagree_are_unknown(stdout):
-    # Arrange / Act
-    status = _parse_poll(stdout)
+    # Arrange
+    text = stdout
+    # Act
+    status = _parse_poll(text)
     # Assert
     assert status == _UNKNOWN
 
@@ -44,7 +46,9 @@ def test_rows_that_disagree_are_unknown(stdout):
     ],
 )
 def test_one_row_or_rows_that_agree_give_the_status(stdout, expected):
-    # Arrange / Act
-    status = _parse_poll(stdout)
+    # Arrange
+    text = stdout
+    # Act
+    status = _parse_poll(text)
     # Assert
     assert status == expected

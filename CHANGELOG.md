@@ -8,6 +8,10 @@ follows [SemVer](https://semver.org/).
 
 ### Fixed
 
+- **Grid Engine: a failed job could be reported as succeeded.** `qacct` can return
+  several records for one job number (restarts, parallel tasks), and only the
+  first was read. Status now needs exactly one record of a batch job; anything
+  else is `unknown` with the reason.
 - **Slurm: a failed job could be reported as succeeded.** `sacct` can return
   several rows for one job, and only the first complete one was read. Status now
   needs exactly one row; several rows, a blank state or an incomplete row are

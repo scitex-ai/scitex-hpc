@@ -33,7 +33,7 @@ Worth knowing:
 
 - The exit code is the command's. Output comes back while it runs.
 - `--collect` folders come back also when the command failed.
-- Not copied: environments, caches, `.env*`, `secrets/`, `*.key`, `*.pem`. Build the
+- Not copied: environments, caches, `.env*` (but `.env.example` is), `secrets/`, `*.key`, `*.pem`. Build the
   environment inside the command, e.g. with `uv`.
 - The copy on the other machine is removed afterwards.
 - Files changed outside the `--collect` folders stay there and are lost.

@@ -106,6 +106,20 @@ def test_secrets_are_not_sent(place):
     assert (result.exit_code, "secrets" in LEFT_OUT) == (0, True)
 
 
+def test_the_template_of_the_settings_is_sent_without_the_settings(place):
+    # Arrange
+    machine, project = place
+    for name in (".env", ".env.local", ".env.example"):
+        (project / name).write_text("A=1")
+    # Act
+    result = go(machine, project, "mkdir out && ls -A | grep env > out/names", collect=["out"])
+    # Assert
+    assert (result.exit_code, (project / "out/names").read_text()) == (
+        0,
+        ".env.example\n",
+    )
+
+
 def test_nothing_runs_when_the_folder_did_not_arrive(place):
     # Arrange
     machine, project = place

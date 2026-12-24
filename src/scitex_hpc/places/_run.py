@@ -18,9 +18,10 @@ from ._observe import _ssh, observe
 from ._pool import Pool
 
 # Never sent: environments (they do not work elsewhere), caches, and secrets.
+# "+ " is rsync's sign for "send this one"; it must stand before the pattern that would drop it.
 LEFT_OUT = (
     ".venv*", "venv", "node_modules", "__pycache__", ".pytest_cache", ".worktrees",
-    ".env", ".env.*", "GITIGNORED", "secrets", "*.key", "*.pem",
+    "+ .env.example", ".env", ".env.*", "GITIGNORED", "secrets", "*.key", "*.pem",
 )  # fmt: skip
 RUNS = ".cache/scitex-hpc/runs"
 # HOME is read on the machine itself; nothing of the caller's environment is used.

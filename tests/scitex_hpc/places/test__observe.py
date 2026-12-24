@@ -14,21 +14,33 @@ class Answer:
     returncode: int = 0
 
 
-def test_load_memory_and_free_gpus_are_read():
+def test_load_memory_disk_and_free_gpus_are_read():
     # Arrange
     def ask(host, command):
-        return Answer("32\n35.31\n64000\n12\n9000\n")
+        return Answer("32\n35.31\n64000\n47.5\n12\n9000\n")
 
     # Act
     (seen,) = observe(["one"], runner=ask)
     # Assert
-    assert (seen.cpus, seen.load, seen.memory_mib, seen.gpus, seen.gpus_free) == (
+    assert (seen.cpus, seen.load, seen.memory_mib, seen.disk_stall, seen.gpus, seen.gpus_free) == (
         32,
         35.31,
         64000,
+        47.5,
         2,
         1,
     )
+
+
+def test_a_kernel_without_the_disk_measure_does_not_count_as_busy():
+    # Arrange
+    def ask(host, command):
+        return Answer("32\n1.0\n64000\n-\n")
+
+    # Act
+    (seen,) = observe(["one"], runner=ask)
+    # Assert
+    assert (seen.problem, seen.disk_stall, seen.disk_busy) == (None, None, False)
 
 
 def refuse(host, command):

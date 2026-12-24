@@ -7,14 +7,14 @@ import shlex
 import subprocess
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
-from scitex_ssh import sync_dir
+from scitex_ssh import exec_remote, sync_dir
 
 from ..site_policy._enforce import guarded_runner, guarded_syncer
 from ._choose import Choice, Need, choose
-from ._observe import _ssh, observe
+from ._observe import observe
 from ._pool import Pool
 
 # Never sent: environments (they do not work elsewhere), caches, and secrets.
@@ -24,6 +24,8 @@ LEFT_OUT = (
     "+ .env.example", ".env", ".env.*", "GITIGNORED", "secrets", "*.key", "*.pem",
 )  # fmt: skip
 RUNS = ".cache/scitex-hpc/runs"
+# Removing an environment with many files takes minutes when the disk is busy.
+REMOTE_STEP_WITHIN_S = 600
 # HOME is read on the machine itself; nothing of the caller's environment is used.
 START = (
     'export HOME="$(getent passwd "$(id -un)" | cut -d: -f6)" && cd "$HOME/{work}" && '
@@ -37,6 +39,26 @@ class RunResult:
     choice: Choice
     exit_code: int | None
     collected: tuple[str, ...] = ()
+    # The copy on the machine when it could not be removed, relative to the home there.
+    left_behind: str | None = None
+
+
+def _ssh(host: str, command: str):
+    return exec_remote(
+        host,
+        command,
+        ssh_opts=("-o", "BatchMode=yes", "-o", "ConnectTimeout=10"),
+        timeout=REMOTE_STEP_WITHIN_S,
+    )
+
+
+def _removed(ask, host: str, run_id: str) -> bool:
+    """Remove the copy; a failure is told, it must not replace the command's own result."""
+    try:
+        # run_id is made in run() from hex digits only, so the path is always ours.
+        return ask(host, f"rm -rf -- {RUNS}/{run_id}").returncode == 0
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        return False
 
 
 def _inside(path: str) -> str:
@@ -77,7 +99,8 @@ def run(
     """Choose, send, run, bring back the folders in ``collect``, remove the copy.
 
     Results are brought back also when the command fails: its reports are needed
-    then most of all. The copy on the machine is always removed.
+    then most of all. The copy on the machine is removed; if that fails, the result
+    names it in ``left_behind``.
     """
     source = Path(folder).expanduser().resolve()
     if not source.is_dir():
@@ -121,7 +144,7 @@ def run(
             raise RuntimeError(
                 f"The command ended with {code}, but these did not come back: {', '.join(missing)}"
             )
-        return RunResult(choice, code, wanted)
+        result = RunResult(choice, code, wanted)
     finally:
-        # run_id is made above from hex digits only, so the path is always ours.
-        ask(host, f"rm -rf -- {RUNS}/{run_id}")
+        removed = _removed(ask, host, run_id)
+    return result if removed else replace(result, left_behind=base)

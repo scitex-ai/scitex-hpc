@@ -25,9 +25,11 @@ scitex-hpc compute execute --pool own --cpus 8 --collect out ./project -- 'pytho
 How it chooses, in this order:
 
 1. May the data go there (`--data`, default `internal`)?
-2. Can the machine run it: CPUs, free memory, free GPUs, does it answer?
+2. Can the machine run it: CPUs, free memory (4 GiB more than asked), free GPUs, does it answer within 5 seconds?
 3. Most free CPUs, by the machine's own load. Slurm's value is minutes old and does
    not count work started without Slurm. When all are busy, the least busy one.
+   A machine whose disk was the brake in more than 25 % of the last minute is left out
+   ("disk busy"), even with free CPUs; it is taken only when no other can run the command.
 
 Worth knowing:
 

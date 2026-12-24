@@ -6,6 +6,16 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-25
+
+### Fixed
+
+- `compute choose` / `compute execute` took a machine with free CPUs although all work on it
+  waited for the disk. Such a machine is now left out and the reason says "disk busy"; so is
+  one that has less than 4 GiB to spare beside the command, or needs over 5 seconds to answer.
+- `compute execute` ended with an error although the command had succeeded when removing the
+  copy took longer than 20 seconds. It now has ten minutes, and a copy that stays is named.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added

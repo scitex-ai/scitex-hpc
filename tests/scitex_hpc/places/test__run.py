@@ -17,11 +17,14 @@ class Machine:
 
     home: Path
     sync_code: int = 0
+    slow_to_remove: bool = False
     launched: list = field(default_factory=list)
 
     def ask(self, host, command):
         if command.startswith("nproc"):
-            return subprocess.CompletedProcess([], 0, "8\n0.5\n16000\n", "")
+            return subprocess.CompletedProcess([], 0, "8\n0.5\n16000\n0.3\n", "")
+        if self.slow_to_remove and command.startswith("rm "):
+            raise subprocess.TimeoutExpired(command, 600)
         return subprocess.run(
             ["bash", "-c", command], cwd=self.home, capture_output=True, text=True
         )
@@ -95,6 +98,19 @@ def test_results_come_back_when_the_command_fails(place):
     result = go(machine, project, work, collect=["out"])
     # Assert
     assert (result.exit_code, (project / "out/report").read_text()) == (3, "bad\n")
+
+
+def test_a_copy_that_cannot_be_removed_does_not_hide_the_result(place):
+    # Arrange
+    machine, project = place
+    machine.slow_to_remove = True
+    # Act
+    result = go(machine, project, "exit 3")
+    # Assert
+    assert (result.exit_code, [Path(result.left_behind).name]) == (
+        3,
+        [path.name for path in machine.leftovers()],
+    )
 
 
 def test_secrets_are_not_sent(place):

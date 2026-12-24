@@ -9,6 +9,9 @@ from ..scheduler._models import positive
 from ._observe import Observation
 from ._pool import DATA_KINDS, Pool
 
+# Left free beside the command, so that the machine does not run out of memory.
+MEMORY_RESERVE_MIB = 4096
+
 
 @dataclass(frozen=True)
 class Need:
@@ -43,18 +46,28 @@ def _obstacle(need: Need, seen: Observation) -> str | None:
         return seen.problem
     if seen.cpus < need.cpus:
         return f"has {seen.cpus} CPUs, {need.cpus} needed"
-    if seen.memory_mib < need.memory_mib:
-        return f"has {seen.memory_mib} MiB of memory free, {need.memory_mib} needed"
+    if seen.memory_mib < need.memory_mib + MEMORY_RESERVE_MIB:
+        return (
+            f"has {seen.memory_mib} MiB of memory free, {need.memory_mib} needed "
+            f"and {MEMORY_RESERVE_MIB} to spare"
+        )
     if seen.gpus_free < need.gpus:
         return f"has {seen.gpus_free} of {seen.gpus} GPUs free, {need.gpus} needed"
     return None
 
 
+def _room(seen: Observation) -> str:
+    if seen.disk_busy:
+        return f"disk busy (work stood still {seen.disk_stall:.0f} % of the last minute)"
+    return f"{seen.cpus_free:.0f} of {seen.cpus} CPUs free (load {seen.load:.0f})"
+
+
 def choose(pool: Pool, need: Need, seen: Sequence[Observation]) -> Choice:
     """1. May the data go there? 2. Can it run there? 3. Where is most room?
 
+    A machine whose disk cannot keep up has no room, however many CPUs are free.
     When every suitable machine is busy, the one with the least load per CPU is
-    taken and ``busy`` is set: the command then competes or waits there.
+    taken, those with a busy disk last, and ``busy`` is set: the command then competes or waits there.
     """
     if need.data not in pool.data:
         why = f"{need.data} data may not go to pool {pool.name}"
@@ -63,17 +76,17 @@ def choose(pool: Pool, need: Need, seen: Sequence[Observation]) -> Choice:
     able = [item for item in seen if obstacles[item.host] is None]
     if not able:
         return Choice(None, tuple(obstacles.items()))
-    roomy = [item for item in able if item.cpus_free >= need.cpus]
+    roomy = [item for item in able if item.cpus_free >= need.cpus and not item.disk_busy]
     if roomy:
         best = max(roomy, key=lambda item: item.cpus_free)
     else:
-        best = min(able, key=lambda item: item.load / item.cpus)
+        best = min(able, key=lambda item: (item.disk_busy, item.load / item.cpus))
     reasons = tuple(
         (
             item.host,
             obstacles[item.host]
-            or f"{item.cpus_free:.0f} of {item.cpus} CPUs free (load {item.load:.0f})"
-            + (", chosen" if item is best else ""),
+            or _room(item)
+            + (", chosen" if item is best else ", left out" if item.disk_busy else ""),
         )
         for item in seen
     )

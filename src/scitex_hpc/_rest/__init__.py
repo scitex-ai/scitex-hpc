@@ -65,7 +65,8 @@ except ImportError as exc:
 UNAVAILABLE = ApiError(
     "compute.unavailable",
     503,
-    "Compute is not available on this host right now; retry later",
+    "Compute is not available on this host; retryable says whether a later "
+    "call can work (false: it is off or misconfigured here)",
     retryable=True,
 )
 INVALID = ApiError("compute.invalid_job", 400, "The job request is invalid")

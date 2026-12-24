@@ -16,6 +16,9 @@ follows [SemVer](https://semver.org/).
   several rows for one job, and only the first complete one was read. Status now
   needs exactly one row; several rows, a blank state or an incomplete row are
   `unknown` with the reason. A blank state no longer raises an error.
+- **`poll_job` could report a failed job array as completed.** Only the first
+  `sacct` row was read. Rows that disagree now give the state `UNKNOWN`;
+  `job_stats` still lists every array task.
 
 ### Removed
 

@@ -264,9 +264,9 @@ def install(
     Spartan non-interactive libs anchor when present). Returns the
     ``scitex_ssh`` result object.
     """
-    from scitex_ssh import exec_remote
-
     import shlex
+
+    from ..site_policy._enforce import exec_remote  # policy-checked
 
     script = build_install_script(profile=profile)
     # shlex.quote (not json.dumps): the script carries the multi-line guard

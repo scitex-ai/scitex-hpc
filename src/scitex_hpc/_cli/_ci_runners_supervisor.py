@@ -220,7 +220,7 @@ def exec_supervisor_cmd(
         click.echo(srun_cmd)
         click.echo("\nRe-run with --confirm to launch over SSH.")
         return
-    from scitex_ssh import exec_remote
+    from ..site_policy._enforce import exec_remote  # policy-checked
 
     script = build_exec_supervisor_script(hold_body, overlap_jobid)
     # shlex.quote (NOT json.dumps): the script is a multi-line body with a

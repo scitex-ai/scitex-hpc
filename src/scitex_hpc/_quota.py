@@ -19,7 +19,7 @@ import os
 import subprocess
 import sys
 
-from scitex_ssh import exec_remote
+from .site_policy._enforce import exec_remote  # policy-checked
 
 # Default fileset(s) to watch on Spartan: the punim0264 project tree whose
 # 7M path-based inode quota is the one that walls.

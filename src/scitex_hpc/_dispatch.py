@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import re
 
-from scitex_ssh import exec_remote
-
 from ._config import JobConfig
+from .site_policy._enforce import exec_remote  # policy-checked
 
 
 def _wrap_in_login_shell(remote_cmd: str) -> str:

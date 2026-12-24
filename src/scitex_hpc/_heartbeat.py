@@ -64,10 +64,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from scitex_ssh import exec_remote
-
 from ._dispatch import _quote
 from ._liveness_probe import ALIVE, UNKNOWN, run_probe, squash
+from .site_policy._enforce import exec_remote  # policy-checked
 
 STALLED = "STALLED"
 STOPPED = "STOPPED"

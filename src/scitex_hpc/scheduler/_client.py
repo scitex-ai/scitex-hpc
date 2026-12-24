@@ -8,11 +8,14 @@ import uuid
 
 from scitex_ssh import exec_remote
 
+from ..site_policy._enforce import guarded_runner
+from ..site_policy._evaluate import PolicyViolation
 from ._models import BatchRequest, HostProfile, JobHandle, JobState, JobStatus
 from ._plan import SubmissionPlan, login_command, plan_job
 from ._states import (
     grid_engine_accounting,
     grid_engine_queue,
+    grid_engine_queue_text,
     slurm_accounting,
     slurm_queue,
 )
@@ -32,11 +35,20 @@ class ComputeClient:
     Does not modify legacy Slurm reservations, stage files, read credentials,
     auto-resubmit, or claim site admission. The runner injection uses the
     existing scitex-ssh exec_remote signature and is useful for offline tests.
+
+    Every call goes through the site policy (``scitex_hpc.site_policy``): a
+    host that belongs to a registered site is checked against its limits and
+    recorded in the shared ledger first, and a refusal raises
+    ``PolicyViolation`` -- the command was NOT sent.
     """
 
     def __init__(self, profile: HostProfile, *, runner=None):
         self.profile = profile
-        self._runner = runner if runner is not None else exec_remote
+        raw = runner if runner is not None else exec_remote
+        self._runner = guarded_runner(raw)
+        # The accounting query after an empty queue answer is the same status
+        # check, not a second poll.
+        self._followup = guarded_runner(raw, count_polls=False)
 
     def capabilities(self) -> dict:
         return {
@@ -65,6 +77,8 @@ class ComputeClient:
         plan = self.plan(spec, name=name)
         try:
             result = self._runner(plan.host, plan.command)
+        except PolicyViolation:
+            raise  # refused before anything was sent: not an unknown outcome
         except Exception as exc:
             raise SubmissionError(
                 "Submission transport failed; reconcile the job name before retrying",
@@ -126,9 +140,15 @@ class ComputeClient:
                 queue.append(f"--clusters={job.cluster}")
                 accounting.append(f"--clusters={job.cluster}")
         else:
-            queue = ["qstat", "-xml"]
             accounting = ["qacct", "-j", job.native_id]
-            read_queue, read_accounting = grid_engine_queue, grid_engine_accounting
+            if self.profile.dialect == "tsubame":
+                # TSUBAME 4.0's qstat answers "xml format does not support" (2026-12-06).
+                queue = ["qstat"]
+                read_queue = grid_engine_queue_text
+            else:
+                queue = ["qstat", "-xml"]
+                read_queue = grid_engine_queue
+            read_accounting = grid_engine_accounting
         try:
             result = self._runner(job.host, login_command(shlex.join(queue)))
             if result.returncode:
@@ -136,13 +156,15 @@ class ComputeClient:
             observed = read_queue(result.stdout or "", job.native_id)
             if observed is not None:
                 return observed
-            result = self._runner(job.host, login_command(shlex.join(accounting)))
+            result = self._followup(job.host, login_command(shlex.join(accounting)))
             if result.returncode:
                 return JobStatus(
                     JobState.UNKNOWN,
                     reason="Accounting query failed or is not yet available",
                 )
             return read_accounting(result.stdout or "", job.native_id)
+        except PolicyViolation:
+            raise  # the poll was refused, not failed: the caller must slow down
         except Exception:
             return JobStatus(
                 JobState.UNKNOWN, reason="Status transport or parsing failed"

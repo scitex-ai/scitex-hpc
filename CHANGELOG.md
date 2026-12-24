@@ -7,6 +7,147 @@ follows [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+
+- **Grid Engine: a failed job could be reported as succeeded.** `qacct` can return
+  several records for one job number (restarts, parallel tasks), and only the
+  first was read. Status now needs exactly one record of a batch job; anything
+  else is `unknown` with the reason.
+
+### Removed
+
+- `model_serve/serve-model.sh`, `serve-pair.sh`, `models.d/*.conf`, the names
+  `SERVE_SCRIPT`, `MODELS_DIR` and `PACKAGE_DIR` of `scitex_hpc.model_serve`,
+  and `scripts/qwen_tunnel.sh`: replaced by `scitex-genai serve`. The last
+  release that contains them is **0.11.1** (commit `73d84af`).
+
+## [0.11.1] - 2026-12-23
+
+### Fixed
+
+- **New logins are counted as new logins.** With a shared ssh connection open,
+  the ledger recorded a command as `ssh_reuse`, while `scitex_ssh.exec_remote`
+  and `copy_from` opened a login of their own (they set `ControlPath=none`).
+  The count against a site's hourly limit was too low. Commands and fetched
+  files now really go over the shared connection of a registered site, and the
+  ledger records what happened.
+- A shared connection is used only if it answers. A master whose network line
+  is gone still says "running" to `ssh -O check`; such a one is left alone, and
+  the command logs in by itself and is counted.
+
+## [0.11.0] - 2026-12-17
+
+### Added
+
+- **Site policies, enforced mechanically** (`scitex_hpc.site_policy`). A
+  declarative policy per HPC site ships with the package
+  (`site_policy/policies/tsubame4.yaml`, `spartan.yaml`); every rule cites its
+  source URL and section, and a rule the official documents do not state is
+  `value: null` (shown, never enforced). User (`~/.scitex/hpc/policies/`) and
+  project (`<repo>/.scitex/hpc/policies/`) overrides may only tighten a shipped
+  limit; relaxing needs `allow_relax: true` in the user file.
+  - TSUBAME4 (handbook ch. 8, AI agent policy): 30 new SSH connections per hour,
+    one status poll per minute, at most 3 retries, 99 submissions per 5 min,
+    2 s between qsub, 2000 queued, serial scheduler operations, no agents,
+    resident programs, IDE servers, cron or parallel builds on login nodes,
+    `-p -4/-3`, `-q prior` and `-ar` only with the user's approval.
+  - Spartan: only what the KB states; SSH, poll, retry and submit-rate limits
+    are marked unknown.
+- A host-wide **ledger** (`~/.scitex/hpc/ledger/<site>.jsonl`, flock-guarded):
+  every ssh, scp, rsync, poll, submit and retry that scitex-hpc performs is
+  checked and recorded first, in one atomic step shared by all processes and
+  agents of the user. A refusal raises `PolicyViolation` and nothing is sent.
+  `ComputeClient` holds a per-site scheduler lock when the site requires serial
+  scheduler operations, and waits out the short minimum submit interval.
+- **Approvals**: `scitex-hpc approve <site> priority --by WHO --ref EVIDENCE`
+  records the user's approval for priority options (expires, default 24 h).
+- **Agent hook**: `scitex-hpc hook check` is a Claude Code PreToolUse gate (and
+  `--format plain` exit codes for other agents). It finds ssh/scp/sftp/rsync to
+  registered sites and the scheduler commands run there, checks the policy and
+  ledger, and denies or asks with the rule and its source. Unrelated commands
+  pass silently in about 0.1 s; internal errors on HPC commands ask, never allow.
+  `scitex-hpc hook show-snippet` prints the settings.json snippet.
+- CLI `scitex-hpc policy list|show|show-usage|acquire|show-ledger|approvals`, MCP
+  tools `site_policy_*`, and the skill leaf `21_site-policies.md`.
+
+### Changed
+
+- `scitex_hpc` resolves its top-level exports lazily, and `scitex-hpc hook check`
+  dispatches before the click tree is imported, so the hook stays fast.
+- `python -m scitex_hpc` now exits with the command's return code (it returned
+  0 for every command).
+
+## [0.10.2] - 2026-12-17
+
+### Fixed
+
+- Grid Engine: a job removed with `qdel` is reported as **cancelled**, not failed.
+  qacct records `deleted_by user@host` for such a job together with `failed 100`
+  and `exit_status 137` (Altair Grid Engine, TSUBAME 4.0), so
+  `grid_engine_accounting` used to answer failed. A `deleted_by` other than `NONE`
+  now maps to cancelled; the native failed code, exit code and who deleted the
+  job are kept (`reason=deleted_by=...`) (#150).
+
+## [0.10.1] - 2026-12-16
+
+### Changed
+
+- `compute.jobs.logs` is now `compute.jobs.tail` (`POST /api/v1/compute/jobs/{job_id}/tail`,
+  MCP `compute_jobs_tail`): `tail` is in the canonical action catalogue (API-V006),
+  `logs` is not. Same parameters and answer; the host port is unchanged.
+
+## [0.10.0] - 2026-12-16
+
+### Added
+
+- The `compute` Web API and MCP tools (`scitex_hpc._rest`, entry point
+  `scitex.apis: compute`; install `scitex-hpc[all]`): project-scoped
+  `compute.jobs.create` (202 + Job; Python `code` up to 65536 UTF-8 bytes,
+  `cpus`, `memory_gb`, `time_limit_minutes`, `project_access` `ro`/`rw`),
+  `get`, `list` (newest first), `cancel` and `logs` (read-only tail of
+  stdout/stderr). Errors are `compute.*` problems.
+- `scitex_hpc.compute_port` (stdlib-only, `PORT_VERSION = "1.0"`): the
+  `JobRunner` protocol a host implements and names in the Django setting
+  `SCITEX_COMPUTE_RUNNER`. The plugin never executes code; with no runner
+  configured every operation answers 503 `compute.unavailable`.
+
+## [0.9.3] - 2026-12-07
+
+### Fixed
+
+- Grid Engine submissions are accepted by sites that reject `qsub -C ''`
+  (TSUBAME 4.0: "Script length does not match declared length"). Embedded
+  directives are still disabled: each submission passes a fresh, unpredictable
+  `-C` prefix, and the plan is refused if any line of the generated job script
+  contains it, so workload text can never become a scheduler option (#136).
+- `status()` works on TSUBAME 4.0, whose `qstat` refuses `-xml`: the plain
+  `qstat` table is read instead (running, queued; other states are reported as
+  unknown and the accounting record decides) (#136).
+
+### Fixed
+
+- `install-shell-completion` no longer appends an `eval` line to `~/.bashrc` / `~/.zshrc`
+  (scitex-dev#1127). It writes a drop-in file the shell's completion framework scans
+  (`${BASH_COMPLETION_USER_DIR:-${XDG_DATA_HOME:-~/.local/share}/bash-completion}/completions/scitex-hpc`,
+  zsh `site-functions/_scitex-hpc`, fish `completions/scitex-hpc.fish`), generates the script
+  in-process instead of running `scitex-hpc` from `PATH`, is idempotent and atomic, and refuses
+  to write into a git work tree. A leftover rc line from an older install is reported, never edited.
+
+### Changed
+- Configure subprocess coverage declaratively via coverage.py `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` shims into site-packages or overwrites `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
+
+## [0.9.1] - 2026-11-26
+
+First published release since 0.8.1 (v0.8.3 and v0.9.0 were tagged but their
+release runs failed or were cancelled on the pinned Spartan runner).
+
+### Fixed
+- Ship the owner CLI-audit dictionary (`scitex_hpc/_cli_audit_dict.yaml`, #127)
+  so `scitex hpc` passes audit-cli §1d when mounted under the scitex umbrella.
+- Release workflow: the canonical hosted caller (ubuntu-latest, CI gate inside
+  the org promote reusable, pypa trusted publishing) replaces the Spartan-pinned
+  SIF pipeline, whose jobs failed at checkout.
+
+### Fixed
 - Canonical HPC runner registration now includes the organization-wide
   `scitex-org-cpu` eligibility label in addition to the existing
   `spartan-cpu` and `scitex-ci` labels. Newly registered runners can therefore

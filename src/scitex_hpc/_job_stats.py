@@ -11,9 +11,8 @@ profiling dependency (``seff`` is not installed on every cluster, e.g. Spartan).
 
 from __future__ import annotations
 
-from scitex_ssh import exec_remote
-
 from ._config import JobConfig
+from .site_policy._enforce import exec_remote  # policy-checked
 
 _SACCT_FORMAT = (
     "JobID,JobName,State,ExitCode,Elapsed,TotalCPU,"

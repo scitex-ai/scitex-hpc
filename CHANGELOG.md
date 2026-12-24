@@ -6,6 +6,13 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Grid Engine: a failed job could be reported as succeeded.** `qacct` can return
+  several records for one job number (restarts, parallel tasks), and only the
+  first was read. Status now needs exactly one record of a batch job; anything
+  else is `unknown` with the reason.
+
 ### Removed
 
 - `model_serve/serve-model.sh`, `serve-pair.sh`, `models.d/*.conf`, the names

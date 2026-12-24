@@ -487,8 +487,31 @@ def test_no_usable_runner_is_503_unavailable(api, runner):
     assert (status, body["code"], body["retryable"]) == (
         503,
         "compute.unavailable",
-        True,
+        False,
     )
+
+
+@pytest.mark.parametrize("retryable", [True, False])
+def test_the_runner_says_whether_a_retry_can_work(api, retryable):
+    # Arrange
+    from scitex_hpc import compute_port as _port
+
+    _memory_runner.RAISE[0] = _port.RunnerUnavailable("off", retryable=retryable)
+    # Act
+    _status, body = api("compute.jobs.create", code="x = 1")
+    # Assert
+    assert body["retryable"] is retryable
+
+
+def test_a_refusal_of_a_runner_that_says_nothing_can_be_retried(api):
+    # Arrange
+    from scitex_hpc import compute_port as _port
+
+    _memory_runner.RAISE[0] = _port.RunnerUnavailable("isolation is down")
+    # Act
+    _status, body = api("compute.jobs.create", code="x = 1")
+    # Assert
+    assert body["retryable"] is True
 
 
 @pytest.mark.parametrize(
@@ -535,7 +558,11 @@ def test_a_job_that_is_not_network_isolated_is_never_shown(api):
     finally:
         del _memory_runner.LEAK["network"]
     # Assert
-    assert (status, body["code"]) == (503, "compute.unavailable")
+    assert (status, body["code"], body["retryable"]) == (
+        503,
+        "compute.unavailable",
+        False,
+    )
 
 
 def test_the_memory_runner_satisfies_the_port_protocol():

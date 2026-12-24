@@ -6,6 +6,14 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `compute.unavailable` says truthfully whether a retry can work. It was always
+  `retryable: true`, so a program kept asking a host where compute is off. Now
+  it is `false` without a runner and when the runner's answer breaks the port
+  contract, and a host decides with `RunnerUnavailable(..., retryable=False)`
+  (default: `true`, as before).
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

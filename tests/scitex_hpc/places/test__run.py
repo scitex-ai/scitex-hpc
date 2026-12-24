@@ -175,6 +175,28 @@ def test_results_that_did_not_come_back_are_said_and_leave_no_empty_folder(place
     )
 
 
+@pytest.mark.parametrize(
+    "more,expected",
+    [({}, "--nice=1000"), ({"priority": "urgent"}, "--nice=0"), ({"priority": "night"}, "--nice=5000")],
+)
+def test_slurm_gets_the_level_of_urgency(place, more, expected):
+    # Arrange
+    machine, project = place
+    # Act
+    go(machine, project, "true", **more)
+    # Assert
+    assert expected in machine.launched[0]
+
+
+def test_an_unknown_level_is_refused_before_anything_is_sent(place):
+    # Arrange
+    machine, project = place
+    # Act
+    error = error_of(machine, project, "true", priority="now")
+    # Assert
+    assert (error[0], machine.launched) == (ValueError, [])
+
+
 def test_slurm_gets_the_machine_the_limits_and_a_full_shell_path(place):
     # Arrange
     machine, project = place

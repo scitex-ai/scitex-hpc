@@ -1,4 +1,4 @@
-"""compute choose / compute run: pick a machine of a pool and use it."""
+"""compute choose / compute execute: pick a machine of a pool and use it."""
 
 from __future__ import annotations
 
@@ -92,10 +92,10 @@ def compute_choose(pool, cpus, memory_mib, gpus, minutes, data, config):
 
 
 @compute.command(
-    "run",
+    "execute",
     **_help(
         "Run a command on the machine with most room; output and results come back.",
-        example="{prog} compute run --pool own --cpus 8 --collect out ./project -- 'python analysis.py'",
+        example="{prog} compute execute --pool own --cpus 8 --collect out ./project -- 'python analysis.py'",
     ),
 )
 @_need_options
@@ -106,7 +106,7 @@ def compute_choose(pool, cpus, memory_mib, gpus, minutes, data, config):
 )
 @click.argument("folder", type=click.Path(exists=True, file_okay=False))
 @click.argument("command", nargs=-1, required=True, type=click.UNPROCESSED)
-def compute_run(
+def compute_execute(
     pool, cpus, memory_mib, gpus, minutes, data, config, collect, folder, command
 ):
     """Copy FOLDER to the chosen machine, run COMMAND there, exit with its code.

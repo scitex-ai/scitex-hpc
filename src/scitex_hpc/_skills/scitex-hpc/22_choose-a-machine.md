@@ -1,8 +1,9 @@
 ---
 description: |
-  [WHAT] Let scitex-hpc pick the machine: `compute choose` shows it with reasons, `compute run` copies a folder there, runs a command through Slurm and brings output and result folders back.
-  [WHEN] A heavy test or analysis should run where there is room, and the machines share a Slurm but no disk.
-  [HOW] Name the machines once under `pools:` in the HPC configuration, then `scitex-hpc compute run --pool NAME --cpus 8 --collect out FOLDER -- 'COMMAND'`.
+  [TOPIC] Choose a machine
+  [DETAILS] Let scitex-hpc pick the machine: `compute choose` shows it with reasons, `compute execute` copies a folder there, runs a command through Slurm and brings output and result folders back.
+  A heavy test or analysis should run where there is room, and the machines share a Slurm but no disk.
+  Name the machines once under `pools:` in the HPC configuration, then `scitex-hpc compute execute --pool NAME --cpus 8 --collect out FOLDER -- 'COMMAND'`.
 tags: [scitex-hpc-choose-a-machine]
 ---
 
@@ -18,7 +19,7 @@ pools:
 
 ```bash
 scitex-hpc compute choose --pool own --cpus 8        # which one, and why; runs nothing
-scitex-hpc compute run --pool own --cpus 8 --collect out ./project -- 'python3 analysis.py'
+scitex-hpc compute execute --pool own --cpus 8 --collect out ./project -- 'python3 analysis.py'
 ```
 
 How it chooses, in this order:

@@ -20,9 +20,9 @@ def test_choose_says_why_no_machine_fits(config):
     assert result.exit_code == 1 and "did not answer" in result.output
 
 
-def test_run_refuses_an_unknown_pool(config, tmp_path):
+def test_execute_refuses_an_unknown_pool(config, tmp_path):
     # Arrange
-    args = ["compute", "run", "--pool", "other", "--config", config, str(tmp_path)]
+    args = ["compute", "execute", "--pool", "other", "--config", config, str(tmp_path)]
     # Act
     result = CliRunner().invoke(cli, [*args, "--", "true"])
     # Assert

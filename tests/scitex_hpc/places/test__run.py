@@ -66,6 +66,13 @@ def go(machine, project, *command, **more):
     )
 
 
+def error_of(machine, project, *command, **more):
+    try:
+        go(machine, project, *command, **more)
+    except (RuntimeError, ValueError) as exc:
+        return type(exc), str(exc)
+
+
 def test_results_come_back_and_nothing_stays_there(place):
     # Arrange
     machine, project = place
@@ -104,10 +111,13 @@ def test_nothing_runs_when_the_folder_did_not_arrive(place):
     machine, project = place
     machine.sync_code = 23
     # Act
-    with pytest.raises(RuntimeError):
-        go(machine, project, "true")
+    error = error_of(machine, project, "true")
     # Assert
-    assert (machine.launched, machine.leftovers()) == ([], [])
+    assert (error, machine.launched, machine.leftovers()) == (
+        (RuntimeError, "The folder did not reach one"),
+        [],
+        [],
+    )
 
 
 @pytest.mark.parametrize("path", ["/etc", "../x", "~/x", "a b", ""])
@@ -115,20 +125,24 @@ def test_only_folders_inside_the_sent_folder_come_back(place, path):
     # Arrange
     machine, project = place
     # Act
-    with pytest.raises(ValueError):
-        go(machine, project, "true", collect=[path])
+    error = error_of(machine, project, "true", collect=[path])
     # Assert
-    assert machine.launched == []
+    assert (error[0], machine.launched) == (ValueError, [])
 
 
 def test_results_that_did_not_come_back_are_said_and_leave_no_empty_folder(place):
     # Arrange
     machine, project = place
     # Act
-    with pytest.raises(RuntimeError, match="ended with 0, but these did not come back"):
-        go(machine, project, "true", collect=["out"])
+    error = error_of(machine, project, "true", collect=["out"])
     # Assert
-    assert not (project / "out").exists()
+    assert (error, (project / "out").exists()) == (
+        (
+            RuntimeError,
+            "The command ended with 0, but these did not come back: out",
+        ),
+        False,
+    )
 
 
 def test_slurm_gets_the_machine_the_limits_and_a_full_shell_path(place):

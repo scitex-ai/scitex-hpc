@@ -189,7 +189,7 @@ with most room is chosen by its real load; output, exit code and result folders 
 
 ```bash
 scitex-hpc compute choose --pool own --cpus 8
-scitex-hpc compute run --pool own --cpus 8 --collect out ./project -- 'python3 analysis.py'
+scitex-hpc compute execute --pool own --cpus 8 --collect out ./project -- 'python3 analysis.py'
 ```
 
 Details: [`22_choose-a-machine.md`](src/scitex_hpc/_skills/scitex-hpc/22_choose-a-machine.md).

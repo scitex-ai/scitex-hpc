@@ -35,6 +35,9 @@ Worth knowing:
 
 - The exit code is the command's. Output comes back while it runs.
 - `--collect` folders come back also when the command failed.
+- `--priority urgent|normal|night` (default `normal`) says who goes first when commands wait for
+  the same machine. A running command is never stopped. Slurm needs a large `PriorityWeight` for
+  this, e.g. `PriorityWeightPartition=10000`; without it the command says so and nobody goes first.
 - Not copied: environments, caches, `.env*` (but `.env.example` is), `secrets/`, `*.key`, `*.pem`. Build the
   environment inside the command, e.g. with `uv`.
 - The copy on the other machine is removed afterwards.

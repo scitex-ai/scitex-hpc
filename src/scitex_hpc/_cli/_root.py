@@ -141,6 +141,7 @@ def cli(ctx: click.Context, help_recursive: bool, as_json: bool) -> None:
 from ._apis import list_python_apis as _list_python_apis  # noqa: E402
 from ._ci_runners import ci_runners as _ci_runners_grp  # noqa: E402
 from ._completion import attach_shell_completion  # noqa: E402
+from . import _places  # noqa: E402, F401  (adds compute choose / run)
 from ._compute import compute as _compute  # noqa: E402
 from ._deploy_audit import audit_deploys_cmd as _audit_deploys_cmd  # noqa: E402
 from ._deprecated_group import deprecated_alias_group  # noqa: E402

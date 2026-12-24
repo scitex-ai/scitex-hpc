@@ -57,6 +57,7 @@ allocated compute nodes.
 - [18_gpu-model-serving-leases.md](18_gpu-model-serving-leases.md) — persistent 80 GB GPU-pair leases, one TP-group step with `srun --overlap`, and safe handoff
 - [19_scheduler-portability.md](19_scheduler-portability.md) — batch profiles, shared Python/CLI/MCP operations, explicit resource bundles and uncertain outcomes
 - [21_site-policies.md](21_site-policies.md) — HPC site rules as code: cited per-site YAML (TSUBAME4, Spartan), a shared flock ledger, checks before every ssh/poll/submit/retry, user approvals for priority options, and the `scitex-hpc hook check` agent PreToolUse gate
+- [22_choose-a-machine.md](22_choose-a-machine.md) — `compute choose` / `compute run`: the machine with most room in a pool, output and results back
 
 ### Meta (20+)
 - [20_env-vars.md](20_env-vars.md) — Environment variables (`SCITEX_HPC_*`)

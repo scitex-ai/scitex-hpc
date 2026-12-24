@@ -182,6 +182,18 @@ The same checks run for AI agents as a Claude Code PreToolUse hook
 
 Details: [`21_site-policies.md`](src/scitex_hpc/_skills/scitex-hpc/21_site-policies.md).
 
+### Let it choose the machine
+
+Name your machines once under `pools:`, then send a folder and a command. The machine
+with most room is chosen by its real load; output, exit code and result folders come back.
+
+```bash
+scitex-hpc compute choose --pool own --cpus 8
+scitex-hpc compute run --pool own --cpus 8 --collect out ./project -- 'python3 analysis.py'
+```
+
+Details: [`22_choose-a-machine.md`](src/scitex_hpc/_skills/scitex-hpc/22_choose-a-machine.md).
+
 ## Defaults & overrides
 
 Every `JobConfig` field has a `SCITEX_HPC_*` env-var override:

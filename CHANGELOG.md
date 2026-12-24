@@ -6,6 +6,13 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `compute choose` and `compute run`: pick the machine with most room in a named pool
+  (`pools:` in the HPC configuration), by its own load, memory and free GPUs and by the
+  kind of data allowed there; copy a folder, run a command through Slurm, bring output,
+  exit code and `--collect` folders back, remove the copy. Python: `scitex_hpc.places`.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

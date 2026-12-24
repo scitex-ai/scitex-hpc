@@ -1,5 +1,6 @@
 """Scheduler-neutral single-node batch operations; no live site admission implied."""
 
+from ._charge import Charge
 from ._client import ComputeClient, SubmissionError
 from ._models import (
     BatchRequest,
@@ -15,6 +16,7 @@ from ._plan import SubmissionPlan
 from ._profiles import load_profile
 
 __all__ = [
+    "Charge",
     "ComputeClient",
     "HostProfile",
     "JobHandle",

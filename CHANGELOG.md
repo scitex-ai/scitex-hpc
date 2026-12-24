@@ -6,6 +6,13 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `compute plan` shows what a TSUBAME 4.0 job will cost before it is submitted: `charge` holds
+  the points if the job uses all booked time (`most`) and if it ends at once (`least`), from
+  the site's published formula, including the factor for a raised priority. A resource type
+  or priority without a published factor gives a warning instead of a number.
+
 ## [0.13.1] - 2026-12-25
 
 ### Fixed

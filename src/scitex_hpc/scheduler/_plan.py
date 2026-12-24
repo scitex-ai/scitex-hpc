@@ -6,6 +6,7 @@ import secrets
 import shlex
 from dataclasses import dataclass
 
+from ._charge import Charge, tsubame_charge
 from ._models import BatchRequest, HostProfile, identifier
 
 # Grid Engine reads job-script lines that start with the ``-C`` prefix (default
@@ -71,6 +72,8 @@ class SubmissionPlan:
     allocation_observed: bool = False
     dialect: str | None = None
     directive_prefix: str | None = None
+    # What the site will charge; None where jobs cost nothing or the price is unknown.
+    charge: Charge | None = None
 
 
 def plan_job(
@@ -126,6 +129,7 @@ def plan_job(
                 "Priority above the site default; the site may charge more points for it."
             )
     prefix = None
+    charge = None
     hours, remainder = divmod(spec.walltime_seconds, 3600)
     minutes, seconds = divmod(remainder, 60)
     walltime = f"{hours:02}:{minutes:02}:{seconds:02}"
@@ -164,6 +168,15 @@ def plan_job(
             warnings.append(
                 "The configured resource bundle allocates more than the requested minima; review usage and site charges."
             )
+        priority = (
+            spec.priority if spec.priority is not None else profile.priority_default
+        )
+        try:
+            charge = tsubame_charge(
+                bundle.resource_type, spec.walltime_seconds, priority=priority
+            )
+        except ValueError as unknown:
+            warnings.append(f"The cost of this job is not known: {unknown}.")
         stdout, stderr = f"{base}/{name}.$JOB_ID.out", f"{base}/{name}.$JOB_ID.err"
         prefix = directive_prefix or grid_engine_directive_prefix()
         args = [
@@ -241,4 +254,5 @@ def plan_job(
         profile.bundle.resource_type if profile.bundle else None,
         dialect=profile.dialect,
         directive_prefix=prefix,
+        charge=charge,
     )

@@ -192,3 +192,70 @@ def compute_cancel(profile, config, job_handle, yes):
             }
         )
     )
+
+
+@compute.command(
+    "logs",
+    **_help(
+        "Print the tail of the job's scheduler stdout/stderr as JSON.",
+        example="{prog} compute logs --profile my-cluster --job-handle job-handle.json",
+    ),
+)
+@_options
+@click.option(
+    "--job-handle",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="JSON handle returned by submit (scitex-hpc >= 0.9.4 records log paths).",
+)
+@click.option(
+    "--max-bytes",
+    type=click.IntRange(min=1),
+    default=65536,
+    show_default=True,
+    help="Read at most this many trailing bytes of each stream.",
+)
+def compute_logs(profile, config, job_handle, max_bytes):
+    """Print stdout/stderr tails; a stream not yet written is null."""
+    try:
+        logs = _client(profile, config).logs(_handle(job_handle), max_bytes=max_bytes)
+    except (OSError, ValueError, TypeError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(json.dumps({**asdict(logs), "truncated": logs.truncated}, indent=2))
+
+
+@compute.command(
+    "fetch",
+    **_help(
+        "Pull a remote result directory to a local directory (rsync, no delete).",
+        example="{prog} compute fetch --profile my-cluster --job-handle job-handle.json --remote-dir '~/runs/out' --local-dir ./out",
+    ),
+)
+@_options
+@click.option(
+    "--job-handle",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="JSON handle returned by submit.",
+)
+@click.option(
+    "--remote-dir", required=True, help="Absolute or ~/ remote result directory."
+)
+@click.option(
+    "--local-dir",
+    required=True,
+    type=click.Path(file_okay=False),
+    help="Local destination directory.",
+)
+def compute_fetch(profile, config, job_handle, remote_dir, local_dir):
+    """Transfer results; content verification is the caller's job."""
+    try:
+        job = _handle(job_handle)
+        _client(profile, config).fetch(job, remote_dir, local_dir)
+    except (OSError, ValueError, TypeError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(
+        json.dumps(
+            {"job": asdict(job), "remote_dir": remote_dir, "local_dir": local_dir}
+        )
+    )

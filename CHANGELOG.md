@@ -6,6 +6,39 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
+### Added
+
+- `ComputeClient.logs()` / `scitex-hpc compute logs`: tail of a job's scheduler
+  stdout/stderr, with byte sizes and a `truncated` flag; an unwritten stream is
+  `None`. `ComputeClient.fetch()` / `scitex-hpc compute fetch`: pull a remote
+  result directory with rsync. Submit handles now carry the plan's
+  `stdout_path`/`stderr_path` (optional fields, so older handles still load).
+  The transfer obeys the site policy: it uses the shared connection if one
+  answers, is recorded in the ledger, and is refused past the hourly limit.
+
+### Fixed
+
+- **Grid Engine: a failed job could be reported as succeeded.** `qacct` can return
+  several records for one job number (restarts, parallel tasks), and only the
+  first was read. Status now needs exactly one record of a batch job; anything
+  else is `unknown` with the reason.
+- **Slurm: a failed job could be reported as succeeded.** `sacct` can return
+  several rows for one job, and only the first complete one was read. Status now
+  needs exactly one row; several rows, a blank state or an incomplete row are
+  `unknown` with the reason. A blank state no longer raises an error.
+- **`poll_job` could report a failed job array as completed.** Only the first
+  `sacct` row was read. Rows that disagree now give the state `UNKNOWN`;
+  `job_stats` still lists every array task.
+
+### Removed
+
+- `model_serve/serve-model.sh`, `serve-pair.sh`, `models.d/*.conf`, the names
+  `SERVE_SCRIPT`, `MODELS_DIR` and `PACKAGE_DIR` of `scitex_hpc.model_serve`,
+  and `scripts/qwen_tunnel.sh`: replaced by `scitex-genai serve`. The last
+  release that contains them is **0.11.1** (commit `73d84af`).
+
 ## [0.11.1] - 2026-12-23
 
 ### Fixed

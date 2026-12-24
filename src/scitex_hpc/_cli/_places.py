@@ -127,4 +127,9 @@ def compute_execute(
         raise click.ClickException(str(exc)) from exc
     if result.exit_code is None:
         raise click.ClickException("No machine of the pool can take this command")
+    if result.left_behind:
+        click.echo(
+            f"The copy ~/{result.left_behind} on {result.choice.host} could not be removed.",
+            err=True,
+        )
     raise SystemExit(result.exit_code)

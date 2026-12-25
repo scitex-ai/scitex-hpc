@@ -590,7 +590,7 @@ class TestPersistentBook:
         # Assert
         assert "trap _scitex_hpc_walltime_resubmit USR1" in runner.commands[0]
 
-    def test_persistent_invokes_sbatch_with_self_in_trap(self, lease_dir):
+    def test_persistent_trap_submits_the_saved_script(self, lease_dir):
         # Arrange
         cfg = JobConfig(project="dev-pool", host="spartan")
 
@@ -605,7 +605,10 @@ class TestPersistentBook:
             cfg, runner, persistent=True, hold_body="echo hi && tail -f /dev/null"
         )
         # Assert
-        assert 'sbatch "$0"' in runner.commands[0]
+        assert (
+            "_scitex_hpc_script=~/.scitex/hpc/scripts/spartan-dev-pool.sh"
+            in runner.commands[0]
+        )
 
     def test_persistent_preserves_original_hold_body(self, lease_dir):
         # Arrange
@@ -839,7 +842,7 @@ class TestWrapResubmitTrap:
         # Arrange
         body = "echo hi"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "spartan-foo")
         # Assert
         assert "_scitex_hpc_walltime_resubmit" in wrapped
 
@@ -847,23 +850,23 @@ class TestWrapResubmitTrap:
         # Arrange
         body = "echo hi"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "spartan-foo")
         # Assert
         assert "trap _scitex_hpc_walltime_resubmit USR1" in wrapped
 
-    def test_trap_invokes_sbatch_with_script_self(self):
+    def test_trap_does_not_submit_the_spool_copy(self):
         # Arrange
         body = "echo hi"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "spartan-foo")
         # Assert
-        assert 'sbatch "$0"' in wrapped
+        assert '"$0"' not in wrapped
 
     def test_wrapper_preserves_first_body_command(self):
         # Arrange
         body = "do_setup\nclaude --skip\n"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "spartan-foo")
         # Assert
         assert "do_setup" in wrapped
 
@@ -871,7 +874,7 @@ class TestWrapResubmitTrap:
         # Arrange
         body = "do_setup\nclaude --skip\n"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "spartan-foo")
         # Assert
         assert "claude --skip" in wrapped
 
@@ -879,11 +882,94 @@ class TestWrapResubmitTrap:
         # Arrange
         body = "do_setup\nclaude --skip\n"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "spartan-foo")
         # Assert
         assert wrapped.index("trap _scitex_hpc_walltime_resubmit USR1") < wrapped.index(
             "do_setup"
         )
+
+
+def _renew(tmp_path, sbatch: str, body: str = ""):
+    """Run a wrapped body in a real bash that signals itself; ``sbatch`` is a real script."""
+    scripts, tools = tmp_path / ".scitex/hpc/scripts", tmp_path / "bin"
+    scripts.mkdir(parents=True)
+    tools.mkdir()
+    (tools / "sbatch").write_text(f"#!/bin/bash\n{sbatch}\n")
+    (tools / "sbatch").chmod(0o755)
+    marker = scripts / "spartan-foo.renewal-failed"
+    marker.write_text("an older failure\n")
+    job = resmod._wrap_with_resubmit_trap(f"{body}\nkill -USR1 $$\n", "spartan-foo")
+    environment = {
+        "HOME": str(tmp_path),
+        "PATH": f"{tools}:/usr/bin:/bin",
+        "SLURM_JOB_ID": "77",
+    }
+    done = subprocess.run(
+        ["bash", "-c", job], env=environment, capture_output=True, text=True, timeout=20
+    )
+    return marker.read_text(), done.stderr
+
+
+class TestRenewalInARealShell:
+    def test_a_good_renewal_submits_the_saved_script_and_clears_the_failure(
+        self, tmp_path
+    ):
+        # Arrange
+        sbatch = 'echo "Submitted batch job 78 from $1"'
+        # Act
+        marker, said = _renew(tmp_path, sbatch)
+        # Assert
+        assert (marker, f"78 from {tmp_path}/.scitex/hpc/scripts/spartan-foo.sh" in said) == ("", True)
+
+    def test_a_body_that_strips_path_and_home_still_renews(self, tmp_path):
+        # Arrange
+        body = "export PATH=/nowhere HOME=/nowhere"
+        # Act
+        marker, said = _renew(tmp_path, 'echo "Submitted batch job 78"', body)
+        # Assert
+        assert (marker, "Submitted batch job 78" in said) == ("", True)
+
+    def test_a_refused_renewal_leaves_its_reason_in_one_line(self, tmp_path):
+        # Arrange
+        sbatch = "echo 'sbatch: error: refused' >&2; echo 'second line' >&2; exit 1"
+        # Act
+        marker, _ = _renew(tmp_path, sbatch, "export PATH=/nowhere")
+        # Assert
+        assert marker.partition("Z ")[2] == "job 77: sbatch: error: refused second line\n"
+
+
+class TestRefreshTellsAFailedRenewal:
+    FAILED = "SCITEX_HPC_RENEWAL_FAILED 2026-01-01T00:00:00Z job 42: refused\n"
+
+    def test_the_reason_is_saved_even_without_a_live_job(self, lease_dir):
+        # Arrange
+        res = _running_reservation(FakeRunner(default=_proc(stdout=self.FAILED)))
+        res.persistent = True
+        res.save()
+        # Act
+        res.refresh()
+        # Assert
+        assert (
+            Reservation.require("foo").extras["renewal_failed"]
+            == "2026-01-01T00:00:00Z job 42: refused"
+        )
+
+    def test_a_later_good_renewal_takes_the_reason_away(self, lease_dir):
+        # Arrange
+        res = _running_reservation(FakeRunner(default=_proc(stdout="43 RUNNING n1\n")))
+        res.persistent, res.extras["renewal_failed"] = True, "old"
+        # Act
+        res.refresh()
+        # Assert
+        assert "renewal_failed" not in Reservation.require("foo").extras
+
+    def test_a_lease_that_does_not_renew_itself_is_not_asked(self, lease_dir):
+        # Arrange
+        runner = FakeRunner(default=_proc(stdout="42 RUNNING n1\n"))
+        # Act
+        _running_reservation(runner).refresh()
+        # Assert
+        assert "renewal-failed" not in runner.commands[0]
 
 
 # ---------------------------------------------------------------------------

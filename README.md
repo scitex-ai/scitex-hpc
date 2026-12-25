@@ -214,7 +214,7 @@ Resolution priority: explicit `JobConfig` field → env var → built-in default
 When `persistent=True`, scitex-hpc:
 
 1. Adds `#SBATCH --signal=B:USR1@3600` so SLURM signals the script 1 h before walltime.
-2. Wraps the sbatch body with a SIGUSR1 trap that calls `sbatch "$0"` to resubmit itself.
+2. Wraps the sbatch body with a SIGUSR1 trap that submits the lease's own script (`~/.scitex/hpc/scripts/<lease-id>.sh`) again. If that fails, the reason is kept on the cluster; `lease sync-state` fetches it, and `lease list` shows it as a warning.
 3. The friendly name (`dev-pool`) stays stable across resubmits; the SLURM `job_id` changes.
 
 ```python

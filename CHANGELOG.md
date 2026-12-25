@@ -6,6 +6,15 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A lease booked with `--persistent` renews itself also when its hold body strips `PATH` or
+  changes `HOME`: `sbatch` and the paths are resolved before the body runs, and the script saved
+  for the lease is submitted, not the spool copy `$0`.
+- A renewal that fails is no longer silent. The reason is kept on the cluster; `lease sync-state`
+  fetches it, `lease list` warns, and `--json` has it as `renewal_failed`. Leases booked before
+  this version keep the old script until they are booked again.
+
 ## [0.14.0] - 2026-12-25
 
 ### Added

@@ -10,7 +10,9 @@ tags: [scitex-hpc-reservation-features, scitex-hpc, scitex-package]
 ## 1. Walltime auto-resubmit (`persistent=True`)
 
 `#SBATCH --signal=B:USR1@3600` makes SLURM signal the script 1h before
-walltime; a trap calls `sbatch "$0"` to resubmit the script in place. The
+walltime; a trap submits the lease's own script (`~/.scitex/hpc/scripts/<lease-id>.sh`)
+again. A failed renewal leaves its reason beside it; `lease sync-state` fetches it and
+`lease list` warns. Nothing asks by itself: run `lease sync-state` on a timer. The
 friendly name (`dev-pool`) stays stable across resubmits; only the SLURM
 `job_id` changes. Use `Reservation.refresh()` to pick up the new id.
 

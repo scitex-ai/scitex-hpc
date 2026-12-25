@@ -137,13 +137,21 @@ _DEFAULT_POLL_TIMEOUT = 300.0
 _DEFAULT_RELEASE_BACKOFF = 0.5
 
 # Walltime auto-resubmit (Phase 2). The trap fires N seconds before
-# walltime via ``#SBATCH --signal=B:USR1@<N>`` and resubmits the script
-# in place via ``sbatch "$0"``. SLURM's documented signaling mechanism —
+# walltime via ``#SBATCH --signal=B:USR1@<N>`` and submits the lease's own
+# script, saved under ``_SCRIPT_DIR``, again. SLURM's documented signaling mechanism —
 # not a custom daemon, so it's compatible with the 2026-04-26 IT Security
 # ruling on Spartan.
 _RESUBMIT_LEAD_SECONDS = 3600  # request signal 1h before walltime
 _RESUBMIT_SIGNAL = f"B:USR1@{_RESUBMIT_LEAD_SECONDS}"
 _USR1_TRAP_FUNC = "_scitex_hpc_walltime_resubmit"
+_SCRIPT_DIR = "~/.scitex/hpc/scripts"
+#: First word of the line by which ``refresh()`` learns of a failed renewal.
+_RENEWAL_FAILED = "SCITEX_HPC_RENEWAL_FAILED"
+
+
+def _renewal_marker(lease_id: str) -> str:
+    """The file on the cluster that says why a renewal failed; empty or absent: none did."""
+    return f"{_SCRIPT_DIR}/{lease_id}.renewal-failed"
 
 
 def _lease_dir() -> Path:
@@ -243,23 +251,39 @@ def _tmux_server_bootstrap(socket: str) -> str:
     )
 
 
-def _wrap_with_resubmit_trap(hold_body: str) -> str:
+def _wrap_with_resubmit_trap(hold_body: str, lease_id: str) -> str:
     """Wrap a sbatch script body with the SIGUSR1 walltime auto-resubmit trap.
 
-    The trap calls ``sbatch "$0"`` to resubmit the script in place.
-    SLURM signals USR1 at ``--signal=B:USR1@<N>`` so the trap fires N
+    The trap submits the script saved for the lease, not ``$0``: inside a
+    job that is SLURM's own spool copy. SLURM signals USR1 at ``--signal=B:USR1@<N>`` so the trap fires N
     seconds before walltime expires; the new job lands in the queue
     while the old one is still running, so the allocation is effectively
     permanent (modulo cluster-side intervention).
 
-    The trap function is named uniquely to avoid colliding with anything
-    the user's hold body might define.
+    ``sbatch`` and the paths are resolved before the body runs, since a body
+    may strip PATH or change HOME. A renewal that fails is written to
+    :func:`_renewal_marker`, where ``refresh()`` finds it; bash's own commands
+    do that, so it works without PATH. The next good renewal empties the file.
+
+    The names are unique to avoid colliding with anything the user's hold
+    body might define.
     """
     trap = (
+        '_scitex_hpc_sbatch="$(command -v sbatch)"\n'
+        f"_scitex_hpc_script={_SCRIPT_DIR}/{lease_id}.sh\n"
+        f"_scitex_hpc_failed={_renewal_marker(lease_id)}\n"
         f"{_USR1_TRAP_FUNC}() {{\n"
-        f'  echo "[scitex-hpc] walltime approaching; resubmitting via sbatch $0" >&2\n'
-        f'  sbatch "$0"\n'
-        f"}}\n"
+        "  local said\n"
+        '  echo "[scitex-hpc] walltime approaching; submitting $_scitex_hpc_script" >&2\n'
+        '  if said="$("${_scitex_hpc_sbatch:-sbatch}" "$_scitex_hpc_script" 2>&1)"; then\n'
+        '    echo "[scitex-hpc] $said" >&2\n'
+        '    : > "$_scitex_hpc_failed"\n'
+        "  else\n"
+        '    echo "[scitex-hpc] RENEWAL FAILED: $said" >&2\n'
+        "    TZ=UTC printf '%(%FT%TZ)T job %s: %s\\n' -1 \"${SLURM_JOB_ID:-?}\""
+        ' "${said//$\'\\n\'/ }" > "$_scitex_hpc_failed"\n'
+        "  fi\n"
+        "}\n"
         f"trap {_USR1_TRAP_FUNC} USR1\n"
     )
     return f"{trap}{hold_body}"
@@ -513,30 +537,26 @@ class Reservation:
         if tmux_server:
             body = _tmux_server_bootstrap(tmux_server) + body
         if persistent:
-            body = _wrap_with_resubmit_trap(body)
+            body = _wrap_with_resubmit_trap(body, lease_id)
         sbatch_args = [*config.slurm_args(), *config.extra_sbatch_args]
         if persistent:
             # SLURM sends SIGUSR1 to the batch script N seconds before walltime;
-            # the trap wired into ``body`` resubmits ``$0``.
+            # the trap wired into ``body`` submits the saved script again.
             sbatch_args.append(f"--signal={_RESUBMIT_SIGNAL}")
         script_body = (
             "#!/bin/bash\n#SBATCH " + "\n#SBATCH ".join(sbatch_args) + f"\n{body}\n"
         )
         if persistent:
-            # Materialise the script to a durable per-lease path so the
-            # SIGUSR1 trap's `sbatch "$0"` resubmits a real file instead
-            # of a transient process-substitution FD. Without this, the
-            # auto-resubmit chain dies silently the first time it fires
-            # because `$0` is `/proc/self/fd/<N>` whose pipe is already
-            # closed.
-            script_dir = "~/.scitex/hpc/scripts"
+            # Save the script under the lease's own path: the trap submits
+            # that file again. An old failure does not belong to this chain.
+            script_dir = _SCRIPT_DIR
             script_path = f"{script_dir}/{lease_id}.sh"
             inner = (
                 f"mkdir -p {script_dir} && "
                 f"cat > {script_path} <<'_SCITEX_HPC_EOF_'\n"
                 f"{script_body}"
                 f"_SCITEX_HPC_EOF_\n"
-                f"chmod +x {script_path} && "
+                f"chmod +x {script_path} && : > {_renewal_marker(lease_id)} && "
                 f"sbatch {script_path}"
             )
         else:
@@ -637,14 +657,23 @@ class Reservation:
         - No matching job in queue → fields cleared (job_id="", node="")
         - Multiple matching jobs (resubmit overlap window) → picks the
           newest jobid, since the older one is about to exit
+        - A persistent lease whose last renewal failed → the reason is in
+          ``extras["renewal_failed"]`` and is saved even without a live job
         """
         inner = (
             f"squeue --user=$USER --name={_quote(self.name)} "
             "--noheader --format='%i %T %N' 2>/dev/null"
         )
+        if self.persistent:
+            marker = _renewal_marker(self.id)
+            inner += f'; [ ! -s {marker} ] || echo {_RENEWAL_FAILED} "$(cat {marker})"'
+        self.extras.pop("renewal_failed", None)
         result = self._runner(self.host, _wrap_in_login_shell(inner))
         rows: list[tuple[int, str, str]] = []
         for line in (result.stdout or "").splitlines():
+            if line.startswith(f"{_RENEWAL_FAILED} "):
+                self.extras["renewal_failed"] = line.split(None, 1)[1]
+                continue
             parts = line.strip().split(None, 2)
             if len(parts) < 2 or not parts[0].isdigit():
                 continue
@@ -663,7 +692,7 @@ class Reservation:
             best = rows[0]
             self.job_id = str(best[0])
             self.node = best[2]
-        if save and self.job_id:
+        if save and (self.job_id or "renewal_failed" in self.extras):
             self.save()
         return self
 

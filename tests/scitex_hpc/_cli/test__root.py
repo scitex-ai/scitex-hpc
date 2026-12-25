@@ -324,6 +324,24 @@ class TestRefresh:
         out = json.loads(capsys.readouterr().out)
         assert rc == 0 and out["job_id"] == "200" and out["node"] == "bm175"
 
+    def test_list_warns_of_a_renewal_that_failed(self, lease_dir, capsys):
+        # Arrange
+        Reservation(
+            id="spartan-foo",
+            name="foo",
+            host="spartan",
+            job_id="100",
+            persistent=True,
+            extras={"renewal_failed": "job 100: refused"},
+        ).save()
+        # Act
+        main(["lease", "list"])
+        # Assert
+        assert (
+            "WARNING: spartan-foo did not renew itself: job 100: refused"
+            in capsys.readouterr().err
+        )
+
     def test_refresh_returns_2_when_no_live_job_in_queue(self, lease_dir, capsys):
         # Arrange
         Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42").save()

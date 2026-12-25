@@ -16,6 +16,7 @@ from ..site_policy._enforce import guarded_runner, guarded_syncer
 from ._choose import Choice, Need, choose
 from ._observe import observe
 from ._pool import Pool
+from ._priority import DEFAULT_LEVEL, LEVELS
 
 # Never sent: environments (they do not work elsewhere), caches, and secrets.
 # "+ " is rsync's sign for "send this one"; it must stand before the pattern that would drop it.
@@ -69,7 +70,13 @@ def _inside(path: str) -> str:
 
 
 def slurm_command(
-    pool: Pool, need: Need, host: str, run_id: str, command: Sequence[str], label: str
+    pool: Pool,
+    need: Need,
+    host: str,
+    run_id: str,
+    command: Sequence[str],
+    label: str,
+    priority: str = DEFAULT_LEVEL,
 ) -> list[str]:
     base = f"{RUNS}/{run_id}"
     # One string goes to a shell, several words are taken literally.
@@ -78,6 +85,7 @@ def slurm_command(
     return [
         "srun", "--quiet", "--ntasks=1", f"--cpus-per-task={need.cpus}",
         f"--mem={need.memory_mib}M", f"--time={need.minutes}", f"--nodelist={host}",
+        f"--nice={LEVELS[priority]}",
         *([f"--partition={pool.partition}"] if pool.partition else []),
         *([f"--gres=gpu:{need.gpus}"] if need.gpus else []),
         "--export=NONE", "--chdir=/", f"--job-name={label}", "/bin/bash", "-c", start,
@@ -91,6 +99,7 @@ def run(
     command: Sequence[str],
     *,
     collect: Sequence[str] = (),
+    priority: str = DEFAULT_LEVEL,
     runner=None,
     syncer=None,
     launcher=None,
@@ -101,10 +110,15 @@ def run(
     Results are brought back also when the command fails: its reports are needed
     then most of all. The copy on the machine is removed; if that fails, the result
     names it in ``left_behind``.
+
+    ``priority`` orders commands that wait for the same machine: urgent, normal, night.
+    A running command is never stopped for another. See ``priority_problem``.
     """
     source = Path(folder).expanduser().resolve()
     if not source.is_dir():
         raise ValueError(f"No such folder: {source}")
+    if priority not in LEVELS:
+        raise ValueError(f"priority must be one of {', '.join(LEVELS)}")
     if not command or not all(isinstance(word, str) and word for word in command):
         raise ValueError("A command is needed")
     wanted = tuple(_inside(path) for path in collect)
@@ -126,7 +140,7 @@ def run(
         if sent.returncode:
             raise RuntimeError(f"The folder did not reach {host}")
         code = launch(
-            slurm_command(pool, need, host, run_id, command, label),
+            slurm_command(pool, need, host, run_id, command, label, priority),
             stdin=subprocess.DEVNULL,
         ).returncode
         missing = []

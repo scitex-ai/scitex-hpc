@@ -7,7 +7,15 @@ from dataclasses import asdict
 
 import click
 
-from ..places import Need, choose, load_pool, observe, run
+from ..places import (
+    LEVELS,
+    Need,
+    choose,
+    load_pool,
+    observe,
+    priority_problem,
+    run,
+)
 from ..places._pool import DATA_KINDS
 from ._compute import _help, compute
 
@@ -104,16 +112,34 @@ def compute_choose(pool, cpus, memory_mib, gpus, minutes, data, config):
     multiple=True,
     help="Folder inside FOLDER to bring back afterwards; may be repeated.",
 )
+@click.option(
+    "--priority",
+    type=click.Choice(tuple(LEVELS)),
+    help="Who goes first when commands wait for a machine; without it: normal.",
+)
 @click.argument("folder", type=click.Path(exists=True, file_okay=False))
 @click.argument("command", nargs=-1, required=True, type=click.UNPROCESSED)
 def compute_execute(
-    pool, cpus, memory_mib, gpus, minutes, data, config, collect, folder, command
+    pool,
+    cpus,
+    memory_mib,
+    gpus,
+    minutes,
+    data,
+    config,
+    collect,
+    priority,
+    folder,
+    command,
 ):
     """Copy FOLDER to the chosen machine, run COMMAND there, exit with its code.
 
     Environments, caches, keys and .env files are not copied. A COMMAND of one
     word is read by bash.
     """
+    problem = priority_problem() if priority else None
+    if problem:
+        click.echo(problem, err=True)
     try:
         result = run(
             load_pool(pool, path=config),
@@ -121,6 +147,7 @@ def compute_execute(
             folder,
             command,
             collect=collect,
+            priority=priority or "normal",
             on_choice=_show,
         )
     except (OSError, ValueError, TypeError, RuntimeError) as exc:

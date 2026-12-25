@@ -6,6 +6,19 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-25
+
+### Added
+
+- `compute plan` shows what a TSUBAME 4.0 job will cost before it is submitted: `charge` holds
+  the points if the job uses all booked time (`most`) and if it ends at once (`least`), from
+  the site's published formula, including the factor for a raised priority. A resource type
+  or priority without a published factor gives a warning instead of a number.
+- `compute execute --priority urgent|normal|night` orders commands that wait for the same
+  machine; without it a command is `normal`. A running command is never stopped for another.
+  Where Slurm's `PriorityWeight` settings are too small to keep the levels apart, the command
+  says so and runs in the order it came.
+
 ## [0.13.1] - 2026-12-25
 
 ### Fixed

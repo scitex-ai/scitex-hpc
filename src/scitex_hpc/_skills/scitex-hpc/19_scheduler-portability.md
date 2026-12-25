@@ -108,6 +108,9 @@ scitex-hpc compute logs --profile my-cluster --job-handle job-handle.json --max-
 scitex-hpc compute fetch --profile my-cluster --job-handle job-handle.json --remote-dir '~/runs/out' --local-dir ./out
 ```
 
+On TSUBAME 4.0 the plan also shows the cost: `charge.most` is the points if the job uses all
+booked time, `charge.least` if it ends at once. Read it before you submit.
+
 `logs` reads the tail of the scheduler stdout/stderr files named in the handle
 (handles from 0.12.0 on record the plan's log paths; older handles are refused
 with a clear error). A stream not written yet is `null`, not empty; `truncated`

@@ -3,11 +3,13 @@
 from ._choose import Choice, Need, choose
 from ._observe import Observation, observe
 from ._pool import Pool, load_pool
+from ._priority import LEVELS, priority_problem
 from ._run import LEFT_OUT, RunResult, run
 
 __all__ = [
     "Choice",
     "LEFT_OUT",
+    "LEVELS",
     "Need",
     "Observation",
     "Pool",
@@ -15,5 +17,6 @@ __all__ = [
     "choose",
     "load_pool",
     "observe",
+    "priority_problem",
     "run",
 ]

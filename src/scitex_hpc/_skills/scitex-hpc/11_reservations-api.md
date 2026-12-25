@@ -44,7 +44,7 @@ deprecated alias (same subcommands, prints a one-line stderr notice).
 scitex-hpc lease book dev-pool --host spartan --cpus 8 --mem 32G \
     --time 7-0 --tmux-server sac --persistent
 scitex-hpc lease book gpu-l40s --partition gpu-l40s --gpus 1 \
-    --cpus 16 --mem 256G --time 7-0 --account punim2354 --persistent
+    --cpus 16 --mem 256G --time 7-0 --account PROJECT --persistent
 scitex-hpc lease list
 scitex-hpc lease exec dev-pool 'hostname'
 scitex-hpc lease attach dev-pool

@@ -82,8 +82,8 @@ Measured instance, 2026-07-29, `RUNNER_TOOL_CACHE`:
 - Read **inside a job log**: `/tmp/scitex-ci-runner-work/toolcache/<runner>` —
   a workflow- or job-level override. Correct, per-runner.
 - Read from the **live `Runner.Listener` process environments** on the node:
-  `RUNNER_TOOL_CACHE=/home/ywatanabe/.runner-toolcache` and
-  `AGENT_TOOLSDIRECTORY=/home/ywatanabe/.runner-toolcache` — the old shared
+  `RUNNER_TOOL_CACHE=/home/USER/.runner-toolcache` and
+  `AGENT_TOOLSDIRECTORY=/home/USER/.runner-toolcache` — the old shared
   path, on **79 of 79 listeners**, matching `ci_runners/_fleet.py`'s default.
 
 Both readings are accurate. The launcher was booked with the shared default

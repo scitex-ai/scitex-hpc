@@ -75,7 +75,7 @@ sacct -u $USER -X -o JobID,Partition,QOS,Timelimit,State -S <date> -P  # actuall
 sbatch --test-only <script-with-the-walltime-you-want>          # decisive: accepted or rejected
 ```
 
-Live-verified 2026-07-13 for `punim0264`/`publiccpu` on `sapphire`: both
+Live-verified 2026-07-13 for `PROJECT`/`publiccpu` on `sapphire`: both
 `sacctmgr` queries returned blank `MaxWall`; `sacct` history showed nothing
 beyond the CI supervisor's own 14-day jobs; `sbatch --test-only`
 **accepted** a 30-day request and **rejected** 35-day

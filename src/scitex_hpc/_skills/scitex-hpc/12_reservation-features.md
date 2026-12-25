@@ -42,5 +42,5 @@ with custom hardeners) can still gain the Reservation API surface (`exec`,
 
 ```python
 res = Reservation.from_jobid(host="spartan", job_id="24158160",
-                             name="head-spartan", persistent=True)
+                             name="worker-a", persistent=True)
 ```

@@ -6,7 +6,7 @@ description: |
   "flap"; how to probe authoritatively (`ssh -o ControlPath=none`, and trust
   `getent group` over a cached `id`); why losing a project group breaks the
   SHELL ENV itself when $HOME dotdirs symlink into that project; and why a
-  SLURM Account is not a POSIX group. Grounded in the 2026-07-16 punim0264
+  SLURM Account is not a POSIX group. Grounded in the 2026-07-16 project-group
   revocation (fresh sessions denied, one multiplexed session still "fine",
   ~7TB/6.6M files at stake).
 tags: [scitex-hpc-spartan-identity-access-traps, scitex-hpc, scitex-package]
@@ -67,9 +67,9 @@ A corollary worth internalising: *an interactive session that predates the
 change can never disagree with you.* If your evidence is "the operator's shell
 can still `ls` it", you have proven nothing.
 
-## Worked example — the 2026-07-16 punim0264 revocation
+## Worked example — the 2026-07-16 project-group revocation
 
-Reported as "login1 intermittently loses the punim0264 group; sssd/LDAP cache
+Reported as "login1 intermittently loses the project group; sssd/LDAP cache
 flap". The authoritative probe said otherwise:
 
 ```

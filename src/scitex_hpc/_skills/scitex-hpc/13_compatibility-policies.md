@@ -56,6 +56,3 @@ Format is plain JSON (one dataclass dump per file);
 ## See also
 
 - `scitex-agent-container` — the `slurm-tenant` runtime consumes `Reservation`
-- The 2026-04-26 IT Security ruling in
-  `scitex-orochi-private/incident-2026-04-26-spartan-cloudflared-detection.md`
-  (private skill)

@@ -6,6 +6,8 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-25
+
 ### Added
 
 - `compute plan` shows what a TSUBAME 4.0 job will cost before it is submitted: `charge` holds

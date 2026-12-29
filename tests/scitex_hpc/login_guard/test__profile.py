@@ -80,9 +80,9 @@ def test_replace_overrides_only_named_field():
     # Arrange
     prof = GuardProfile()
     # Act
-    other = prof.replace(name="gadi")
+    other = prof.replace(name="hpc2")
     # Assert — name changed, defaults preserved
-    assert other.name == "gadi" and other.protected_path_prefixes == ["/data/"]
+    assert other.name == "hpc2" and other.protected_path_prefixes == ["/data/"]
 
 
 def test_profile_is_frozen():

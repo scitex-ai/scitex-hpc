@@ -1,6 +1,6 @@
 """Tests for scitex_hpc._job_stats.
 
-Pure-parser tests over REAL captured ``sacct --parsable2`` output (Spartan
+Pure-parser tests over REAL captured ``sacct --parsable2`` output (cluster
 job 26778282, a TIMEOUT run near its memory + walltime limits, and array job
 26820686). No mocks: the network wrapper ``job_stats`` is thin; everything
 worth testing is the pure parse + derive layer.

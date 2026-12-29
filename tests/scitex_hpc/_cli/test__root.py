@@ -104,24 +104,24 @@ class TestList:
     def test_list_json_emits_saved_lease(self, lease_dir, capsys):
         # Arrange
         Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="42",
-            node="spartan-bm022.hpc",
+            node="hpc1-node022.invalid",
         ).save()
         # Act
         main(["lease", "list", "--json"])
         # Assert
         out = json.loads(capsys.readouterr().out)
-        assert out[0]["id"] == "spartan-foo" and out[0]["job_id"] == "42"
+        assert out[0]["id"] == "hpc1-foo" and out[0]["job_id"] == "42"
 
     def test_list_table_shows_persistent_column(self, lease_dir, capsys):
         # Arrange
         Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="42",
             node="n1",
             persistent=True,
@@ -130,7 +130,7 @@ class TestList:
         main(["lease", "list"])
         # Assert
         out = capsys.readouterr().out
-        assert "spartan-foo" in out and "yes" in out
+        assert "hpc1-foo" in out and "yes" in out
 
 
 # ---------------------------------------------------------------------------
@@ -149,9 +149,9 @@ class TestGet:
 
     def test_get_emits_json_for_saved_lease(self, lease_dir, capsys):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42").save()
         # Act
-        rc = main(["lease", "get", "spartan-foo"])
+        rc = main(["lease", "get", "hpc1-foo"])
         # Assert
         assert rc == 0 and json.loads(capsys.readouterr().out)["job_id"] == "42"
 
@@ -164,13 +164,13 @@ class TestGet:
 class TestExec:
     def test_exec_propagates_remote_returncode(self, lease_dir, capsys):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42").save()
         runner = _FakeRunner(
             default=_Result(returncode=7, stdout="hi\n", stderr="err\n")
         )
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
-            rc = main(["lease", "exec", "spartan-foo", "echo hi"])
+            rc = main(["lease", "exec", "hpc1-foo", "echo hi"])
         # Assert
         captured = capsys.readouterr()
         assert rc == 7 and "hi" in captured.out and "err" in captured.err
@@ -192,11 +192,11 @@ class TestRelease:
 
     def test_release_invokes_scancel_with_job_id(self, lease_dir):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42").save()
         runner = _FakeRunner(default=_Result(returncode=0))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
-            rc = main(["lease", "release", "spartan-foo"])
+            rc = main(["lease", "release", "hpc1-foo"])
         # Assert
         assert rc == 0 and any("scancel 42" in c for c in runner.commands)
 
@@ -225,7 +225,7 @@ class TestBookSmoke:
                     "book",
                     "dev-pool",
                     "--host",
-                    "spartan",
+                    "hpc1",
                     "--cpus",
                     "4",
                     "--time",
@@ -269,7 +269,7 @@ class TestBookTmuxServer:
                     "book",
                     "test",
                     "--host",
-                    "spartan",
+                    "hpc1",
                     "--tmux-server",
                     "sac",
                 ]
@@ -293,7 +293,7 @@ class TestBookTmuxServer:
         with resmod._override_defaults(
             runner=runner, sleep=_noop_sleep, monotonic=lambda: 0.0
         ):
-            main(["lease", "book", "test", "--host", "spartan"])
+            main(["lease", "book", "test", "--host", "hpc1"])
         # Assert
         sbatch_calls = [c for c in captured_commands if "sbatch" in c]
         assert all("tmux -L" not in c for c in sbatch_calls)
@@ -310,26 +310,26 @@ class TestRefresh:
     def test_refresh_picks_up_new_jobid_via_squeue(self, lease_dir, capsys):
         # Arrange
         Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="100",
-            node="bm022",
+            node="node022",
         ).save()
-        runner = _FakeRunner(default=_Result(stdout="200 RUNNING bm175\n"))
+        runner = _FakeRunner(default=_Result(stdout="200 RUNNING node175\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
-            rc = main(["lease", "refresh", "spartan-foo", "--json"])
+            rc = main(["lease", "refresh", "hpc1-foo", "--json"])
         # Assert
         out = json.loads(capsys.readouterr().out)
-        assert rc == 0 and out["job_id"] == "200" and out["node"] == "bm175"
+        assert rc == 0 and out["job_id"] == "200" and out["node"] == "node175"
 
     def test_list_warns_of_a_renewal_that_failed(self, lease_dir, capsys):
         # Arrange
         Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="100",
             persistent=True,
             extras={"renewal_failed": "job 100: refused"},
@@ -338,17 +338,17 @@ class TestRefresh:
         main(["lease", "list"])
         # Assert
         assert (
-            "WARNING: spartan-foo did not renew itself: job 100: refused"
+            "WARNING: hpc1-foo did not renew itself: job 100: refused"
             in capsys.readouterr().err
         )
 
     def test_refresh_returns_2_when_no_live_job_in_queue(self, lease_dir, capsys):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42").save()
         runner = _FakeRunner(default=_Result(stdout=""))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
-            rc = main(["lease", "refresh", "spartan-foo"])
+            rc = main(["lease", "refresh", "hpc1-foo"])
         # Assert
         captured = capsys.readouterr()
         assert rc == 2 and "no live job found" in captured.err
@@ -379,7 +379,7 @@ class TestAdopt:
 
     def test_adopt_writes_lease_state_to_disk(self, lease_dir, capsys):
         # Arrange
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             rc = main(
@@ -390,15 +390,15 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                 ]
             )
         # Assert
-        assert rc == 0 and (lease_dir / "spartan-ci-perm.json").is_file()
+        assert rc == 0 and (lease_dir / "hpc1-ci-perm.json").is_file()
 
     def test_adopt_submits_no_sbatch(self, lease_dir):
         # Arrange
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             main(
@@ -409,7 +409,7 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                 ]
             )
         # Assert — the whole point: NO node requested.
@@ -417,7 +417,7 @@ class TestAdopt:
 
     def test_adopt_records_supplied_job_id(self, lease_dir, capsys):
         # Arrange
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             main(
@@ -428,7 +428,7 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                     "--json",
                 ]
             )
@@ -437,7 +437,7 @@ class TestAdopt:
 
     def test_adopt_populates_node_via_squeue_probe(self, lease_dir, capsys):
         # Arrange — from_jobid's refresh_node probe parses `%T %N`.
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             main(
@@ -448,16 +448,16 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                     "--json",
                 ]
             )
         # Assert
-        assert json.loads(capsys.readouterr().out)["node"] == "spartan-bm207"
+        assert json.loads(capsys.readouterr().out)["node"] == "hpc1-node207"
 
     def test_adopt_marks_persistent_when_flag_set(self, lease_dir, capsys):
         # Arrange
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             main(
@@ -468,7 +468,7 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                     "--persistent",
                     "--json",
                 ]
@@ -478,7 +478,7 @@ class TestAdopt:
 
     def test_get_resolves_lease_after_adopt(self, lease_dir, capsys):
         # Arrange
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             main(
                 [
@@ -488,12 +488,12 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                 ]
             )
         capsys.readouterr()  # drain the adopt line
         # Act
-        rc = main(["lease", "get", "spartan-ci-perm"])
+        rc = main(["lease", "get", "hpc1-ci-perm"])
         # Assert
         assert rc == 0 and json.loads(capsys.readouterr().out)["job_id"] == "26332626"
 
@@ -501,8 +501,8 @@ class TestAdopt:
         # Arrange — adopt (probe: `%T %N`), then refresh (query: `%i %T %N`).
         def dispatch(command: str) -> _Result:
             if "--name=" in command:  # refresh query
-                return _Result(stdout="26332626 RUNNING spartan-bm207\n")
-            return _Result(stdout="RUNNING spartan-bm207\n")  # adopt probe
+                return _Result(stdout="26332626 RUNNING hpc1-node207\n")
+            return _Result(stdout="RUNNING hpc1-node207\n")  # adopt probe
 
         runner = _FakeRunner(dispatcher=dispatch)
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
@@ -514,24 +514,24 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                 ]
             )
             capsys.readouterr()  # drain
             # Act
-            rc = main(["lease", "refresh", "spartan-ci-perm", "--json"])
+            rc = main(["lease", "refresh", "hpc1-ci-perm", "--json"])
         # Assert
         out = json.loads(capsys.readouterr().out)
         assert (
-            rc == 0 and out["job_id"] == "26332626" and out["node"] == "spartan-bm207"
+            rc == 0 and out["job_id"] == "26332626" and out["node"] == "hpc1-node207"
         )
 
     def test_adopt_refuses_to_overwrite_existing_lease(self, lease_dir, capsys):
         # Arrange
         Reservation(
-            id="spartan-ci-perm", name="ci-perm", host="spartan", job_id="1"
+            id="hpc1-ci-perm", name="ci-perm", host="hpc1", job_id="1"
         ).save()
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             rc = main(
@@ -542,7 +542,7 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                 ]
             )
         # Assert
@@ -550,7 +550,7 @@ class TestAdopt:
 
     def test_adopt_requires_job_id(self, lease_dir):
         # Arrange
-        argv = ["lease", "adopt", "ci-perm", "--host", "spartan"]
+        argv = ["lease", "adopt", "ci-perm", "--host", "hpc1"]
         # Act — click rejects the missing required option.
         rc = main(argv)
         # Assert
@@ -558,7 +558,7 @@ class TestAdopt:
 
     def test_alias_adopt_routes_through_to_real_adopt(self, lease_dir, capsys):
         # Arrange — the deprecated `reservations` alias must expose `adopt` too.
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             rc = main(
@@ -569,7 +569,7 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                     "--json",
                 ]
             )
@@ -579,7 +579,7 @@ class TestAdopt:
 
     def test_alias_adopt_submits_no_sbatch(self, lease_dir, capsys):
         # Arrange — adopting via the alias must also never request a node.
-        runner = _FakeRunner(default=_Result(stdout="RUNNING spartan-bm207\n"))
+        runner = _FakeRunner(default=_Result(stdout="RUNNING hpc1-node207\n"))
         # Act
         with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
             main(
@@ -590,7 +590,7 @@ class TestAdopt:
                     "--job-id",
                     "26332626",
                     "--host",
-                    "spartan",
+                    "hpc1",
                 ]
             )
         # Assert
@@ -661,7 +661,7 @@ class TestDeprecatedAlias:
 
     def test_alias_list_yields_identical_stdout_to_lease(self, lease_dir, capsys):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42").save()
         # Act
         main(["lease", "list", "--json"])
         lease_out = capsys.readouterr().out
@@ -672,7 +672,7 @@ class TestDeprecatedAlias:
 
     def test_alias_list_warns_on_stderr(self, lease_dir, capsys):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42").save()
         # Act
         rc = main(["reservations", "list", "--json"])
         err = capsys.readouterr().err
@@ -699,7 +699,7 @@ class TestDeprecatedAlias:
                     "book",
                     "dev-pool",
                     "--host",
-                    "spartan",
+                    "hpc1",
                     "--cpus",
                     "4",
                     "--time",

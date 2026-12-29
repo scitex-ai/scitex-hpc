@@ -1,6 +1,6 @@
 """Tests for scitex_hpc._quota (inode-quota parsing).
 
-Pure-parser tests over REAL ``df -i`` output (Spartan punim0264 at the wall)
+Pure-parser tests over REAL ``df -i`` output (punim0264 at the wall)
 plus a healthy fixture. The network wrapper ``check_inode_quota`` is thin.
 """
 
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from scitex_hpc._quota import parse_df_inodes
 
-# Real Spartan output: punim0264 fileset AT the inode wall (2026-07-06).
+# Real output: punim0264 fileset AT the inode wall (2026-07-06).
 _DF_AT_WALL = (
     "Filesystem      Inodes   IUsed IFree IUse% Mounted on\n"
     "project        7000000 6966926 33074  100% /data/gpfs\n"

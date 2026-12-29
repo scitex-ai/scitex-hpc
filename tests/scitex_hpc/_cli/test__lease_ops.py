@@ -65,13 +65,13 @@ def lease_dir(tmp_path: Path):
 def stale_lease(lease_dir):
     """A saved lease whose job_id squeue will contradict."""
     # Arrange
-    Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42").save()
-    return "spartan-foo"
+    Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42").save()
+    return "hpc1-foo"
 
 
 def test_dry_run_reports_the_job_id_it_would_write(stale_lease, capsys):
     # Arrange
-    runner = _FakeRunner(stdout="200 RUNNING bm175\n")
+    runner = _FakeRunner(stdout="200 RUNNING node175\n")
     # Act
     with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
         main(["lease", "sync-state", stale_lease, "--dry-run", "--json"])
@@ -81,7 +81,7 @@ def test_dry_run_reports_the_job_id_it_would_write(stale_lease, capsys):
 
 def test_dry_run_reports_the_value_it_would_replace(stale_lease, capsys):
     # Arrange
-    runner = _FakeRunner(stdout="200 RUNNING bm175\n")
+    runner = _FakeRunner(stdout="200 RUNNING node175\n")
     # Act
     with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
         main(["lease", "sync-state", stale_lease, "--dry-run", "--json"])
@@ -91,7 +91,7 @@ def test_dry_run_reports_the_value_it_would_replace(stale_lease, capsys):
 
 def test_dry_run_does_not_persist_the_new_state(stale_lease, capsys):
     # Arrange
-    runner = _FakeRunner(stdout="200 RUNNING bm175\n")
+    runner = _FakeRunner(stdout="200 RUNNING node175\n")
     # Act
     with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
         main(["lease", "sync-state", stale_lease, "--dry-run", "--json"])
@@ -101,7 +101,7 @@ def test_dry_run_does_not_persist_the_new_state(stale_lease, capsys):
 
 def test_dry_run_marks_the_fields_that_would_change(stale_lease, capsys):
     # Arrange
-    runner = _FakeRunner(stdout="200 RUNNING bm175\n")
+    runner = _FakeRunner(stdout="200 RUNNING node175\n")
     # Act
     with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
         main(["lease", "sync-state", stale_lease, "--dry-run"])
@@ -111,7 +111,7 @@ def test_dry_run_marks_the_fields_that_would_change(stale_lease, capsys):
 
 def test_a_real_run_does_persist_the_new_state(stale_lease, capsys):
     # Arrange
-    runner = _FakeRunner(stdout="200 RUNNING bm175\n")
+    runner = _FakeRunner(stdout="200 RUNNING node175\n")
     # Act
     with resmod._override_defaults(runner=runner, sleep=_noop_sleep):
         main(["lease", "sync-state", stale_lease, "--json"])

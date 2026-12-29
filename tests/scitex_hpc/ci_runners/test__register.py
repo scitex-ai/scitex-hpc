@@ -11,7 +11,7 @@ from scitex_hpc.ci_runners import (
     normalize_labels,
 )
 
-URL = "https://github.com/ywatanabe1989/scitex-hpc"
+URL = "https://github.com/example-org/scitex-hpc"
 
 
 def test_default_labels_include_scitex_ci():

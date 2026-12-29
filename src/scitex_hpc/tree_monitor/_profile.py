@@ -28,7 +28,7 @@ class TreeMonitorProfile:
     """
 
     name: str = "shared-tree-monitor"
-    description: str = "Catch-it-live monitor for shared punim0264 tree deletions"
+    description: str = "Catch-it-live monitor for shared project tree deletions"
     #: Card id the units point at, so a reader of `systemctl cat` can find
     #: the reasoning rather than only the mechanism.
     documentation_card: str = "spartan-shared-tree-catch-it-live-monitor"

@@ -388,7 +388,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                 ]
@@ -407,7 +407,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                 ]
@@ -426,14 +426,14 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                     "--json",
                 ]
             )
         # Assert
-        assert json.loads(capsys.readouterr().out)["job_id"] == "26332626"
+        assert json.loads(capsys.readouterr().out)["job_id"] == "12345005"
 
     def test_adopt_populates_node_via_squeue_probe(self, lease_dir, capsys):
         # Arrange — from_jobid's refresh_node probe parses `%T %N`.
@@ -446,7 +446,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                     "--json",
@@ -466,7 +466,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                     "--persistent",
@@ -486,7 +486,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                 ]
@@ -495,13 +495,13 @@ class TestAdopt:
         # Act
         rc = main(["lease", "get", "hpc1-ci-perm"])
         # Assert
-        assert rc == 0 and json.loads(capsys.readouterr().out)["job_id"] == "26332626"
+        assert rc == 0 and json.loads(capsys.readouterr().out)["job_id"] == "12345005"
 
     def test_refresh_rediscovers_job_id_after_adopt(self, lease_dir, capsys):
         # Arrange — adopt (probe: `%T %N`), then refresh (query: `%i %T %N`).
         def dispatch(command: str) -> _Result:
             if "--name=" in command:  # refresh query
-                return _Result(stdout="26332626 RUNNING hpc1-node207\n")
+                return _Result(stdout="12345005 RUNNING hpc1-node207\n")
             return _Result(stdout="RUNNING hpc1-node207\n")  # adopt probe
 
         runner = _FakeRunner(dispatcher=dispatch)
@@ -512,7 +512,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                 ]
@@ -523,7 +523,7 @@ class TestAdopt:
         # Assert
         out = json.loads(capsys.readouterr().out)
         assert (
-            rc == 0 and out["job_id"] == "26332626" and out["node"] == "hpc1-node207"
+            rc == 0 and out["job_id"] == "12345005" and out["node"] == "hpc1-node207"
         )
 
     def test_adopt_refuses_to_overwrite_existing_lease(self, lease_dir, capsys):
@@ -540,7 +540,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                 ]
@@ -567,7 +567,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                     "--json",
@@ -575,7 +575,7 @@ class TestAdopt:
             )
         out = json.loads(capsys.readouterr().out)
         # Assert — routed through to the real adopt (job_id parsed).
-        assert rc == 0 and out["job_id"] == "26332626"
+        assert rc == 0 and out["job_id"] == "12345005"
 
     def test_alias_adopt_submits_no_sbatch(self, lease_dir, capsys):
         # Arrange — adopting via the alias must also never request a node.
@@ -588,7 +588,7 @@ class TestAdopt:
                     "adopt",
                     "ci-perm",
                     "--job-id",
-                    "26332626",
+                    "12345005",
                     "--host",
                     "hpc1",
                 ]

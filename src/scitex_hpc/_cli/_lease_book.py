@@ -39,7 +39,7 @@ from ._lease_common import serialize_reservation
     default=None,
     metavar="NODE",
     help=(
-        "Pin the allocation to a specific node (e.g. spartan-bm198). "
+        "Pin the allocation to a specific node (e.g. spartan-node198). "
         "SLURM will wait for the named node to free up rather than "
         "scheduling elsewhere."
     ),
@@ -47,7 +47,7 @@ from ._lease_common import serialize_reservation
 @click.option(
     "--account",
     default=None,
-    help="SLURM account / project to bill (e.g. punim2354).",
+    help="SLURM account / project to bill (e.g. example-project).",
 )
 @click.option("--qos", default=None, help="SLURM QOS tier (e.g. publiccpu).")
 @click.option(
@@ -121,35 +121,35 @@ def book_cmd(
     `...-80-vram-4xh100`). Always embed the cluster prefix so multi-
     cluster operators don't collide on the same lease id.
 
-    Verified-working examples on Spartan (account=punim2354):
+    Verified-working examples on Spartan (account=example-project):
 
     \b
       # CPU — cascade partition (64 cores / 256 GB / 7 days)
       $ scitex-hpc lease book spartan-cpu-64-cores-256-ram \\
           --partition cascade \\
           --cpus 64 --mem 256G --time 7-0 \\
-          --account punim2354 --qos publiccpu --persistent
+          --account example-project --qos publiccpu --persistent
 
     \b
       # CPU — sapphire partition (64 cores / 128 GB / 7 days)
       $ scitex-hpc lease book spartan-cpu-64-cores-128-ram \\
           --partition sapphire \\
           --cpus 64 --mem 128G --time 7-0 \\
-          --account punim2354 --qos publiccpu --persistent
+          --account example-project --qos publiccpu --persistent
 
     \b
       # GPU — 1× H100 (16 cores / 128 GB / 7 days)
       $ scitex-hpc lease book spartan-gpu-16-cores-128-ram-80-vram-h100 \\
           --partition gpu-h100 \\
           --cpus 16 --mem 128G --gpus H100:1 --time 7-0 \\
-          --account punim2354 --qos feit --persistent
+          --account example-project --qos feit --persistent
 
     \b
       # GPU — 1× A100 (8 cores / 128 GB / 7 days)
       $ scitex-hpc lease book spartan-gpu-8-cores-128-ram-80-vram-a100 \\
           --partition gpu-a100 \\
           --cpus 8 --mem 128G --gpus A100:1 --time 7-0 \\
-          --account punim2354 --qos publicgpu --persistent
+          --account example-project --qos publicgpu --persistent
 
     \b
     Spartan gotchas (learned the hard way):
@@ -162,7 +162,7 @@ def book_cmd(
           - gpu-h100 nodes: 64 cores / 1 TB  / 4 H100   → max 16 cores
             and ~256 GB per H100.
         Asking above these caps for a 1-GPU job is rejected.
-      * QOS by partition (account=punim2354):
+      * QOS by partition (account=example-project):
           - cascade / sapphire (CPU)  → --qos publiccpu
           - gpu-a100                  → --qos publicgpu
           - gpu-h100                  → --qos feit
@@ -277,7 +277,7 @@ def adopt_cmd(ctx, name, job_id, host, persistent, no_refresh_node, as_json):
     Example — adopt the long-running CI lease so the solver refresh-tracks
     it instead of booking a new node:
       $ scitex-hpc lease adopt spartan-ci-runner-permanent \\
-          --job-id 26332626 --host spartan --persistent
+          --job-id 12345005 --host spartan --persistent
     """
     # Resolve host via the same cascade as ``book`` (direct → $SCITEX_HPC_HOST
     # → user config) so ``--host`` stays optional for single-cluster operators.

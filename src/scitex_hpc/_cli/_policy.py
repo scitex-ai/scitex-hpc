@@ -320,7 +320,7 @@ def approve_cmd(
 
     \b
     Example:
-      $ scitex-hpc approve tsubame4 priority --by "Y. Watanabe" \\
+      $ scitex-hpc approve tsubame4 priority --by "A. Example" \\
           --ref "mail 2026-12-17 'rerun with -p -4'"
     """
     p = _load(site)

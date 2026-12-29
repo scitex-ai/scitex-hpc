@@ -7,9 +7,9 @@ while the deployed bytes never move — and nothing ever says otherwise.
 
 Measured on Spartan, 2026-08-30::
 
-    /home/ywatanabe/.venv/bin/scitex-hpc
+    /home/example-user/.venv/bin/scitex-hpc
       -> __editable__.scitex_hpc-0.8.3.pth
-      -> /data/gpfs/projects/punim0264/ywatanabe/scitex-hpc
+      -> /shared/projects/example-project/example-user/scitex-hpc
 
 That checkout sat 19 commits behind ``origin/develop``, back at PR #64, with
 a clean tree and no local commits. It had simply never been pulled.

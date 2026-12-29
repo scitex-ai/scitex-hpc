@@ -23,7 +23,7 @@ __all__ = [
 
 #: A source directory recorded by the install but absent on disk. NOT the same
 #: as stale: the package may not import at all. Measured 2026-08-30, 9 of 62
-#: distributions recorded ``/home/ywatanabe/proj/<pkg>`` after the code moved
+#: distributions recorded ``/home/example-user/proj/<pkg>`` after the code moved
 #: to GPFS, and 5 of those 9 raised on import.
 STATE_SOURCE_MISSING = "source-missing"
 

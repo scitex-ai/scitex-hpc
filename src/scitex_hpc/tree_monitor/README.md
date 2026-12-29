@@ -3,7 +3,7 @@
 ## Why this exists
 
 `~/.scitex/hpc/`, `~/.scitex/dev/containers/` and the clew `for_solver` roots
-have vanished from the shared punim0264 tree before. Every attempt to identify
+have vanished from the shared project tree before. Every attempt to identify
 the deleter failed, because every investigation began *after* the tree was
 already gone: crontab disabled, `systemd --user` swept twice, own SLURM history
 clean, four concrete leads closed with hard evidence and no culprit.

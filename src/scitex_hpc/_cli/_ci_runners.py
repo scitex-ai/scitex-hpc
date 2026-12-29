@@ -113,7 +113,7 @@ def show_monitor_cmd(
       # dedicated book-supervisor allocation (resolve by name):
       $ scitex-hpc ci-runners show-monitor --out ~/.scitex/ci/monitor.sh
       # exec-supervisor on an existing holder (resolve by job id):
-      $ scitex-hpc ci-runners show-monitor --overlap-jobid 26437532 --out ~/.scitex/ci/monitor.sh
+      $ scitex-hpc ci-runners show-monitor --overlap-jobid 12345006 --out ~/.scitex/ci/monitor.sh
       $ chmod +x ~/.scitex/ci/monitor.sh
       # crontab: */5 * * * * ~/.scitex/ci/monitor.sh >> ~/.scitex/ci/monitor.log 2>&1
     """
@@ -249,7 +249,7 @@ def watch_cmd(host, ci_base, exclude, jobid_file, no_deploy_check):
     "--url",
     required=True,
     help="Repo or org URL the runner registers to "
-    "(e.g. https://github.com/ywatanabe1989/scitex-hpc).",
+    "(e.g. https://github.com/example-org/scitex-hpc).",
 )
 @click.option("--name", required=True, help="Runner name (install-dir tag).")
 @click.option(
@@ -292,7 +292,7 @@ def show_register_cmd(url, name, token, labels, work, runner_group, no_replace, 
     \b
     Example:
       $ scitex-hpc ci-runners show-register \\
-          --url https://github.com/ywatanabe1989/scitex-hpc \\
+          --url https://github.com/example-org/scitex-hpc \\
           --name scitex-hpc --work /tmp/scitex-ci-runner-work/scitex-hpc
       ./config.sh --unattended --url https://github.com/... --token <TOKEN> \\
           --name scitex-hpc --labels spartan-cpu,scitex-ci,scitex-org-cpu \\

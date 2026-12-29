@@ -11,7 +11,7 @@ from scitex_hpc.ci_runners import (
     parse_runner_dirs,
 )
 
-CI_BASE = "/data/gpfs/projects/punim0264/ywatanabe/ci"
+CI_BASE = "/shared/projects/example-project/example-user/ci"
 
 # A realistic listing from a base that was never wrapped in the
 # ``actions-runner-`` convention — measured 2026-08-23 on a cluster's scratch,

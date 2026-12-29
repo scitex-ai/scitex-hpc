@@ -26,7 +26,7 @@ from scitex_hpc._liveness import (
 
 HOST = "hpc1"
 NAME = "hpc1-cpu-agent"
-JOB = "24386489"
+JOB = "12345002"
 
 # A chatty HPC login shell prefixes real output with banner lines; every
 # parser here must scan past them rather than assuming line 1 is data.

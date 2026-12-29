@@ -36,7 +36,7 @@ carries the `scitex-ci` label the shared CI template targets.
 
 As of 2026-07-21 the pooled runner is **grafted** into the repo-level
 supervisor's tree — `ci/actions-runner-spartan-pooled-cpu-01` is a symlink into
-`ci-pooled/`, adopted by allocation 27144058 (bm155) after its pooled chain
+`ci-pooled/`, adopted by allocation 12345010 (node155) after its pooled chain
 failed to backfill and left the fleet with no `scitex-ci` runner. That graft is
 what is serving today.
 

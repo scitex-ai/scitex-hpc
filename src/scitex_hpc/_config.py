@@ -125,13 +125,13 @@ class JobConfig:
     # defaults apply when unset.
     #
     # ``nodelist``    pins the allocation to a specific node — e.g.
-    #                 ``spartan-bm198``. Useful when the operator needs
+    #                 ``spartan-node198``. Useful when the operator needs
     #                 to land work on a node they can already ssh into,
     #                 or one with a specific hardware feature (GPU, big
     #                 RAM). When ``nodelist`` is set the scheduler will
     #                 wait until that node has free resources rather
     #                 than picking another.
-    # ``account``     SLURM account / project to bill (Spartan: punim2354).
+    # ``account``     SLURM account / project to bill (e.g. example-project).
     # ``qos``         quality-of-service tier (Spartan: publiccpu, etc.).
     nodelist: str | None = None
     account: str | None = None

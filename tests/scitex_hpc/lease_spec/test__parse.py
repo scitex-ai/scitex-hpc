@@ -34,7 +34,7 @@ def test_cpu_name_reads_the_ram():
 
 
 def test_a_live_lease_name_parses():
-    # Arrange — the name job 29677925 actually carries
+    # Arrange — the shape of a name a booked job carries
     name = "hpc1-cpu-32-cores-64-ram"
     # Act
     spec = parse_lease_name(name)

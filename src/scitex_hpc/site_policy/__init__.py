@@ -13,7 +13,7 @@ Python API::
     sp.load_policy("tsubame4").value("ssh_new_connections_per_hour")   # 30
     sp.acquire(sp.Intent("tsubame4", new_connections=1, purpose="tunnel"))
     sp.check_command("ssh tsubame 'qsub -p -4 job.sh'")                  # deny
-    sp.approve("tsubame4", "priority", by="Y. Watanabe", ref="mail 2026-12-17")
+    sp.approve("tsubame4", "priority", by="A. Example", ref="mail 2026-12-17")
 
 The building blocks scitex-hpc itself uses (``exec_remote``,
 ``guarded_runner``, ``scheduler_lock``, the command analyser) live in the

@@ -105,7 +105,7 @@ class FleetSpec:
     # ``Worker_*.log`` per job plus rotating ``Runner_*.log`` into
     # ``<install>/_diag`` (on GPFS); across a long-lived session these grow
     # unbounded and consume shared-fileset inodes — a contributor to the
-    # 2026-07-06 punim0264 inode wall that took CI down. The supervisor runs
+    # 2026-07-06 project inode wall that took CI down. The supervisor runs
     # a periodic pruner keeping only the newest ``diag_keep`` of each kind.
     diag_keep: int = DEFAULT_DIAG_KEEP
     diag_prune_interval: int = DEFAULT_DIAG_PRUNE_INTERVAL_SECONDS

@@ -25,7 +25,7 @@ res = Reservation.book(
 )
 
 # Many times: run commands inside the allocation — no queue wait
-res.exec("hostname").stdout                 # → "spartan-bm022.hpc..."; also .returncode, .stderr
+res.exec("hostname").stdout                 # → "node022.example..."; also .returncode, .stderr
 res.exec(["python", "-m", "pytest", "-n", "8"])
 res.attach(cmd="bash")                      # interactive shell on compute node
 

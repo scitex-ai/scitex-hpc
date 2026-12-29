@@ -83,7 +83,7 @@
 <span class="sd">Lifecycle:</span>
 
 <span class="sd">    res = Reservation.book(JobConfig(host=&quot;spartan&quot;, time=&quot;7-0&quot;, ...))</span>
-<span class="sd">    res.exec(&quot;hostname&quot;)              # → &quot;spartan-bm022.hpc.unimelb.edu.au\\n&quot;</span>
+<span class="sd">    res.exec(&quot;hostname&quot;)              # → &quot;node022.example.org\\n&quot;</span>
 <span class="sd">    res.exec([&quot;python&quot;, &quot;-V&quot;])</span>
 <span class="sd">    res.attach(cmd=&quot;bash&quot;)            # interactive on compute node</span>
 <span class="sd">    res.release()                     # scancel + clear lease</span>
@@ -293,7 +293,7 @@
 
 <span class="sd">    SLURM kills *all processes in a step&#39;s cgroup* when the step ends.</span>
 <span class="sd">    A tmux daemon spawned by ``srun --jobid --overlap`` therefore dies</span>
-<span class="sd">    immediately — verified live on spartan-bm021 2026-04-28.</span>
+<span class="sd">    immediately — verified live on spartan-node021 2026-04-28.</span>
 
 <span class="sd">    But a tmux server started by the **sbatch script itself** (the job&#39;s</span>
 <span class="sd">    main process) lives in the job&#39;s cgroup, not a transient step&#39;s</span>

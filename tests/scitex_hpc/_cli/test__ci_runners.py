@@ -20,7 +20,7 @@ from scitex_hpc._cli import _ci_runners_common as cli_mod
 from scitex_hpc._cli import main
 from scitex_hpc.ci_runners import FleetSpec, RunnerSpec
 
-CI_BASE = "/data/gpfs/projects/punim0264/ywatanabe/ci"
+CI_BASE = cli_mod.DEFAULT_CI_BASE
 
 
 def _fleet(*names: str) -> FleetSpec:
@@ -47,7 +47,7 @@ def test_dry_run_is_default_and_does_not_launch(capsys):
     fleet = _fleet("scitex-hpc")
     # Act
     with _fake_discover(fleet):
-        rc = main(["ci-runners", "exec-supervisor", "--overlap-jobid", "26437532"])
+        rc = main(["ci-runners", "exec-supervisor", "--overlap-jobid", "12345006"])
     # Assert
     out = capsys.readouterr().out
     assert rc == 0 and "DRY RUN" in out
@@ -58,10 +58,10 @@ def test_dry_run_prints_overlap_srun_command(capsys):
     fleet = _fleet("scitex-hpc")
     # Act
     with _fake_discover(fleet):
-        main(["ci-runners", "exec-supervisor", "--overlap-jobid", "26437532"])
+        main(["ci-runners", "exec-supervisor", "--overlap-jobid", "12345006"])
     # Assert — the exact srun overlap invocation is shown for review
     out = capsys.readouterr().out
-    assert "--jobid=26437532 --overlap" in out
+    assert "--jobid=12345006 --overlap" in out
 
 
 def test_dry_run_prints_the_supervisor_body(capsys):
@@ -167,7 +167,7 @@ def test_show_register_bakes_shared_ci_route_labels(capsys):
         "ci-runners",
         "show-register",
         "--url",
-        "https://github.com/ywatanabe1989/scitex-hpc",
+        "https://github.com/example-org/scitex-hpc",
         "--name",
         "scitex-hpc",
     ]
@@ -194,7 +194,7 @@ def test_show_register_json_emits_command_key(capsys):
         "ci-runners",
         "show-register",
         "--url",
-        "https://github.com/ywatanabe1989/scitex-hpc",
+        "https://github.com/example-org/scitex-hpc",
         "--name",
         "x",
         "--json",

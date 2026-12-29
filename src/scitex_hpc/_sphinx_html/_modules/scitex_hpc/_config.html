@@ -202,13 +202,13 @@
     <span class="c1"># defaults apply when unset.</span>
     <span class="c1">#</span>
     <span class="c1"># ``nodelist``    pins the allocation to a specific node — e.g.</span>
-    <span class="c1">#                 ``spartan-bm198``. Useful when the operator needs</span>
+    <span class="c1">#                 ``spartan-node198``. Useful when the operator needs</span>
     <span class="c1">#                 to land work on a node they can already ssh into,</span>
     <span class="c1">#                 or one with a specific hardware feature (GPU, big</span>
     <span class="c1">#                 RAM). When ``nodelist`` is set the scheduler will</span>
     <span class="c1">#                 wait until that node has free resources rather</span>
     <span class="c1">#                 than picking another.</span>
-    <span class="c1"># ``account``     SLURM account / project to bill (Spartan: punim2354).</span>
+    <span class="c1"># ``account``     SLURM account / project to bill (e.g. example-project).</span>
     <span class="c1"># ``qos``         quality-of-service tier (Spartan: publiccpu, etc.).</span>
     <span class="n">nodelist</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">account</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>

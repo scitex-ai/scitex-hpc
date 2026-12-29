@@ -12,7 +12,8 @@
 set -euo pipefail
 
 PROFILE=${1:-baseline}
-BASE=${BASE:-/data/scratch/projects/punim0264/ywatanabe}
+BASE=${SGLANG_BASE:-}
+[ -n "$BASE" ] || { echo "SGLANG_BASE not set (folder with containers/ and hf/)" >&2; exit 78; }
 # OCI amd64 manifest:
 # sha256:45e39d4c5bcfd89d171b3358ba78899354ab26a85bc746a17621ad818f8394aa
 # SIF sha256: b742f112f8403417c781216e9d4cf9d7eff49f2d6127e682805c40225a74cab2

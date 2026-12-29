@@ -47,8 +47,10 @@
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
-CI="${CI_ROOT:-/data/gpfs/projects/punim0264/ywatanabe/ci}"
-LOG="${DUP_WATCH_LOG:-/data/gpfs/projects/punim0264/ywatanabe/ci-dup-watch.log}"
+for _name in CI_ROOT DUP_WATCH_LOG; do
+    [ -n "${!_name:-}" ] || { echo "FATAL: $_name not set" >&2; exit 2; }
+done
+LOG="$DUP_WATCH_LOG"
 INTERVAL="${DUP_WATCH_INTERVAL:-20}"
 
 # pid -> runner tag, for listeners already seen. A pid appearing here is not
@@ -80,7 +82,8 @@ _snapshot() {
         echo "--- marker"
         ls -la --time-style=+%F_%T "/tmp/scitex-ci-runner-work/.tracked/$tag" 2>&1 | tail -1
         echo "--- supervisor log tail"
-        tail -3 "$HOME/slurm-27144058.out" 2>/dev/null || echo "    (unreadable)"
+        # The job number rolls with every resubmission: take the newest output.
+        tail -3 "$(ls -t "$HOME"/slurm-*.out 2>/dev/null | head -1)" 2>/dev/null || echo "    (unreadable)"
         echo
     } >> "$LOG" 2>&1
 }

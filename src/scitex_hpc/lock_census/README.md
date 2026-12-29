@@ -81,12 +81,19 @@ and 108 `stat` calls four times a day is free.
 ```sh
 install -m755 index-lock-census.sh  ~/.scitex/hpc/scripts/
 install -m644 index-lock-census.*   ~/.config/systemd/user/
+systemctl --user edit index-lock-census.service   # the two lines below
 systemctl --user daemon-reload
 systemctl --user enable --now index-lock-census.timer
 ```
 
-Override the scanned parents with `LOCK_CENSUS_PARENTS`, or the log path with
-`LOCK_CENSUS_LOG`, if this is ever pointed at another estate.
+```ini
+[Service]
+Environment="LOCK_CENSUS_PARENTS=/shared/projects/example-project/example-user %h/proj"
+```
+
+`LOCK_CENSUS_PARENTS` names the folders that hold the repos, separated by
+spaces. It has no default: without it the census says so and exits 2, which the
+unit shows as a failure. `LOCK_CENSUS_LOG` moves the log.
 
 ## What it does *not* answer
 

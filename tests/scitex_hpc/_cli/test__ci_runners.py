@@ -15,12 +15,25 @@ that reads the cluster. Every ``ci-runners`` command calls it as
 from __future__ import annotations
 
 import contextlib
+import os
+
+import pytest
 
 from scitex_hpc._cli import _ci_runners_common as cli_mod
 from scitex_hpc._cli import main
 from scitex_hpc.ci_runners import FleetSpec, RunnerSpec
 
-CI_BASE = cli_mod.DEFAULT_CI_BASE
+CI_BASE = "/shared/projects/example-project/ci"
+_SITE = {"SCITEX_HPC_CI_BASE": CI_BASE, "SCITEX_HPC_CI_ACCOUNT": "example-account"}
+
+
+@pytest.fixture(autouse=True)
+def site_values():
+    """The values of the site, which the package itself does not hold."""
+    os.environ.update(_SITE)
+    yield
+    for name in _SITE:
+        del os.environ[name]
 
 
 def _fleet(*names: str) -> FleetSpec:

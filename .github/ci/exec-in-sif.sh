@@ -8,20 +8,22 @@
 # all the SIF plumbing (binary resolution, ~-expansion, scratch, binds) in one
 # version-controlled place.
 #
-# HOST-INDEPENDENT BY CONSTRUCTION. This script used to assume Spartan in four
-# places — a required apptainer path under ~/.env-3.11, a PATH prepend to that
-# directory, an APPTAINER_TMPDIR under /data/gpfs/projects/punim0264, and an
-# unconditional --bind of that same tree. On a runner without them it failed at
-# the mkdir, before the apptainer path was even consulted. Each is now used
-# WHEN PRESENT and skipped when absent, so the same script works on Spartan and
-# on a plain Linux runner. Measured 2026-08-05: scitex-compute-01/02 carry
-# apptainer at /usr/bin/apptainer and have no /data/gpfs and no ~/.env-3.11.
+# HOST-INDEPENDENT BY CONSTRUCTION. What one site has and another has not -- a
+# ~/.env-3.11 directory, a shared project folder -- is used when it is there or
+# named, and nothing of a site is written here. Measured 2026-08-05: a plain
+# Linux runner carries apptainer at /usr/bin/apptainer and has neither.
 #
 # Optional env (repo Actions Variables — overrides, not requirements):
 #   SCITEX_CI_APPTAINER   path to a specific apptainer binary
 #                         (Spartan: ~/.env-3.11/bin/apptainer)
 #   SCITEX_CI_SIF         path to the CI SIF image
 #                         (default: ~/.scitex/dev/containers/ci-cpu.sif)
+#   SCITEX_CI_SHARED_ROOT folder shared by the nodes of the site: apptainer's
+#                         scratch goes below it and it is bound into the
+#                         container. Unset: node-local temp, and a line says so.
+# A workflow must hand the last one on, as Actions variables are no environment:
+#   env:
+#     SCITEX_CI_SHARED_ROOT: ${{ vars.SCITEX_CI_SHARED_ROOT }}
 #
 # Usage:
 #   bash .github/ci/exec-in-sif.sh run-in-sif.sh 3.12
@@ -66,22 +68,24 @@ SIF="$(expand_tilde "${SCITEX_CI_SIF:-$HOME/.scitex/dev/containers/ci-cpu.sif}")
     exit 1
 }
 
-# apptainer scratch. Prefer the shared project FS where it exists (keeps HOME
-# clean on Spartan, whose HOME is inode-capped); otherwise node-local temp.
-GPFS_ROOT="/data/gpfs/projects/punim0264"
-if [ -d "$GPFS_ROOT" ]; then
-    export APPTAINER_TMPDIR="$GPFS_ROOT/ywatanabe/ci/apptainer-tmp"
+# apptainer scratch. The shared folder keeps HOME clean where HOME is
+# inode-capped. It is bound too: $HOME/.scitex may be a symlink into it, and the
+# bind is what makes that resolve inside the container. --pwd "$PWD" keeps the
+# checkout as cwd.
+BIND_ARGS=()
+if [ -n "${SCITEX_CI_SHARED_ROOT:-}" ]; then
+    SHARED_ROOT="$(expand_tilde "$SCITEX_CI_SHARED_ROOT")"
+    [ -d "$SHARED_ROOT" ] || {
+        echo "::error::SCITEX_CI_SHARED_ROOT=$SHARED_ROOT is no folder on $(hostname -s)"
+        exit 1
+    }
+    export APPTAINER_TMPDIR="$SHARED_ROOT/ci/apptainer-tmp"
+    BIND_ARGS=(--bind "$SHARED_ROOT")
 else
+    echo "SCITEX_CI_SHARED_ROOT not set: using node-local temp" >&2
     export APPTAINER_TMPDIR="${TMPDIR:-/tmp}/apptainer-tmp"
 fi
 mkdir -p "$APPTAINER_TMPDIR"
-
-# --bind the project tree only where it exists: on Spartan $HOME/.scitex is a
-# symlink into punim0264 and the bind is what makes it resolve inside the
-# container. Binding a nonexistent source is a hard apptainer error, so this
-# must stay conditional. --pwd "$PWD" keeps the checkout as cwd.
-BIND_ARGS=()
-[ -d "$GPFS_ROOT" ] && BIND_ARGS=(--bind "$GPFS_ROOT")
 
 exec "$APPTAINER" exec --pwd "$PWD" "${BIND_ARGS[@]+"${BIND_ARGS[@]}"}" \
     "$SIF" bash ".github/ci/$INNER" "$@"

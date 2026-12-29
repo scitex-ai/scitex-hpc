@@ -42,6 +42,41 @@ Other knobs not in the field cascade:
 | `SCITEX_HPC_ACTOR` | agent id, else `user@host` | Who is written into the ledger |
 | `SCITEX_HPC_AGENT` | unset | Any value: the caller is an AI agent, so the rules for agents apply |
 
+## Values of your site
+
+These have no default. The environment variable wins over the key in
+`~/.scitex/hpc/config.yaml` (or the file `SCITEX_HPC_CONFIG` names). When both are
+missing the command names both and stops with exit code 2; it never guesses.
+
+| Config key | Variable | Needed by |
+|---|---|---|
+| `ci.base` | `SCITEX_HPC_CI_BASE` | `ci-runners discover`, `watch`, `show-monitor`, `book-supervisor`, `exec-supervisor`, unless `--ci-base` is given |
+| `ci.account` | `SCITEX_HPC_CI_ACCOUNT` | `ci-runners book-supervisor`, unless `--account` is given |
+| `quota.paths` (list) | `SCITEX_HPC_QUOTA_PATHS` (separated by `:`) | `quota validate`, unless `--path` is given |
+| `login_guard.quota_hint` | `SCITEX_HPC_QUOTA_HINT` | `sentinel show`, `sentinel install`: the quota command the guard suggests |
+
+```yaml
+ci:
+  base: /shared/projects/example-project/ci
+  account: example-project
+quota:
+  paths: [/shared/projects/example-project]
+login_guard:
+  quota_hint: show-quota example-project
+```
+
+Commands that a timer starts see no variable of your shell: use the file for them.
+
+The scripts read the environment only, and stop when a variable is missing:
+
+| Script | Variables |
+|---|---|
+| `scripts/ci-runner-health.sh` | `CI_ROOT` |
+| `scripts/ci-runner-dup-watch.sh` | `CI_ROOT`, `DUP_WATCH_LOG` |
+| `scripts/ci-pooled-supervisor.sh` | `CI_POOLED_ROOT`, and the account given to `sbatch` |
+| `lock_census/index-lock-census.sh` | `LOCK_CENSUS_PARENTS` (separated by spaces) |
+| `model_serve/experiments/*-canary.sh` | `SGLANG_BASE` |
+
 ## Example: forget the per-cluster knobs
 
 `~/.scitex/hpc/config.yaml`:

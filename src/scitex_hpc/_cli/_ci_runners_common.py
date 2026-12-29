@@ -14,12 +14,17 @@ import sys
 
 import click
 
+from .._config import site_value
 from ..ci_runners import FleetSpec, RunnerSpec, parse_runner_dirs
 
-# Spartan default CI base (overridable). Documented, not magic: this is
-# where the 72 install dirs live today.
-DEFAULT_CI_BASE = "/data/gpfs/projects/punim0264/ywatanabe/ci"
 DEFAULT_LEASE_NAME = "spartan-ci-runner-fleet"
+
+# Looked up when a command runs, not on import and not for --help.
+ci_base_option = click.option(
+    "--ci-base",
+    default=lambda: site_value("ci.base"),
+    help="CI base dir (default: ci.base in the config, or SCITEX_HPC_CI_BASE).",
+)
 
 
 def discover_fleet(host: str, ci_base: str, exclude: tuple[str, ...]) -> FleetSpec:

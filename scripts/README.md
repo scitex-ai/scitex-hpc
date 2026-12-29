@@ -9,6 +9,17 @@ The sbatch script holding the permanent allocation that hosts the pooled,
 org-level GitHub Actions runners — including `spartan-pooled-cpu-01`, which
 carries the `scitex-ci` label the shared CI template targets.
 
+- **Submit it with the account and the folder of the runners.** The script holds
+  neither and stops when one is missing:
+
+  ```bash
+  CI_POOLED_ROOT=/shared/projects/example-project/ci-pooled \
+    sbatch --account=example-project scripts/ci-pooled-supervisor.sh
+  ```
+
+  `SBATCH_ACCOUNT` works instead of `--account`. With neither, Slurm may take your
+  default account, which the script cannot tell from a chosen one. Each
+  resubmission names the account of the running job again.
 - **This file is the SOURCE OF TRUTH. Submit it from here.** It previously
   existed *only* as SLURM per-job spool copies: `_resubmit` runs
   `sbatch "$0"`, and inside a batch job `$0` is
@@ -64,3 +75,9 @@ walltime boundary, not a calendar date.
 
 Background and the four resubmit-chain failure modes:
 `src/scitex_hpc/_skills/scitex-hpc/14_permanent-allocation-doctrine.md`.
+
+## `ci-runner-health.sh`, `ci-runner-dup-watch.sh`
+
+Both need `CI_ROOT` (the folder of the runners); the second also needs
+`DUP_WATCH_LOG` (its log, on storage that a login node can read). Without them they
+stop with exit code 2.

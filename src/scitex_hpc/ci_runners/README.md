@@ -60,6 +60,10 @@ no SSH on import, nothing runs implicitly):
 
 ## CLI
 
+The commands need `ci.base`, and `book-supervisor` also `ci.account`, in
+`~/.scitex/hpc/config.yaml` (or `SCITEX_HPC_CI_BASE`, `SCITEX_HPC_CI_ACCOUNT`).
+Without them they stop with exit code 2.
+
 ```bash
 # 1. See what's there (light ls only — no recursive scans on login node)
 scitex-hpc ci-runners discover
@@ -87,7 +91,7 @@ and always includes both `scitex-ci` and `scitex-org-cpu`. This makes the
 runner eligible for the shared template and organization CPU workflows.
 
 Defaults target Spartan's `cascade` partition (32 cores / 128 GB / 7-day
-walltime, the built-in `--account`, QOS `publiccpu`) — all overridable via
+walltime, QOS `publiccpu`) — all overridable via
 flags. The `7-0` walltime is the cascade/sapphire cap; `persistent=True`
 auto-resubmits before it expires.
 

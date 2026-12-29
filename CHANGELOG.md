@@ -12,8 +12,25 @@ follows [SemVer](https://semver.org/).
   only its result back. No file is written there; an incomplete answer is an error. Slurm does not
   encrypt the bytes between machines by default.
 
+### Changed
+
+- **Set these before you update.** Paths, accounts and quota commands of one site are no longer
+  built in. Each comes from `~/.scitex/hpc/config.yaml` or an environment variable, which wins;
+  without it the command names both and stops with exit code 2:
+  `ci.base` / `SCITEX_HPC_CI_BASE`, `ci.account` / `SCITEX_HPC_CI_ACCOUNT`,
+  `quota.paths` / `SCITEX_HPC_QUOTA_PATHS`, `login_guard.quota_hint` / `SCITEX_HPC_QUOTA_HINT`.
+- The scripts stop as well without their variable: `CI_ROOT`, `DUP_WATCH_LOG`, `CI_POOLED_ROOT`,
+  `LOCK_CENSUS_PARENTS`, `SGLANG_BASE` (`sglang-qwen38-canary.sh` read `BASE` before).
+- `ci-pooled-supervisor.sh` names no account: give it to `sbatch`. Resubmissions keep it.
+- The CI wrapper `exec-in-sif.sh` uses the folder in `SCITEX_CI_SHARED_ROOT`; without it,
+  node-local temp as before off the site, and it says so.
+- `scitex_hpc._quota.DEFAULT_PATHS` and `SPARTAN_QUOTA_HINT_CMD` are gone.
+
 ### Fixed
 
+- The failure alarm unit starts the alarm program from the home of the user it runs for.
+- `ci-runner-dup-watch.sh` quotes the newest job output, not that of one old job.
+- A quota hint with a quote or a percent sign no longer breaks the login guard.
 - `compute status` no longer takes the accounting record of an earlier job that had the same,
   reused number. Job handles now keep the submit time (`submitted_at`); older records are left
   out. A handle saved before still loads; for it the newest of several submissions counts.

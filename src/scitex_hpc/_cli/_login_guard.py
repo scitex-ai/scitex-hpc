@@ -11,6 +11,9 @@ Subcommands:
     line above the interactive-return guard. Default is a DRY-RUN that
     prints the install script; pass ``--yes`` to actually run it over SSH.
 
+Both need the site setting ``login_guard.quota_hint`` (``SCITEX_HPC_QUOTA_HINT``):
+the guard prints that command instead of a walk.
+
 The CLI only ever prints text (``show``/dry-run) or runs the explicit,
 self-validating install — it never executes anything on import.
 """
@@ -67,6 +70,8 @@ def login_guard() -> None:
 def show_cmd(profile: str, script: bool, as_json: bool) -> None:
     """Print the rendered guard script (or the install script).
 
+    Needs login_guard.quota_hint in the config, or SCITEX_HPC_QUOTA_HINT.
+
     \b
     Example:
       $ scitex-hpc sentinel show
@@ -116,6 +121,7 @@ def install_cmd(profile: str, host: str, dry_run: bool, yes: bool) -> None:
     bash -n-validates a candidate, and inserts the source line ABOVE the
     interactive-return guard (so non-interactive ``ssh host '<cmd>'`` is
     covered too). Default is DRY-RUN; pass --yes to deploy.
+    Needs login_guard.quota_hint in the config, or SCITEX_HPC_QUOTA_HINT.
 
     \b
     Example:

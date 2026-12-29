@@ -7,8 +7,19 @@ without ``--yes`` stays in dry-run, so nothing SSHes to a cluster.
 from __future__ import annotations
 
 import json
+import os
+
+import pytest
 
 from scitex_hpc._cli import main
+
+
+@pytest.fixture(autouse=True)
+def quota_hint():
+    """The quota command of the site, which the package itself does not hold."""
+    os.environ["SCITEX_HPC_QUOTA_HINT"] = "show-quota example-project"
+    yield
+    del os.environ["SCITEX_HPC_QUOTA_HINT"]
 
 
 def test_group_registered_under_noun_name(capsys):

@@ -34,12 +34,12 @@ Options of `scitex-hpc` itself (every subcommand has `--help`; many, not all, ta
 | `lease …` | hold an allocation and run many commands in it | below |
 | `policy …`, `approve`, `hook …` | rules of a computing site | [21](21_site-policies.md) |
 | `walltime show PARTITION` | longest walltime you really get: partition, QOS and account together | `--help` |
-| `quota validate` | warns when the file count nears the quota (`--threshold`, default 90 %) | `--help` |
+| `quota validate` | warns when the file count nears the quota (`--threshold`, default 90 %); needs `quota.paths` | [20](20_env-vars.md), `--help` |
 | `liveness check` | is a Slurm job alive, dead or unknown, with evidence | `--help` |
 | `liveness check-heartbeat --log FILE` | is a program still writing its log | `--help` |
-| `ci-runners …` | the CI runners held in an allocation (`discover`, `show-*`, `watch`, supervisors) | [14](14_permanent-allocation-doctrine.md), `--help` |
+| `ci-runners …` | the CI runners held in an allocation (`discover`, `show-*`, `watch`, supervisors); needs `ci.base` | [14](14_permanent-allocation-doctrine.md), [20](20_env-vars.md), `--help` |
 | `audit-deploys` | are the editable installs of an environment behind their upstream (exit 20) or is their source gone (21) | `--help` |
-| `sentinel …` | guard on a site's login node; `install` changes `~/.bashrc` there and is a dry run without `--yes` | `--help` |
+| `sentinel …` | guard on a site's login node; `install` changes `~/.bashrc` there and is a dry run without `--yes`; needs `login_guard.quota_hint` | [20](20_env-vars.md), `--help` |
 | `tunnel-supervisor …` | script that keeps a tunnel open: `show` prints it, `install` writes it; starting it is up to you | `--help` |
 | `dev skills …`, `mcp …`, `list-python-apis`, `*-shell-completion` | the package itself | below |
 

@@ -4,7 +4,6 @@
 #SBATCH --cpus-per-task=64
 #SBATCH --mem=128G
 #SBATCH --time=1-00:00:00
-#SBATCH --account=punim0264
 #SBATCH --qos=publiccpu
 #SBATCH --job-name=spartan-ci-runner-pooled-supervisor
 #SBATCH --signal=B:USR1@3600
@@ -27,7 +26,13 @@
 # Separate CI dir from the existing 76 repo-pinned runners
 # (spartan-ci-runner-supervisor / $CI=.../ci) -- additive pilot, zero risk
 # to the existing fleet while this is being validated.
-CI=/data/gpfs/projects/punim0264/ywatanabe/ci-pooled
+#
+# The account is given on submission, never written here; see scripts/README.md.
+for _name in SLURM_JOB_ACCOUNT CI_POOLED_ROOT; do
+  [ -n "${!_name:-}" ] || { echo "[pooled-supervisor] FATAL: $_name not set" >&2; exit 2; }
+done
+CI="$CI_POOLED_ROOT"
+ACCOUNT="$SLURM_JOB_ACCOUNT"
 WORK_ROOT=/tmp/scitex-ci-pooled-work
 TOOLCACHE="$HOME/.runner-toolcache"
 SENTINEL="$WORK_ROOT/.supervisor-live"
@@ -39,7 +44,7 @@ SBATCH_BIN="$(command -v sbatch 2>/dev/null)"
 _resubmit() {
   echo "[pooled-supervisor] walltime; resubmitting $0 via $SBATCH_BIN" >&2
   mkdir -p "$(dirname "$FAIL_MARKER")" 2>/dev/null
-  if [ -x "$SBATCH_BIN" ] && "$SBATCH_BIN" "$0"; then
+  if [ -x "$SBATCH_BIN" ] && "$SBATCH_BIN" --account="$ACCOUNT" "$0"; then
     rm -f "$FAIL_MARKER" 2>/dev/null
   else
     echo "[pooled-supervisor] RESUBMIT FAILED (sbatch bin='$SBATCH_BIN') -- pooled runners will die with no successor job" >&2

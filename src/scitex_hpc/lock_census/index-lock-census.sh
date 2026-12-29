@@ -26,7 +26,12 @@ set -u
 # Repo parents. Fixed-depth globs only — NO `find`, NO `du`. Two admin warnings
 # about tree walks on shared GPFS (2026-06-09, 2026-07-01) make a third a
 # cluster-access risk.
-PARENTS=${LOCK_CENSUS_PARENTS:-"/data/gpfs/projects/punim0264/ywatanabe $HOME/proj"}
+PARENTS=${LOCK_CENSUS_PARENTS:-}
+# Exit 2, a failed look: 1 would read as "locks found", which the unit accepts.
+if [ -z "$PARENTS" ]; then
+  echo "[lock-census] ERROR: LOCK_CENSUS_PARENTS not set (folders that hold the repos)" >&2
+  exit 2
+fi
 LOG=${LOCK_CENSUS_LOG:-$HOME/.scitex/hpc/runtime/index-lock-census.jsonl}
 
 mkdir -p "$(dirname "$LOG")" 2>/dev/null

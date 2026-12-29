@@ -5,7 +5,7 @@ PR #97 version-controlled the OnFailure target and called the alarm rail
 rebuildable. Measured 2026-08-30 by building a wheel: it carried 14 non-.py
 files -- 13 skill documents and login-guard.sh -- and none of the units, watch
 scripts or the sink. "In git" and "in the wheel" are different claims, and the
-editable install on Spartan hid the difference by making the working tree the
+editable install on a cluster hid the difference by making the working tree the
 artifact.
 
 This file is the consumer for that distinction: add a new .service, or a new

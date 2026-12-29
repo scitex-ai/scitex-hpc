@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Tests for reading what SLURM granted.
 
-The sample is REAL `scontrol show job` output captured from spartan job
+The sample is REAL `scontrol show job` output captured from cluster job
 29677925 on 2026-08-30, not an invented string: the format is the thing under
 test, so inventing it would test my idea of scontrol rather than scontrol.
+Only the cluster prefix of the job names is an example.
 """
 
 from __future__ import annotations
 
 from scitex_hpc.lease_spec import parse_scontrol
 
-REAL = """JobId=29677925 JobName=spartan-cpu-32-cores-64-ram
+REAL = """JobId=29677925 JobName=hpc1-cpu-32-cores-64-ram
    UserId=ywatanabe(17107) GroupId=punim2354(12453) MCS_label=N/A
    Priority=3104 Nice=0 Account=punim2354 QOS=publiccpu
    JobState=RUNNING Reason=None Dependency=(null)
@@ -21,7 +22,7 @@ REAL = """JobId=29677925 JobName=spartan-cpu-32-cores-64-ram
    mem=64G MinCpusNode=1 MinMemoryNode=64G MinTmpDiskNode=0
 """
 
-GPU = """JobId=29644207 JobName=spartan-gpu-16-cores-128-ram-80-vram-h100
+GPU = """JobId=29644207 JobName=hpc1-gpu-16-cores-128-ram-80-vram-h100
    JobState=RUNNING NumCPUs=16
    TresPerNode=gres:gpu:h100:1
    mem=128G
@@ -43,7 +44,7 @@ def test_job_name_is_read():
     # Act
     granted = parse_scontrol(text)
     # Assert
-    assert granted.job_name == "spartan-cpu-32-cores-64-ram"
+    assert granted.job_name == "hpc1-cpu-32-cores-64-ram"
 
 
 def test_core_count_is_read():

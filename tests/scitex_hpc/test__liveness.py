@@ -24,8 +24,8 @@ from scitex_hpc._liveness import (
     job_liveness,
 )
 
-HOST = "spartan"
-NAME = "spartan-cpu-agent"
+HOST = "hpc1"
+NAME = "hpc1-cpu-agent"
 JOB = "24386489"
 
 # A chatty HPC login shell prefixes real output with banner lines; every
@@ -90,7 +90,7 @@ def _squeue_out(*rows: str) -> str:
     return BANNER + "".join(row + "\n" for row in rows)
 
 
-def _row(job_id=JOB, state="RUNNING", node="spartan-bm021", name=NAME) -> str:
+def _row(job_id=JOB, state="RUNNING", node="hpc1-node021", name=NAME) -> str:
     return f"{job_id}|{state}|{node}|{name}"
 
 
@@ -147,7 +147,7 @@ def test_name_only_lookup_does_not_invent_a_job_id():
 
 
 def test_alive_survives_login_shell_banner_noise():
-    """Banner lines must not shift the parse — the 2026-04-28 Spartan bug."""
+    """Banner lines must not shift the parse — the 2026-04-28 bug."""
     # Arrange
     stdout = "XAUTHORITY: /home/u/.Xauthority\nDISPLAY: 1.2.3.4:0\n" + _row() + "\n"
     runner = FakeRunner(squeue=_res(stdout=stdout))
@@ -282,9 +282,9 @@ def test_dead_verdict_ignores_sacct_job_step_rows():
     """``.batch`` / ``.extern`` step rows must not be read as the job itself."""
     # Arrange
     stdout = (
-        f"{JOB}|COMPLETED|spartan-bm021|{NAME}\n"
-        f"{JOB}.batch|COMPLETED|spartan-bm021|batch\n"
-        f"{JOB}.extern|COMPLETED|spartan-bm021|extern\n"
+        f"{JOB}|COMPLETED|hpc1-node021|{NAME}\n"
+        f"{JOB}.batch|COMPLETED|hpc1-node021|batch\n"
+        f"{JOB}.extern|COMPLETED|hpc1-node021|extern\n"
     )
     runner = FakeRunner(squeue=_res(stdout=BANNER), sacct=_res(stdout=stdout))
     # Act
@@ -360,7 +360,7 @@ def _unknown_cases() -> dict[str, tuple[FakeRunner, dict, str]]:
             "stderr indicates failure",
         ),
         "ssh_transport_raises": (
-            FakeRunner(raises=OSError("ssh: connect to host spartan: no route")),
+            FakeRunner(raises=OSError("ssh: connect to host hpc1: no route")),
             both,
             "OSError",
         ),
@@ -387,8 +387,8 @@ def _unknown_cases() -> dict[str, tuple[FakeRunner, dict, str]]:
             "recycled",
         ),
         "node_mismatch": (
-            FakeRunner(squeue=_res(stdout=_squeue_out(_row(node="spartan-bm099")))),
-            {"job_id": JOB, "name": NAME, "node": "spartan-bm021"},
+            FakeRunner(squeue=_res(stdout=_squeue_out(_row(node="hpc1-node099")))),
+            {"job_id": JOB, "name": NAME, "node": "hpc1-node021"},
             "identity mismatch",
         ),
         "non_committal_squeue_state": (
@@ -600,7 +600,7 @@ def test_unknown_without_any_identifier():
     # Arrange
     runner = FakeRunner()
     # Act
-    result = job_liveness(HOST, node="spartan-bm021", runner=runner)
+    result = job_liveness(HOST, node="hpc1-node021", runner=runner)
     # Assert
     assert result.verdict == UNKNOWN
 
@@ -609,7 +609,7 @@ def test_missing_identifier_asks_slurm_nothing():
     # Arrange
     runner = FakeRunner()
     # Act
-    job_liveness(HOST, node="spartan-bm021", runner=runner)
+    job_liveness(HOST, node="hpc1-node021", runner=runner)
     # Assert
     assert runner.calls == []
 
@@ -622,7 +622,7 @@ def test_missing_identifier_asks_slurm_nothing():
 def _alive_result():
     runner = FakeRunner(squeue=_res(stdout=_squeue_out(_row()), stderr="DISPLAY: :0"))
     return job_liveness(
-        HOST, job_id=JOB, name=NAME, node="spartan-bm021", runner=runner
+        HOST, job_id=JOB, name=NAME, node="hpc1-node021", runner=runner
     )
 
 
@@ -644,7 +644,7 @@ def test_result_reports_every_identifier_it_was_given():
     assert payload["identifiers"] == {
         "job_id": JOB,
         "name": NAME,
-        "node": "spartan-bm021",
+        "node": "hpc1-node021",
     }
 
 

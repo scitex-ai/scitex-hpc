@@ -65,7 +65,7 @@ def test_up_to_date_checkout_is_not_drift(deployment):
 
 
 def test_stale_checkout_reports_state_behind(deployment):
-    # Arrange — the Spartan case: clean tree, no local commits, never pulled
+    # Arrange — the usual case: clean tree, no local commits, never pulled
     author, deploy, tmp_path = deployment
     _advance_origin(author, tmp_path, n=3)
     # Act

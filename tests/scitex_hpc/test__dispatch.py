@@ -64,14 +64,14 @@ def test_srun_invokes_runner_with_configured_host():
         project="demo",
         command="echo hi",
         cpus=4,
-        host="spartan",
+        host="hpc1",
         remote_base="~/proj",
     )
     runner = _FakeRunner(result=_Result(returncode=0))
     # Act
     srun(cfg, runner=runner)
     # Assert
-    assert runner.calls[0][0] == "spartan"
+    assert runner.calls[0][0] == "hpc1"
 
 
 def test_srun_wraps_remote_command_in_login_shell():
@@ -80,7 +80,7 @@ def test_srun_wraps_remote_command_in_login_shell():
         project="demo",
         command="echo hi",
         cpus=4,
-        host="spartan",
+        host="hpc1",
         remote_base="~/proj",
     )
     runner = _FakeRunner(result=_Result(returncode=0))
@@ -96,7 +96,7 @@ def test_srun_includes_resolved_cpus_in_remote_command():
         project="demo",
         command="echo hi",
         cpus=4,
-        host="spartan",
+        host="hpc1",
         remote_base="~/proj",
     )
     runner = _FakeRunner(result=_Result(returncode=0))
@@ -112,7 +112,7 @@ def test_srun_cds_to_remote_base_project_before_launch():
         project="demo",
         command="echo hi",
         cpus=4,
-        host="spartan",
+        host="hpc1",
         remote_base="~/proj",
     )
     runner = _FakeRunner(result=_Result(returncode=0))
@@ -128,7 +128,7 @@ def test_srun_returns_runner_returncode_on_success():
         project="demo",
         command="echo hi",
         cpus=4,
-        host="spartan",
+        host="hpc1",
         remote_base="~/proj",
     )
     runner = _FakeRunner(result=_Result(returncode=0))

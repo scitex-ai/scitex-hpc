@@ -53,7 +53,7 @@ def test_show_json_kind_is_guard_by_default(capsys):
 
 def test_install_dry_run_by_default_does_not_deploy(capsys):
     # Arrange — no --yes => dry-run => never SSHes
-    argv = ["sentinel", "install", "--host", "spartan"]
+    argv = ["sentinel", "install", "--host", "hpc1"]
     # Act
     rc = main(argv)
     # Assert

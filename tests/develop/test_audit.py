@@ -13,7 +13,7 @@ Three separate ways that happens, all measured, all guarded below.
    a path. Called with the name alone, scitex-dev has no argument saying
    WHICH tree you meant and resolves one by guessing — its last resort
    being a ``~/proj/<distribution>`` development guess. On the
-   self-hosted Spartan runner ``~`` is the operator's real home, so that
+   self-hosted runner ``~`` is the operator's real home, so that
    guess lands on a human/agent-writable dev checkout unrelated to the
    commit under test.
 
@@ -37,7 +37,7 @@ Three separate ways that happens, all measured, all guarded below.
    script's presence on $PATH is unrelated.
 
    The two disagree in the common case. Measured 2026-08-20 on
-   scitex-compute-04 (on sac's copy of this gate): scitex-dev was
+   another host (on sac's copy of this gate): scitex-dev was
    installed in a venv not on the inherited $PATH, so `which` returned
    None and the gate SKIPPED — while the same interpreter ran
    ``python -m scitex_dev ecosystem audit-all`` to completion, exit 0.

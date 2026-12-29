@@ -22,9 +22,9 @@ from scitex_hpc._heartbeat import (
     heartbeat_liveness,
 )
 
-HOST = "spartan"
-NODE = "spartan-bm062"
-OTHER_NODE = "spartan-login1"
+HOST = "hpc1"
+NODE = "hpc1-node062"
+OTHER_NODE = "hpc1-login1"
 LOG = "/home/u/.scitex/hpc/runtime/gitconfig-dedupe.log"
 LOCK = "/home/u/.scitex/hpc/runtime/gitconfig-dedupe.lock"
 PID = "143312"

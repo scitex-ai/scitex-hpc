@@ -6,6 +6,12 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `compute pipe` and `places.pipe`: send bytes through one command on a machine of a pool and get
+  only its result back. No file is written there; an incomplete answer is an error. Slurm does not
+  encrypt the bytes between machines by default.
+
 ### Fixed
 
 - `compute status` no longer takes the accounting record of an earlier job that had the same,

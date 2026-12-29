@@ -13,6 +13,7 @@ from ..places import (
     choose,
     load_pool,
     observe,
+    pipe,
     priority_problem,
     run,
 )
@@ -160,3 +161,56 @@ def compute_execute(
             err=True,
         )
     raise SystemExit(result.exit_code)
+
+
+@compute.command(
+    "pipe",
+    **_help(
+        "Send stdin through one command on a pool; stdout carries only the result.",
+        description="Slurm does not encrypt the bytes between machines by default.",
+        example="{prog} compute pipe --pool own --wait-s 60 --run-s 30 -- cat < in.bin > out.bin",
+    ),
+)
+@_need_options
+@click.option("--priority", type=click.Choice(tuple(LEVELS)))
+@click.option(
+    "--wait-s", type=float, required=True, help="Seconds to wait for the worker."
+)
+@click.option(
+    "--run-s", type=float, required=True, help="Seconds from startup to completion."
+)
+@click.argument("command", nargs=-1, required=True, type=click.UNPROCESSED)
+def compute_pipe(
+    pool,
+    cpus,
+    memory_mib,
+    gpus,
+    minutes,
+    data,
+    config,
+    priority,
+    wait_s,
+    run_s,
+    command,
+):
+    """Read bytes once, then submit a single filter. Diagnostics go to stderr."""
+    problem = priority_problem() if priority else None
+    if problem:
+        click.echo(problem, err=True)
+    try:
+        target = load_pool(pool, path=config)
+        need = Need(cpus, memory_mib, gpus, minutes, data)
+        result = pipe(
+            command,
+            click.get_binary_stream("stdin").read(),
+            need,
+            target,
+            priority=priority or "normal",
+            wait_s=wait_s,
+            run_s=run_s,
+        )
+    except (OSError, ValueError, TypeError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if result.error_tail:
+        click.echo(result.error_tail.decode("ascii"), err=True)
+    click.get_binary_stream("stdout").write(result.output)

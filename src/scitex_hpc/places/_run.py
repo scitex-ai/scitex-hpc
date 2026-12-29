@@ -69,6 +69,17 @@ def _inside(path: str) -> str:
     return str(PurePosixPath(path))
 
 
+def _slurm_options(pool, need, host, label, priority) -> list[str]:
+    return [
+        "srun", "--quiet", "--ntasks=1", f"--cpus-per-task={need.cpus}",
+        f"--mem={need.memory_mib}M", f"--time={need.minutes}", f"--nodelist={host}",
+        f"--nice={LEVELS[priority]}",
+        *([f"--partition={pool.partition}"] if pool.partition else []),
+        *([f"--gres=gpu:{need.gpus}"] if need.gpus else []),
+        "--export=NONE", "--chdir=/", f"--job-name={label}",
+    ]  # fmt: skip
+
+
 def slurm_command(
     pool: Pool,
     need: Need,
@@ -82,14 +93,7 @@ def slurm_command(
     # One string goes to a shell, several words are taken literally.
     words = ["bash", "-c", command[0]] if len(command) == 1 else list(command)
     start = START.format(work=f"{base}/work", tmp=f"{base}/tmp", command=shlex.join(words))
-    return [
-        "srun", "--quiet", "--ntasks=1", f"--cpus-per-task={need.cpus}",
-        f"--mem={need.memory_mib}M", f"--time={need.minutes}", f"--nodelist={host}",
-        f"--nice={LEVELS[priority]}",
-        *([f"--partition={pool.partition}"] if pool.partition else []),
-        *([f"--gres=gpu:{need.gpus}"] if need.gpus else []),
-        "--export=NONE", "--chdir=/", f"--job-name={label}", "/bin/bash", "-c", start,
-    ]  # fmt: skip
+    return [*_slurm_options(pool, need, host, label, priority), "/bin/bash", "-c", start]
 
 
 def run(

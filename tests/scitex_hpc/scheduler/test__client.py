@@ -1,9 +1,10 @@
 """Offline lifecycle regressions; no SSH connections or scheduler resources."""
 
+import json
 import os
 import shlex
 import subprocess
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 import pytest
 
@@ -269,3 +270,49 @@ def test_ambiguous_accounting_does_not_certify_job_completion(accounting):
     result = client.status(JobHandle("cluster", "grid-engine", "123"))
     # Assert
     assert (result.state, result.exit_code, len(runner.calls)) == ("unknown", None, 2)
+
+
+@pytest.mark.parametrize(
+    "scheduler,queue,old_record",
+    [
+        ("slurm", "", "123|COMPLETED|0:0|2020-01-01T00:00:00"),
+        (
+            "grid-engine",
+            "",
+            "qsub_time 01/01/2020 00:00:00.000\njobnumber 123\nfailed 0\n"
+            "exit_status 0\ntaskid undefined",
+        ),
+    ],
+)
+def test_a_new_job_is_not_reported_done_by_an_old_job_with_its_number(
+    scheduler, queue, old_record
+):
+    # Arrange
+    runner = Runner(Result("123\n"), Result(queue), Result(old_record))
+    client = ComputeClient(profile(scheduler), runner=runner)
+    handle = client.submit(BatchRequest(("hostname",), "~/project"))
+    # Act: a handle is stored as JSON between the two calls
+    status = client.status(JobHandle(**json.loads(json.dumps(asdict(handle)))))
+    # Assert
+    assert (status.state, status.exit_code) == ("unknown", None)
+
+
+def test_slurm_accounting_asks_for_the_submit_time():
+    # Arrange
+    runner = Runner(Result(""), Result(""))
+    client = ComputeClient(profile("slurm"), runner=runner)
+    # Act
+    client.status(JobHandle("cluster", "slurm", "123"))
+    # Assert
+    assert "JobIDRaw,State,ExitCode,Submit" in runner.calls[1][1]
+
+
+@pytest.mark.parametrize("submitted_at", ["yesterday", "2026-03-01T09:00:00", 5])
+def test_a_submit_time_without_zone_or_form_is_refused(submitted_at):
+    # Arrange
+    fields = {"submitted_at": submitted_at}
+    # Act
+    construct = JobHandle
+    # Assert
+    with pytest.raises(ValueError, match="submitted_at"):
+        construct("cluster", "slurm", "123", **fields)

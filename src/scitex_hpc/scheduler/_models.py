@@ -196,9 +196,20 @@ class JobHandle:
     # Engine, "%j" for Slurm). Optional so handles saved before 0.12.0 still load.
     stdout_path: str | None = None
     stderr_path: str | None = None
+    # When the job was submitted, by the submitting machine's clock (ISO 8601 with
+    # zone). It tells this job's accounting record from that of an earlier job with
+    # the same, reused number. Optional so handles saved before still load.
+    submitted_at: str | None = dataclass_field(default=None, compare=False)
 
     def __post_init__(self):
         identifier(self.host, "host SSH alias")
+        if self.submitted_at is not None:
+            try:
+                zone = datetime.fromisoformat(self.submitted_at).tzinfo
+            except (TypeError, ValueError):
+                zone = None
+            if zone is None:
+                raise ValueError("submitted_at must be an ISO 8601 time with a zone")
         for field in ("stdout_path", "stderr_path"):
             value = getattr(self, field)
             if value is not None:

@@ -4,7 +4,7 @@ Records live in ``$SCITEX_DIR/hpc/approvals/<site>.jsonl`` (one JSON object
 per line), next to the ledger. A record names who approved, the evidence
 (an email id, a ticket, a message link) and when it expires::
 
-    {"id": "...", "site": "tsubame4", "scope": "priority", "by": "Y. Watanabe",
+    {"id": "...", "site": "tsubame4", "scope": "priority", "by": "A. Example",
      "ref": "mail 2026-12-17 'use -p -4 for the rerun'",
      "created": 1766000000.0, "expires": 1766086400.0}
 

@@ -43,6 +43,6 @@ with custom hardeners) can still gain the Reservation API surface (`exec`,
 `attach`, `refresh`, `release`, `list`) by adopting their job:
 
 ```python
-res = Reservation.from_jobid(host="spartan", job_id="24158160",
+res = Reservation.from_jobid(host="spartan", job_id="12345001",
                              name="worker-a", persistent=True)
 ```

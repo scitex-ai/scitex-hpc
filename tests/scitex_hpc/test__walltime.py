@@ -47,7 +47,7 @@ def _no_override_runner() -> _ScriptedRunner:
         by_substring={
             "sinfo": _Result(stdout=SINFO_OUT),
             "sacctmgr show assoc": _Result(
-                stdout="Account|QOS|MaxWall\npunim0264|publiccpu|\n"
+                stdout="Account|QOS|MaxWall\nexample-project|publiccpu|\n"
             ),
         }
     )
@@ -58,7 +58,7 @@ def _assoc_override_runner() -> _ScriptedRunner:
         by_substring={
             "sinfo": _Result(stdout=SINFO_OUT),
             "sacctmgr show assoc": _Result(
-                stdout="Account|QOS|MaxWall\npunim0264|publiccpu|7-00:00:00\n"
+                stdout="Account|QOS|MaxWall\nexample-project|publiccpu|7-00:00:00\n"
             ),
         }
     )
@@ -69,7 +69,7 @@ def _qos_override_runner() -> _ScriptedRunner:
         by_substring={
             "sinfo": _Result(stdout=SINFO_OUT),
             "sacctmgr show assoc": _Result(
-                stdout="Account|QOS|MaxWall\npunim0264|publiccpu|\n"
+                stdout="Account|QOS|MaxWall\nexample-project|publiccpu|\n"
             ),
             "sacctmgr show qos": _Result(
                 stdout="Name|MaxWall\npubliccpu|14-00:00:00\n"

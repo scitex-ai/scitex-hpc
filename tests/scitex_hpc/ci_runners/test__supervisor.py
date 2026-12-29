@@ -16,7 +16,7 @@ from scitex_hpc.ci_runners import (
 )
 from scitex_hpc.ci_runners._supervisor import _TOOLCACHE_PROVISION
 
-CI_BASE = "/data/gpfs/projects/punim0264/ywatanabe/ci"
+CI_BASE = "/shared/projects/example-project/example-user/ci"
 
 
 def _fleet(*names: str) -> FleetSpec:
@@ -238,7 +238,7 @@ def test_body_blocks_as_the_jobs_main_process():
     -- but pinning it to a body ENDING in ``wait`` encoded the bug as the
     contract: a bare ``wait`` returns when the SIGUSR1 resubmit trap fires, so
     the job exits ~1h early and the successor queues with no runner online
-    (16h03m dark on hop 27331011; 27709706 never backfilled). Anyone fixing the
+    (16h03m dark on hop 12345014; 12345017 never backfilled). Anyone fixing the
     defect saw a red suite and could reasonably conclude they had broken
     something. Re-pointed at the property actually wanted -- blocking that
     SURVIVES the trap -- rather than the shape that used to implement it.

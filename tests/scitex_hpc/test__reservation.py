@@ -294,7 +294,7 @@ class TestBook:
         cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
                 _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
@@ -308,21 +308,21 @@ class TestBook:
         cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
                 _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
         # Act
         res = _book_with(cfg, runner, persistent=True)
         # Assert
-        assert res.job_id == "24393466"
+        assert res.job_id == "12345003"
 
     def test_book_populates_node_from_squeue_probe(self, lease_dir):
         # Arrange
         cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
                 _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
@@ -336,7 +336,7 @@ class TestBook:
         cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
                 _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
@@ -350,7 +350,7 @@ class TestBook:
         cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
                 _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
@@ -358,14 +358,14 @@ class TestBook:
         _book_with(cfg, runner)
         # Assert
         on_disk = json.loads((lease_dir / "hpc1-dev-pool.json").read_text())
-        assert on_disk["job_id"] == "24393466"
+        assert on_disk["job_id"] == "12345003"
 
     def test_book_writes_state_file_with_correct_node(self, lease_dir):
         # Arrange
         cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
                 _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )

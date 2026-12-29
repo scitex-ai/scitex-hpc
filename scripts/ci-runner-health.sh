@@ -98,7 +98,7 @@ for d in "$CI"/actions-runner-*/; do
     #     -> config.sh posts the stale URL to /actions/runner-registration
     #     -> 404, and that repo's CI stays dead until someone works out why
     #
-    # Measured 2026-07-21: 64 of 69 runners on ywatanabe1989/ URLs pointed at
+    # Measured 2026-07-21: 64 of 69 runners on the old owner's URLs pointed at
     # repos already transferred to scitex-ai/. scitex-config had already died
     # this exact way.
     #

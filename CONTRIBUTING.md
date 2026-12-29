@@ -7,7 +7,7 @@ persistent-reservation tool. Conventions follow
 ## Quick path
 
 ```bash
-git clone https://github.com/ywatanabe1989/scitex-hpc.git
+git clone https://github.com/scitex-ai/scitex-hpc.git
 cd scitex-hpc
 pip install -e ".[dev]"
 pytest tests/

@@ -86,11 +86,11 @@ next generation.
 
 ## Snapshot on 2026-09-09 UTC
 
-- active: job `29965837`, `spartan-gpgpu179`, two H100s, ends
+- active: job `12345021`, `spartan-gpu-node01`, two H100s, ends
   `2026-09-11T12:34:52`;
-- SGLang TP=2: step `29965837.982` using `--overlap`, with 2,180,158 usable
+- SGLang TP=2: step `12345021.982` using `--overlap`, with 2,180,158 usable
   KV slots and a configured 1M request ceiling;
-- queued successor: `30024585`, pending priority;
+- queued successor: `12345022`, pending priority;
 - other visible GPU partitions included H100, A100, and L40S variants, but
   visibility is not proof of account eligibility or 80 GB capacity.
 

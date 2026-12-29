@@ -1,7 +1,7 @@
 """Filesystem inode-quota early warning.
 
 Guardrail for the recurring GPFS inode-quota wall (2026-07-03 incident:
-punim0264 silently hit its 7M fileset inode quota -> mass SAC state-db
+a project silently hit its 7M fileset inode quota -> mass SAC state-db
 "unable to open database file"). Reports fileset inode usage and alarms
 BEFORE the wall (default 90%) so it is never silently exhausted.
 
@@ -21,7 +21,7 @@ import sys
 
 from .site_policy._enforce import exec_remote  # policy-checked
 
-# Default fileset(s) to watch on Spartan: the punim0264 project tree whose
+# Default fileset(s) to watch on Spartan: the project tree whose
 # 7M path-based inode quota is the one that walls.
 DEFAULT_PATHS = ("/data/gpfs/projects/punim0264",)
 DEFAULT_THRESHOLD_PCT = 90

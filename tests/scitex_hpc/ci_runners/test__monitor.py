@@ -5,7 +5,7 @@ from __future__ import annotations
 from scitex_hpc.ci_runners import FleetSpec, RunnerSpec, build_monitor_script
 from scitex_hpc.ci_runners._archive import build_archive_script
 
-CI_BASE = "/data/gpfs/projects/punim0264/ywatanabe/ci"
+CI_BASE = "/shared/projects/example-project/example-user/ci"
 
 
 def _fleet(*names: str) -> FleetSpec:
@@ -104,10 +104,10 @@ def test_monitor_overlap_jobid_resolves_by_job_id():
     fleet = _fleet("a")
     # Act
     script = build_monitor_script(
-        fleet, host="hpc1", lease_name="fleet", overlap_jobid="26437532"
+        fleet, host="hpc1", lease_name="fleet", overlap_jobid="12345006"
     )
     # Assert — exec-supervisor path keys off the holder job id
-    assert "--job=26437532" in script
+    assert "--job=12345006" in script
 
 
 def test_monitor_overlap_jobid_omits_name_selector():
@@ -115,7 +115,7 @@ def test_monitor_overlap_jobid_omits_name_selector():
     fleet = _fleet("a")
     # Act
     script = build_monitor_script(
-        fleet, host="hpc1", lease_name="fleet", overlap_jobid="26437532"
+        fleet, host="hpc1", lease_name="fleet", overlap_jobid="12345006"
     )
     # Assert — the name lookup (which would false-alarm) is not emitted
     assert "--name=" not in script
@@ -126,7 +126,7 @@ def test_monitor_overlap_jobid_hint_points_at_exec_supervisor():
     fleet = _fleet("a")
     # Act
     script = build_monitor_script(
-        fleet, host="hpc1", lease_name="fleet", overlap_jobid="26437532"
+        fleet, host="hpc1", lease_name="fleet", overlap_jobid="12345006"
     )
     # Assert — the allocation-down alarm names the correct recovery path
     assert "exec-supervisor" in script
@@ -137,7 +137,7 @@ def test_monitor_overlap_jobid_still_never_scancels():
     fleet = _fleet("a")
     # Act
     script = build_monitor_script(
-        fleet, host="hpc1", lease_name="fleet", overlap_jobid="26437532"
+        fleet, host="hpc1", lease_name="fleet", overlap_jobid="12345006"
     )
     # Assert
     assert "scancel" not in script
@@ -239,10 +239,10 @@ def test_monitor_inode_path_override():
     fleet = _fleet("a")
     # Act
     script = build_monitor_script(
-        fleet, host="hpc1", lease_name="fleet", inode_path="/data/scratch"
+        fleet, host="hpc1", lease_name="fleet", inode_path="/shared/scratch"
     )
     # Assert
-    assert "df -i '/data/scratch'" in script
+    assert "df -i '/shared/scratch'" in script
 
 
 def test_monitor_inode_check_is_read_only():

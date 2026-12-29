@@ -184,8 +184,8 @@ def exec_supervisor_cmd(
     command. Add --confirm to actually launch over SSH.
 
     \b
-    Example (overlay the fleet onto running holder job 26437532):
-      $ scitex-hpc ci-runners exec-supervisor --overlap-jobid 26437532 --confirm
+    Example (overlay the fleet onto running holder job 12345006):
+      $ scitex-hpc ci-runners exec-supervisor --overlap-jobid 12345006 --confirm
     """
     fleet = _common.discover_fleet(host, ci_base, tuple(exclude))
     # Apply the optional supervisor knobs onto the shared FleetSpec so the

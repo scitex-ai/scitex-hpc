@@ -90,15 +90,15 @@ you actually care about being broken.
 `_resubmit` calls `sbatch` and the incumbent then exits. The successor is
 now a normal PENDING job competing for the partition — so the handoff is
 only instant if the scheduler happens to be generous at that moment.
-Measured across five renewals of a 24h chain on `sapphire`:
+Measured across five renewals of a 24h chain on `sapphire` (example job numbers):
 
 ```
 job        submitted             started               queue wait
-27225547   2026-07-14T12:21:16   2026-07-14T12:22:20   64s
-27281296   2026-07-15T11:21:52   2026-07-15T13:24:27   2h 02m
-27331011   2026-07-16T12:24:26   2026-07-17T04:27:04   16h 03m   <-- service down
-27481243   2026-07-18T03:26:57   2026-07-18T03:27:24   27s
-27544359   2026-07-19T02:27:08   2026-07-19T02:27:28   20s
+12345011   2026-07-14T12:21:16   2026-07-14T12:22:20   64s
+12345012   2026-07-15T11:21:52   2026-07-15T13:24:27   2h 02m
+12345014   2026-07-16T12:24:26   2026-07-17T04:27:04   16h 03m   <-- service down
+12345015   2026-07-18T03:26:57   2026-07-18T03:27:24   27s
+12345016   2026-07-19T02:27:08   2026-07-19T02:27:28   20s
 ```
 
 **Those timestamps are cluster-local (Spartan is UTC+10), as everything

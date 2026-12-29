@@ -96,7 +96,7 @@ __all__ = [
 #:      just to answer "is sacct recording?", repeatedly, on a SHARED LOGIN
 #:      NODE. Step rows are the bulk of that.
 #:   2. CORRECTNESS. Step states disagree with the allocation: a live lease
-#:      showed ``27305397|RUNNING`` alongside ``27305397.0|COMPLETED``. Any
+#:      showed ``12345013|RUNNING`` alongside ``12345013.0|COMPLETED``. Any
 #:      consumer that saw the step row first could read a LIVE job as
 #:      finished. Filtering at the source is stronger than filtering on "."
 #:      afterwards (that filter stays, as defence in depth).

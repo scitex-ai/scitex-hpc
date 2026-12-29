@@ -7,15 +7,15 @@ GitHub Actions self-hosted runners on a shared Spartan login node.
 
 All ~72 runners (one per SciTeX package + figrecipe / crossref-local /
 openalex / etc.) lived under
-`/data/gpfs/projects/punim0264/ywatanabe/ci/actions-runner-<name>/` and
-were launched by ad-hoc `~ywatanabe/*.sh` scripts **on a shared login
+`/shared/projects/example-project/example-user/ci/actions-runner-<name>/` and
+were launched by ad-hoc `~example-user/*.sh` scripts **on a shared login
 node** — or borrowed onto unrelated holder jobs via `srun --overlap`.
 
 A login node carrying 61 users at load 10–16 cannot sustain 72 long-poll
 HTTPS connections. The fleet logged 4000–5000 `HTTP request timed out`
 errors/day and mass-died at 05:23 when one runner took a
 `Bus error (core dumped)`. The intended dedicated node job
-(`spartan-ci-runner-permanent`, 26332626) was stuck `PENDING(Priority)`.
+(`spartan-ci-runner-permanent`, 12345005) was stuck `PENDING(Priority)`.
 
 ## Design
 
@@ -79,7 +79,7 @@ scitex-hpc ci-runners show-archive --out /tmp/archive-bandaids.sh
 
 # Registering / re-installing a runner (bakes shared CI route labels in)
 scitex-hpc ci-runners show-register \
-  --url https://github.com/ywatanabe1989/scitex-hpc --name scitex-hpc
+  --url https://github.com/example-org/scitex-hpc --name scitex-hpc
 ```
 
 The generated `--labels` value preserves the host-class `spartan-cpu` label
@@ -87,14 +87,14 @@ and always includes both `scitex-ci` and `scitex-org-cpu`. This makes the
 runner eligible for the shared template and organization CPU workflows.
 
 Defaults target Spartan's `cascade` partition (32 cores / 128 GB / 7-day
-walltime, account `punim2354`, QOS `publiccpu`) — all overridable via
+walltime, the built-in `--account`, QOS `publiccpu`) — all overridable via
 flags. The `7-0` walltime is the cascade/sapphire cap; `persistent=True`
 auto-resubmits before it expires.
 
 ## Deploy runbook
 
 1. **Do NOT touch the live runners yet.** They are currently borrowed
-   onto holder jobs 26437532 (bm027) / 26136176 (bm079) via the `~`
+   onto holder jobs 12345006 (node027) / 12345004 (node079) via the `~`
    band-aids. Leave them running until the new fleet is verified.
 2. `scitex-hpc ci-runners book-supervisor` (dry-run) — eyeball the body
    and runner list.

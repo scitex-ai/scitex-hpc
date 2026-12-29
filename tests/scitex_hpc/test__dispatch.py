@@ -147,12 +147,12 @@ def test_sbatch_returns_parsed_job_id_on_success():
     # Arrange
     cfg = JobConfig(project="demo", command="echo hi")
     runner = _FakeRunner(
-        result=_Result(returncode=0, stdout="Submitted batch job 24386489\n")
+        result=_Result(returncode=0, stdout="Submitted batch job 12345002\n")
     )
     # Act
     job_id = sbatch(cfg, runner=runner)
     # Assert
-    assert job_id == "24386489"
+    assert job_id == "12345002"
 
 
 def test_sbatch_returns_none_when_runner_returncode_nonzero():

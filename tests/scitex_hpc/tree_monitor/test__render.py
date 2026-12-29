@@ -38,11 +38,11 @@ def test_default_manifest_paths_appear_in_the_block():
 
 def test_a_custom_manifest_path_reaches_the_block():
     # Arrange
-    profile = EXAMPLE_PROFILE.with_manifest("/data/gpfs/projects/punim0264/for_solver")
+    profile = EXAMPLE_PROFILE.with_manifest("/shared/projects/example-project/for_solver")
     # Act
     block = render_manifest_block(profile)
     # Assert
-    assert "/data/gpfs/projects/punim0264/for_solver" in block
+    assert "/shared/projects/example-project/for_solver" in block
 
 
 def test_a_replaced_manifest_drops_the_old_paths():

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Catch-it-live monitor for shared punim0264 tree deletions.
+# Catch-it-live monitor for shared project tree deletions.
 #
 # WHY THIS EXISTS: ~/.scitex/hpc/, ~/.scitex/dev/containers/ and the clew
 # for_solver roots have vanished before, and every post-hoc attempt to identify

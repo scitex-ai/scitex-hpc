@@ -22,6 +22,7 @@ from scitex_hpc.login_guard import (
     guard_text,
     render_guard,
 )
+from scitex_hpc.login_guard._profile import SPARTAN_QUOTA_HINT_CMD
 
 # The TeX toolchain the Spartan guard must override (the incident vector).
 TEX_TOOLS = (
@@ -205,7 +206,7 @@ def test_guard_includes_quota_hint():
     # Arrange
     guard = guard_text()
     # Act
-    has_hint = "mmlsquota -j punim2354 punim2354" in guard
+    has_hint = SPARTAN_QUOTA_HINT_CMD in guard
     # Assert — points users at the metadata-only query instead of a walk.
     assert has_hint
 

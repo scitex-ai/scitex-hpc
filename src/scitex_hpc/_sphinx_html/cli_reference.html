@@ -426,14 +426,14 @@ the live click group via <a class="reference external" href="https://sphinx-clic
 <div class="line"><cite>…-80-vram-4xh100</cite>). Always embed the cluster prefix so multi-</div>
 <div class="line">cluster operators don’t collide on the same lease id.</div>
 </div>
-<p>Verified-working examples on Spartan (account=punim2354):</p>
+<p>Verified-working examples on Spartan (account=example-project):</p>
 <div class="line-block">
 <div class="line"># CPU — cascade partition (64 cores / 256 GB / 7 days)</div>
 <div class="line">$ scitex-hpc reservations book spartan-cpu-64-cores-256-ram </div>
 <div class="line-block">
 <div class="line">–partition cascade </div>
 <div class="line">–cpus 64 –mem 256G –time 7-0 </div>
-<div class="line">–account punim2354 –qos publiccpu –persistent</div>
+<div class="line">–account example-project –qos publiccpu –persistent</div>
 </div>
 </div>
 <div class="line-block">
@@ -442,7 +442,7 @@ the live click group via <a class="reference external" href="https://sphinx-clic
 <div class="line-block">
 <div class="line">–partition sapphire </div>
 <div class="line">–cpus 64 –mem 128G –time 7-0 </div>
-<div class="line">–account punim2354 –qos publiccpu –persistent</div>
+<div class="line">–account example-project –qos publiccpu –persistent</div>
 </div>
 </div>
 <div class="line-block">
@@ -451,7 +451,7 @@ the live click group via <a class="reference external" href="https://sphinx-clic
 <div class="line-block">
 <div class="line">–partition gpu-h100 </div>
 <div class="line">–cpus 16 –mem 128G –gpus H100:1 –time 7-0 </div>
-<div class="line">–account punim2354 –qos feit –persistent</div>
+<div class="line">–account example-project –qos feit –persistent</div>
 </div>
 </div>
 <div class="line-block">
@@ -460,7 +460,7 @@ the live click group via <a class="reference external" href="https://sphinx-clic
 <div class="line-block">
 <div class="line">–partition gpu-a100 </div>
 <div class="line">–cpus 8 –mem 128G –gpus A100:1 –time 7-0 </div>
-<div class="line">–account punim2354 –qos publicgpu –persistent</div>
+<div class="line">–account example-project –qos publicgpu –persistent</div>
 </div>
 </div>
 <div class="line-block">
@@ -485,7 +485,7 @@ the live click group via <a class="reference external" href="https://sphinx-clic
 </div>
 <div class="line">Asking above these caps for a 1-GPU job is rejected.</div>
 </div>
-<div class="line">* QOS by partition (account=punim2354):</div>
+<div class="line">* QOS by partition (account=example-project):</div>
 <div class="line-block">
 <div class="line">- cascade / sapphire (CPU)  → –qos publiccpu</div>
 <div class="line">- gpu-a100                  → –qos publicgpu</div>
@@ -528,13 +528,13 @@ the live click group via <a class="reference external" href="https://sphinx-clic
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-nodelist">
 <span class="sig-name descname"><span class="pre">--nodelist</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;NODE&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-nodelist" title="Link to this definition"></a></dt>
-<dd><p>Pin the allocation to a specific node (e.g. spartan-bm198). SLURM will wait for the named node to free up rather than scheduling elsewhere.</p>
+<dd><p>Pin the allocation to a specific node (e.g. spartan-node198). SLURM will wait for the named node to free up rather than scheduling elsewhere.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-account">
 <span class="sig-name descname"><span class="pre">--account</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;account&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-account" title="Link to this definition"></a></dt>
-<dd><p>SLURM account / project to bill (e.g. punim2354).</p>
+<dd><p>SLURM account / project to bill (e.g. example-project).</p>
 </dd></dl>
 
 <dl class="std option">

@@ -298,7 +298,7 @@ release runs failed or were cancelled on the pinned Spartan runner).
   ```
   DRY RUN — would sync lease state for spartan-foo, not saved:
     * job_id: '42' -> '200'
-    * node: '' -> 'bm175'
+    * node: '' -> 'node175'
       walltime_end: None -> None
   ```
 - `lease adopt NAME --job-id <id> --host <host> [--persistent]` (also via

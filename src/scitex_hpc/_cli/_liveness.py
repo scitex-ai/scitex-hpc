@@ -77,7 +77,7 @@ def check_cmd(job_id, name, node, host, sacct_window, indent):
 
     \b
     Example:
-      $ scitex-hpc liveness check --job-id 24386489 --name spartan-cpu-agent
+      $ scitex-hpc liveness check --job-id 12345002 --name spartan-cpu-agent
       $ scitex-hpc liveness check --name spartan-cpu-agent --host spartan
     """
     if not job_id and not name:
@@ -182,8 +182,8 @@ def check_heartbeat_cmd(log, lock, interval, grace, match, host, indent):
     \b
     Example:
       $ scitex-hpc liveness check-heartbeat \\
-          --log /home/ywatanabe/.scitex/hpc/runtime/x.log \\
-          --lock /home/ywatanabe/.scitex/hpc/runtime/x.lock \\
+          --log /home/example-user/.scitex/hpc/runtime/x.log \\
+          --lock /home/example-user/.scitex/hpc/runtime/x.lock \\
           --match bridge --host spartan
     """
     config = JobConfig(project="", host=host)

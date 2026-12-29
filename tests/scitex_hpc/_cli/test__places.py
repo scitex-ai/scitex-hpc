@@ -11,7 +11,7 @@ def config(tmp_path):
     return str(path)
 
 
-def test_choose_says_why_no_machine_fits(config):
+def test_choose_says_why_no_machine_fits(config, ssh_finds_nobody):
     # Arrange
     args = ["compute", "choose", "--pool", "own", "--config", config]
     # Act

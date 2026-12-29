@@ -31,3 +31,6 @@ docs/to_claude/
 
 # Agent scratch — per-machine notes and working files, never source.
 GITIGNORED/
+
+# Sphinx build caches. The built HTML next to them stays tracked.
+src/scitex_hpc/_sphinx_html/.doctrees/

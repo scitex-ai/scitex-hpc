@@ -166,8 +166,8 @@ def compute_execute(
 @compute.command(
     "pipe",
     **_help(
-        "Send stdin through a command on a pool. Only the result goes to stdout. "
-        "Slurm does not encrypt the bytes between machines by default.",
+        "Send stdin through one command on a pool; stdout carries only the result.",
+        description="Slurm does not encrypt the bytes between machines by default.",
         example="{prog} compute pipe --pool own --wait-s 60 --run-s 30 -- cat < in.bin > out.bin",
     ),
 )

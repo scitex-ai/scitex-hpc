@@ -56,7 +56,15 @@ _REMOTE_PROGRAMS = tuple(
 _BIN = _GUARD / "bin"
 _CALLS = _GUARD / "calls"
 _REAL = {n: shutil.which(n) for n in (*_REMOTE_PROGRAMS, "rsync")}
-_REAL_PATHS = {os.path.realpath(p) for p in _REAL.values() if p}
+# Every copy of them, not only the first on PATH: a test may name another one by its
+# full path or by a PATH of its own.
+_SYSTEM_DIRS = ["/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+_REAL_PATHS = {
+    os.path.realpath(found)
+    for folder in [*os.environ.get("PATH", os.defpath).split(os.pathsep), *_SYSTEM_DIRS]
+    for n in _REAL
+    if folder and (found := shutil.which(n, path=folder))
+}
 
 _REFUSE = f"""\
 printf '%s\\n' "${{0##*/}} $*" >> "{_CALLS}"

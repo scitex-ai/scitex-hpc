@@ -61,7 +61,6 @@ SPARTAN_HEAVY_TOOLS = [
     "tex",
 ]
 SPARTAN_FSWALK_TOOLS = ["du", "find"]
-SPARTAN_QUOTA_HINT_CMD = "mmlsquota -j punim2354 punim2354"
 SPARTAN_SRUN_TEMPLATE = (
     "srun --partition=cascade --qos=publiccpu --time=0:30:00 "
     "--cpus-per-task=2 --mem=4G"
@@ -76,8 +75,8 @@ SPARTAN_TEXBIN = (
 class GuardProfile:
     """Site-specific values for the login-node guard.
 
-    Every field has a Spartan default, so ``GuardProfile()`` is the Spartan
-    profile. Override only the fields that differ for another HPC site.
+    Every field but ``quota_hint_cmd`` has a Spartan default, so ``GuardProfile()``
+    is the Spartan profile. Override only the fields that differ for another HPC site.
 
     Fields
     ------
@@ -99,6 +98,9 @@ class GuardProfile:
         (``du``/``find``).
     quota_hint_cmd
         The metadata-only quota/usage query to suggest INSTEAD of a walk.
+        It names a project, so it has no default: empty means the setting
+        ``login_guard.quota_hint`` (``SCITEX_HPC_QUOTA_HINT``) is used, and
+        rendering stops when that is missing.
     srun_template
         The ``srun ...`` prefix that sends work to a compute node.
     texbin
@@ -119,7 +121,7 @@ class GuardProfile:
     fswalk_tools: List[str] = field(
         default_factory=lambda: list(SPARTAN_FSWALK_TOOLS)
     )
-    quota_hint_cmd: str = SPARTAN_QUOTA_HINT_CMD
+    quota_hint_cmd: str = ""
     srun_template: str = SPARTAN_SRUN_TEMPLATE
     texbin: str = SPARTAN_TEXBIN
 

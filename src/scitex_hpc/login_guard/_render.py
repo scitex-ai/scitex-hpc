@@ -16,7 +16,9 @@ host match, same ``/data/`` protected-prefix walk guard.
 from __future__ import annotations
 
 import re
+import shlex
 
+from .._config import site_value
 from ._profile import SPARTAN_PROFILE, GuardProfile
 
 # Cross-repo contract — DO NOT CHANGE (scitex-writer keys off these).
@@ -64,7 +66,9 @@ def render_guard(profile: GuardProfile = SPARTAN_PROFILE) -> str:
     heavy_tools = " ".join(profile.heavy_tools)
     fswalk_tools = " ".join(profile.fswalk_tools)
     srun = profile.srun_template
-    quota_hint = profile.quota_hint_cmd
+    # One line, as it also goes into a comment of the script.
+    hint = profile.quota_hint_cmd or site_value("login_guard.quota_hint")
+    quota_hint = " ".join(hint.split())
     texbin = profile.texbin
 
     # Protected-prefix case arms for the fswalk guard (one per prefix).
@@ -169,7 +173,7 @@ unset _stx_t
       printf '\\n\\033[1;31m{BLOCKED_TOKEN}\\033[0m filesystem walk on {name} login node \\033[1m%s\\033[0m: %s\\n' "$(uname -n)" "$tool"
       printf '  Recursive %s over the protected filesystem ({prefix_disp}) stresses the metadata disks and reads as a DoS —\\n' "$tool"
       printf '  it is the behavior that drew admin complaints + the quota pressure.\\n'
-      printf '  \\342\\200\\242 Check quota/usage WITHOUT walking:  {quota_hint}\\n'
+      printf '  \\342\\200\\242 Check quota/usage WITHOUT walking:  %s\\n' {shlex.quote(quota_hint)}
       printf '  \\342\\200\\242 Need a real tree walk? Do it inside a SLURM job on a compute node:\\n'
       printf '      {srun} %s %s\\n\\n' "$tool" "$*"
     }} >&2

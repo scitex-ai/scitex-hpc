@@ -7,8 +7,8 @@ Subcommands:
     ``scitex-hpc-inode-quota-warn`` cron JobSpec runs. The older ``check``
     spelling stays as a hidden, warning alias for one minor-version cycle.
 
-Cluster-agnostic (plain ``df -i``); no hostnames baked in beyond the
-``--host`` / ``--path`` defaults, both overridable.
+Cluster-agnostic (plain ``df -i``). The paths are a site setting; the host
+default is overridable with ``--host``.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ import sys
 import click
 
 from .._quota import (
-    DEFAULT_PATHS,
     DEFAULT_THRESHOLD_PCT,
     alarm,
     check_inode_quota,
@@ -43,7 +42,8 @@ def quota() -> None:
     "--path",
     "paths",
     multiple=True,
-    help="Fileset path to check (repeatable; default: the built-in project path).",
+    help="Fileset path to check (repeatable; default: quota.paths in the config, "
+    "or SCITEX_HPC_QUOTA_PATHS separated by colons).",
 )
 @click.option(
     "--threshold",
@@ -58,7 +58,7 @@ def validate_cmd(host, paths, threshold_pct, as_json):
 
     \b
     Exit codes: 0 = all under threshold, 1 = one or more filesets at/over it
-    (alarm fired via $SCITEX_CI_ALARM_CMD).
+    (alarm fired via $SCITEX_CI_ALARM_CMD), 2 = no path is set.
 
     \b
     Example:
@@ -66,9 +66,7 @@ def validate_cmd(host, paths, threshold_pct, as_json):
       $ scitex-hpc quota validate --path /shared/projects/example-project \\
           --threshold 90 --json
     """
-    report = check_inode_quota(
-        host, tuple(paths) or DEFAULT_PATHS, threshold_pct=threshold_pct
-    )
+    report = check_inode_quota(host, tuple(paths), threshold_pct=threshold_pct)
     if as_json:
         click.echo(_json.dumps(report, indent=2))
     else:

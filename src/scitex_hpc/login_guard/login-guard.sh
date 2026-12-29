@@ -72,7 +72,7 @@ unset _stx_t
 # quota pressure. Scoped to protected prefixes so trivial local `find`/`du`
 # in $HOME still works. No-op inside a SLURM job or on a compute node.
 # To CHECK quota/usage, use the metadata-only query (no walk):
-#   mmlsquota -j punim2354 punim2354
+#   <login_guard.quota_hint>
 # To genuinely walk the tree, do it inside a SLURM job on a compute node.
 _spartan_fswalk_guard() {
   local tool="$1"; shift
@@ -95,7 +95,7 @@ _spartan_fswalk_guard() {
       printf '\n\033[1;31m[BLOCKED]\033[0m filesystem walk on spartan login node \033[1m%s\033[0m: %s\n' "$(uname -n)" "$tool"
       printf '  Recursive %s over the protected filesystem (/data/) stresses the metadata disks and reads as a DoS —\n' "$tool"
       printf '  it is the behavior that drew admin complaints + the quota pressure.\n'
-      printf '  \342\200\242 Check quota/usage WITHOUT walking:  mmlsquota -j punim2354 punim2354\n'
+      printf '  \342\200\242 Check quota/usage WITHOUT walking:  %s\n' '<login_guard.quota_hint>'
       printf '  \342\200\242 Need a real tree walk? Do it inside a SLURM job on a compute node:\n'
       printf '      srun --partition=cascade --qos=publiccpu --time=0:30:00 --cpus-per-task=2 --mem=4G %s %s\n\n' "$tool" "$*"
     } >&2

@@ -11,15 +11,20 @@ Default resolution cascade for any field:
 No site-specific cluster names are baked into this package. Drop your
 preferred ``host`` / ``partition`` (e.g. ``spartan`` / ``sapphire``,
 ``cedar`` / ``cpubase_bycore_b1``, etc.) into the user config.
+
+Values that belong to one site (a path, an account, a quota command) have no
+fallback at all: see :data:`SITE_SETTINGS`.
 """
 
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import click
 from scitex_config._ecosystem import local_state
 
 # Cluster-agnostic fallbacks. host/partition empty by design — supply
@@ -192,3 +197,59 @@ class JobConfig:
         name = self.job_name or f"scitex-{self.project}"
         args.append(f"--job-name={name}")
         return args
+
+
+#: ``SECTION.KEY`` in the configuration -> environment variable (which wins).
+SITE_SETTINGS = {
+    "ci.base": "SCITEX_HPC_CI_BASE",
+    "ci.account": "SCITEX_HPC_CI_ACCOUNT",
+    "quota.paths": "SCITEX_HPC_QUOTA_PATHS",
+    "login_guard.quota_hint": "SCITEX_HPC_QUOTA_HINT",
+}
+
+
+class SiteSettingError(click.ClickException):
+    """A site value is missing or its file cannot be read; exit code 2."""
+
+    exit_code = 2
+
+
+def _from_config(key: str) -> Any:
+    path = Path(
+        os.environ.get("SCITEX_HPC_CONFIG") or local_state.path("hpc", "config.yaml")
+    )
+    if not path.exists() and not os.environ.get("SCITEX_HPC_CONFIG"):
+        return None
+    import yaml
+
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
+        raise SiteSettingError(f"cannot read {path}: {exc}") from exc
+    section, name = key.split(".")
+    values = data.get(section) if isinstance(data, Mapping) else None
+    return values.get(name) if isinstance(values, Mapping) else None
+
+
+def _lookup(key: str) -> Any:
+    variable = SITE_SETTINGS[key]
+    value = os.environ.get(variable) or _from_config(key)
+    if not value:
+        raise SiteSettingError(
+            f"{key} is not set: give it in ~/.scitex/hpc/config.yaml, "
+            f"or set the environment variable {variable}"
+        )
+    return value
+
+
+def site_value(key: str) -> str:
+    """The value of ``key``; :class:`SiteSettingError` when there is none."""
+    return str(_lookup(key))
+
+
+def site_paths(key: str) -> tuple[str, ...]:
+    """The paths of ``key``: a YAML list, or one text separated by ``:``."""
+    value = _lookup(key)
+    if isinstance(value, (list, tuple)):
+        return tuple(str(path) for path in value)
+    return tuple(path for path in str(value).split(":") if path)

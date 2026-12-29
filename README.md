@@ -209,6 +209,10 @@ Every `JobConfig` field has a `SCITEX_HPC_*` env-var override:
 
 Resolution priority: explicit `JobConfig` field → env var → built-in default.
 
+Paths, accounts and quota commands of your site have no built-in default. A command
+that needs one names the setting and stops:
+[`20_env-vars.md`](src/scitex_hpc/_skills/scitex-hpc/20_env-vars.md#values-of-your-site).
+
 ## Walltime auto-resubmit (`persistent=True`)
 
 When `persistent=True`, scitex-hpc:

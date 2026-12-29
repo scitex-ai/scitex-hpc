@@ -3,7 +3,7 @@
 Covers the Spartan-profile render (heavy-tool + du/find guards, the
 cross-repo ``[BLOCKED]`` / rc-100 contract, the ``$SLURM_JOB_ID`` escape,
 login-node host match, the ``/data/`` protected-prefix walk guard, and the
-``mmlsquota`` hint), the ``~/.bashrc`` insertion transform, the remote
+quota hint), the ``~/.bashrc`` insertion transform, the remote
 install script, AND a NON-Spartan custom profile (proving the guard is
 truly generalized, not hardcoded).
 """
@@ -22,7 +22,6 @@ from scitex_hpc.login_guard import (
     guard_text,
     render_guard,
 )
-from scitex_hpc.login_guard._profile import SPARTAN_QUOTA_HINT_CMD
 
 # The TeX toolchain the Spartan guard must override (the incident vector).
 TEX_TOOLS = (
@@ -202,11 +201,11 @@ def test_guard_checks_protected_prefix_in_pwd():
     assert checks_pwd
 
 
-def test_guard_includes_quota_hint():
+def test_guard_includes_quota_hint(quota_hint):
     # Arrange
     guard = guard_text()
     # Act
-    has_hint = SPARTAN_QUOTA_HINT_CMD in guard
+    has_hint = quota_hint in guard
     # Assert — points users at the metadata-only query instead of a walk.
     assert has_hint
 

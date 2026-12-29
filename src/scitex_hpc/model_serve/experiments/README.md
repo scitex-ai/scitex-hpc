@@ -14,6 +14,9 @@ srun --overlap --jobid="$JOB_ID" --gpus-per-task=1 --ntasks=1 --exact \
   qwen38-tp1-canary.sh 1m
 ```
 
+Set `SGLANG_BASE` first: the folder that holds `containers/` (the image) and
+`hf/` (the model). Both canary scripts stop without it.
+
 The accepted profile names are `1m`, `512k`, and `256k`. They change only the
 configured request-context ceiling. Every profile keeps the serving variables
 that matter to the multi-agent experiment explicit: TP=1, FP8 KV, YaRN, EAGLE

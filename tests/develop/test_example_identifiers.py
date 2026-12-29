@@ -32,20 +32,6 @@ SITE_FILES = {
     "src/scitex_hpc/_skills/scitex-hpc/19_scheduler-portability.md": {"host"},
     "tests/scitex_hpc/site_policy/test__hook.py": {"host"},
     "tests/scitex_hpc/site_policy/test__registry.py": {"host"},
-    # Built-in defaults of commands and of the scripts that run on the site.
-    ".github/ci/exec-in-sif.sh": {"project"},
-    "scripts/ci-pooled-supervisor.sh": {"account", "project"},
-    "scripts/ci-runner-dup-watch.sh": {"project"},
-    "scripts/ci-runner-health.sh": {"project"},
-    "src/scitex_hpc/_cli/_ci_runners_common.py": {"project"},
-    "src/scitex_hpc/_cli/_ci_runners_supervisor.py": {"account"},
-    "src/scitex_hpc/_quota.py": {"project"},
-    "src/scitex_hpc/lock_census/index-lock-census.sh": {"project"},
-    "src/scitex_hpc/login_guard/_profile.py": {"account"},
-    "src/scitex_hpc/login_guard/login-guard.sh": {"account"},
-    "src/scitex_hpc/model_serve/experiments/qwen38-tp1-canary.sh": {"project"},
-    "src/scitex_hpc/model_serve/experiments/sglang-qwen38-canary.sh": {"project"},
-    "src/scitex_hpc/systemd_alarm/scitex-unit-failed@.service": {"home"},
 }
 
 

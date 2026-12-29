@@ -59,7 +59,7 @@ def ci_runners() -> None:
 
 @click.command("discover")
 @click.option("--host", default="spartan", help="SSH host (default: spartan).")
-@click.option("--ci-base", default=_common.DEFAULT_CI_BASE, help="CI base dir.")
+@_common.ci_base_option
 @click.option("--exclude", multiple=True, help="Runner name(s) to exclude.")
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
 def discover_cmd(host, ci_base, exclude, as_json):
@@ -84,7 +84,7 @@ def discover_cmd(host, ci_base, exclude, as_json):
 
 @click.command("show-monitor")
 @click.option("--host", default="spartan", help="SSH host (default: spartan).")
-@click.option("--ci-base", default=_common.DEFAULT_CI_BASE, help="CI base dir.")
+@_common.ci_base_option
 @click.option("--exclude", multiple=True, help="Runner name(s) to exclude.")
 @click.option(
     "--name",
@@ -141,7 +141,7 @@ def _fire_alarm(subject: str, body: str) -> None:
 
 @click.command("watch")
 @click.option("--host", default="spartan", help="SSH host (default: spartan).")
-@click.option("--ci-base", default=_common.DEFAULT_CI_BASE, help="CI base dir.")
+@_common.ci_base_option
 @click.option("--exclude", multiple=True, help="Runner name(s) to exclude.")
 @click.option(
     "--jobid-file",

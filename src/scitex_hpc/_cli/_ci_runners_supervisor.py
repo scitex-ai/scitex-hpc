@@ -19,7 +19,7 @@ import sys
 
 import click
 
-from .._config import JobConfig
+from .._config import JobConfig, site_value
 from .._reservation import Reservation
 from ..ci_runners import (
     build_exec_supervisor_script,
@@ -32,7 +32,7 @@ from . import _ci_runners_common as _common
 
 @click.command("book-supervisor")
 @click.option("--host", default="spartan", help="SSH host (default: spartan).")
-@click.option("--ci-base", default=_common.DEFAULT_CI_BASE, help="CI base dir.")
+@_common.ci_base_option
 @click.option("--exclude", multiple=True, help="Runner name(s) to exclude.")
 @click.option(
     "--name",
@@ -44,7 +44,12 @@ from . import _ci_runners_common as _common
 @click.option("--cpus", type=int, default=32, help="cores for the whole fleet.")
 @click.option("--mem", default="128G", help="RAM for the whole fleet.")
 @click.option("--time", "time_", default="7-0", help="walltime (cap: 7d cascade).")
-@click.option("--account", default="punim2354", help="SLURM account.")
+@click.option(
+    "--account",
+    default=lambda: site_value("ci.account"),
+    help="SLURM account (default: ci.account in the config, "
+    "or SCITEX_HPC_CI_ACCOUNT).",
+)
 @click.option("--qos", default="publiccpu", help="SLURM QOS.")
 @click.option(
     "--confirm",
@@ -128,7 +133,7 @@ def book_supervisor_cmd(
     required=True,
     help="SLURM jobid of an ALREADY-RUNNING holder allocation to overlap onto.",
 )
-@click.option("--ci-base", default=_common.DEFAULT_CI_BASE, help="CI base dir.")
+@_common.ci_base_option
 @click.option("--exclude", multiple=True, help="Runner name(s) to exclude.")
 @click.option(
     "--name",

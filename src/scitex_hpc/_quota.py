@@ -19,11 +19,9 @@ import os
 import subprocess
 import sys
 
+from ._config import site_paths
 from .site_policy._enforce import exec_remote  # policy-checked
 
-# Default fileset(s) to watch on Spartan: the project tree whose
-# 7M path-based inode quota is the one that walls.
-DEFAULT_PATHS = ("/data/gpfs/projects/punim0264",)
 DEFAULT_THRESHOLD_PCT = 90
 
 
@@ -53,19 +51,20 @@ def parse_df_inodes(stdout: str) -> dict | None:
 
 def check_inode_quota(
     host: str,
-    paths: tuple[str, ...] = DEFAULT_PATHS,
+    paths: tuple[str, ...] | None = None,
     *,
     threshold_pct: int = DEFAULT_THRESHOLD_PCT,
 ) -> dict:
     """``df -i`` each path on ``host``; return a report with any over threshold.
 
+    Without ``paths`` those of the setting ``quota.paths`` are checked.
     Result: ``{threshold_pct, paths: [<row>...], over: [<row over threshold>]}``.
     Each row carries the parsed inode usage plus ``path`` and
     ``over_threshold``; an unparseable df output yields a row with ``error``.
     """
     rows: list[dict] = []
     over: list[dict] = []
-    for path in paths:
+    for path in paths or site_paths("quota.paths"):
         result = exec_remote(host, f"df -i {path}")
         parsed = parse_df_inodes(result.stdout or "")
         if parsed is None:

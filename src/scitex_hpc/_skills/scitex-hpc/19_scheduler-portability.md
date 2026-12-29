@@ -43,7 +43,8 @@ are appropriate, `client.submit(request, name=plan.name)` returns a `JobHandle`.
 Use `client.status(handle)` and `client.cancel(handle)`. The functional Python
 entry points `compute_plan`, `compute_submit`, `compute_status`, and `compute_cancel`
 return the same domain models; MCP adapters delegate to these functions. Cancellation acknowledgment
-does not establish terminal state; query it separately. Stage files using the
+does not establish terminal state; query it separately. Keep the whole handle: its
+`submitted_at` tells the job from an earlier one that had the same, reused number. Stage files using the
 existing transport/staging facilities before submitting.
 
 ## Profiles

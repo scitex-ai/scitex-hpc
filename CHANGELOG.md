@@ -8,6 +8,9 @@ follows [SemVer](https://semver.org/).
 
 ### Fixed
 
+- `compute status` no longer takes the accounting record of an earlier job that had the same,
+  reused number. Job handles now keep the submit time (`submitted_at`); older records are left
+  out. A handle saved before still loads; for it the newest of several submissions counts.
 - A lease booked with `--persistent` renews itself also when its hold body strips `PATH` or
   changes `HOME`: `sbatch` and the paths are resolved before the body runs, and the script saved
   for the lease is submitted, not the spool copy `$0`.

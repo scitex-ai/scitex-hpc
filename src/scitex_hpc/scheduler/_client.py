@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import shlex
 import uuid
+from datetime import datetime, timezone
 
 from scitex_ssh import exec_remote, sync_dir
 
@@ -84,6 +85,7 @@ class ComputeClient:
 
     def submit(self, spec: BatchRequest, *, name: str | None = None) -> JobHandle:
         plan = self.plan(spec, name=name)
+        submitted_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
             result = self._runner(plan.host, plan.command)
         except PolicyViolation:
@@ -127,6 +129,7 @@ class ComputeClient:
             cluster,
             stdout_path=plan.stdout_path,
             stderr_path=plan.stderr_path,
+            submitted_at=submitted_at,
         )
 
     def _check_handle(self, job: JobHandle) -> None:
@@ -149,7 +152,7 @@ class ComputeClient:
                 "--parsable2",
                 "--jobs",
                 job.native_id,
-                "--format=JobIDRaw,State,ExitCode",
+                "--format=JobIDRaw,State,ExitCode,Submit",
             ]
             read_queue, read_accounting = slurm_queue, slurm_accounting
             if job.cluster:
@@ -178,7 +181,9 @@ class ComputeClient:
                     JobState.UNKNOWN,
                     reason="Accounting query failed or is not yet available",
                 )
-            return read_accounting(result.stdout or "", job.native_id)
+            return read_accounting(
+                result.stdout or "", job.native_id, job.submitted_at
+            )
         except PolicyViolation:
             raise  # the poll was refused, not failed: the caller must slow down
         except Exception:

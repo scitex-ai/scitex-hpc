@@ -1,7 +1,7 @@
 """Filesystem inode-quota early warning.
 
 Guardrail for the recurring GPFS inode-quota wall (2026-07-03 incident:
-punim0264 silently hit its 7M fileset inode quota -> mass SAC state-db
+a project silently hit its 7M fileset inode quota -> mass SAC state-db
 "unable to open database file"). Reports fileset inode usage and alarms
 BEFORE the wall (default 90%) so it is never silently exhausted.
 
@@ -19,11 +19,11 @@ import os
 import subprocess
 import sys
 
+from .scheduler._plan import path_argument
 from .site_policy._enforce import exec_remote  # policy-checked
 
-# Default fileset(s) to watch on Spartan: the punim0264 project tree whose
-# 7M path-based inode quota is the one that walls.
-DEFAULT_PATHS = ("/data/gpfs/projects/punim0264",)
+# Watch the remote home filesystem by default. Use --path for a project filesystem.
+DEFAULT_PATHS = ("~",)
 DEFAULT_THRESHOLD_PCT = 90
 
 
@@ -51,6 +51,11 @@ def parse_df_inodes(stdout: str) -> dict | None:
     return None
 
 
+def _inode_command(path: str) -> str:
+    target = '"$HOME"' if path == "~" else path_argument(path)
+    return f"df -i -- {target}"
+
+
 def check_inode_quota(
     host: str,
     paths: tuple[str, ...] = DEFAULT_PATHS,
@@ -66,7 +71,7 @@ def check_inode_quota(
     rows: list[dict] = []
     over: list[dict] = []
     for path in paths:
-        result = exec_remote(host, f"df -i {path}")
+        result = exec_remote(host, _inode_command(path))
         parsed = parse_df_inodes(result.stdout or "")
         if parsed is None:
             rows.append({"path": path, "error": "unparseable df -i output"})

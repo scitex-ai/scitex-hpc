@@ -20,7 +20,7 @@ from .conftest import raised
 
 def test_approve_records_who_and_evidence():
     # Arrange
-    by, ref = "Y. Watanabe", "mail 2026-12-17"
+    by, ref = "A. Example", "mail 2026-12-17"
     # Act
     record = approve("tsubame4", "priority", by=by, ref=ref)
     # Assert

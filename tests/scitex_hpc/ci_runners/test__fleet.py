@@ -11,16 +11,16 @@ from scitex_hpc.ci_runners import (
     parse_runner_dirs,
 )
 
-CI_BASE = "/data/gpfs/projects/punim0264/ywatanabe/ci"
+CI_BASE = "/shared/projects/example-project/example-user/ci"
 
 # A realistic listing from a base that was never wrapped in the
-# ``actions-runner-`` convention — measured 2026-08-23 on Spartan scratch,
-# e.g. ``runner-spartan-cpu-03`` (an upstream tarball install, un-renamed).
+# ``actions-runner-`` convention — measured 2026-08-23 on a cluster's scratch,
+# e.g. ``runner-hpc1-cpu-03`` (an upstream tarball install, un-renamed).
 _BARE_RUNNER_LISTING = """\
-runner-spartan-cpu-01
-runner-spartan-cpu-02
-runner-spartan-cpu-03
-runner-spartan-cpu-03.wrap.log
+runner-hpc1-cpu-01
+runner-hpc1-cpu-02
+runner-hpc1-cpu-03
+runner-hpc1-cpu-03.wrap.log
 some-other-dir
 """
 
@@ -115,13 +115,13 @@ def test_fleet_default_diag_keep():
 
 def test_parse_matches_bare_runner_dash_install_dirs_by_default():
     # Arrange — a realistically-named runner dir with NO "actions-" wrapper
-    # (measured on Spartan 2026-08-23: runner-spartan-cpu-03). The narrow
+    # (measured on a cluster 2026-08-23: runner-hpc1-cpu-03). The narrow
     # RUNNER_DIR_PREFIX = "actions-runner-" default matched none of these.
     listing = _BARE_RUNNER_LISTING
     # Act
     names = [r.name for r in parse_runner_dirs(listing, ci_base=CI_BASE)]
     # Assert — sidecar .wrap.log and unrelated dirs still excluded
-    assert names == ["spartan-cpu-01", "spartan-cpu-02", "spartan-cpu-03"]
+    assert names == ["hpc1-cpu-01", "hpc1-cpu-02", "hpc1-cpu-03"]
 
 
 def test_parse_still_matches_legacy_actions_runner_prefix_by_default():
@@ -146,9 +146,9 @@ def test_parse_matches_both_conventions_in_one_listing():
         "figrecipe-02",
         "scitex-core",
         "scitex-hpc",
-        "spartan-cpu-01",
-        "spartan-cpu-02",
-        "spartan-cpu-03",
+        "hpc1-cpu-01",
+        "hpc1-cpu-02",
+        "hpc1-cpu-03",
     }
 
 

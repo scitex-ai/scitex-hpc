@@ -25,10 +25,18 @@ from ._deprecated_verb import deprecated_verb
 from ._lease_common import serialize_reservation
 
 
+def _tell_failed_renewal(res: Reservation) -> None:
+    """Say on stderr that a persistent lease did not renew itself, and why."""
+    if reason := res.extras.get("renewal_failed"):
+        click.echo(f"WARNING: {res.id} did not renew itself: {reason}", err=True)
+
+
 @click.command("list")
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON output.")
 def list_cmd(as_json):
     """List active reservations.
+
+    A renewal that failed is known here after ``lease sync-state``.
 
     \b
     Example:
@@ -48,6 +56,7 @@ def list_cmd(as_json):
         click.echo(
             fmt.format(r.id, r.job_id, "yes" if r.persistent else "no", r.node or "-")
         )
+        _tell_failed_renewal(r)
 
 
 @click.command("get")
@@ -137,6 +146,7 @@ def sync_state_cmd(ctx, name, host, dry_run, yes, as_json):
     before = serialize_reservation(res)
     res.refresh(save=not dry_run)
     after = serialize_reservation(res)
+    _tell_failed_renewal(res)
     if as_json:
         click.echo(
             _json.dumps(
@@ -148,7 +158,7 @@ def sync_state_cmd(ctx, name, host, dry_run, yes, as_json):
         return
     if dry_run:
         click.echo(f"DRY RUN — would sync lease state for {res.id}, not saved:")
-        for key in ("job_id", "node", "walltime_end"):
+        for key in ("job_id", "node", "walltime_end", "renewal_failed"):
             mark = " " if before[key] == after[key] else "*"
             click.echo(f" {mark} {key}: {before[key]!r} -> {after[key]!r}")
         return

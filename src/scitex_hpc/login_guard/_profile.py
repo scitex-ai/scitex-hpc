@@ -61,7 +61,7 @@ SPARTAN_HEAVY_TOOLS = [
     "tex",
 ]
 SPARTAN_FSWALK_TOOLS = ["du", "find"]
-SPARTAN_QUOTA_HINT_CMD = "mmlsquota -j punim2354 punim2354"
+SPARTAN_QUOTA_HINT_CMD = "mmlsquota -j FILESET FILESYSTEM"
 SPARTAN_SRUN_TEMPLATE = (
     "srun --partition=cascade --qos=publiccpu --time=0:30:00 "
     "--cpus-per-task=2 --mem=4G"

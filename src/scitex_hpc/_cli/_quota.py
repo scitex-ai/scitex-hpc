@@ -43,7 +43,7 @@ def quota() -> None:
     "--path",
     "paths",
     multiple=True,
-    help="Fileset path to check (repeatable; default: the punim0264 project).",
+    help="Fileset path to check (repeatable; default: the built-in project path).",
 )
 @click.option(
     "--threshold",
@@ -63,7 +63,7 @@ def validate_cmd(host, paths, threshold_pct, as_json):
     \b
     Example:
       $ scitex-hpc quota validate
-      $ scitex-hpc quota validate --path /data/gpfs/projects/punim0264 \\
+      $ scitex-hpc quota validate --path /shared/projects/example-project \\
           --threshold 90 --json
     """
     report = check_inode_quota(

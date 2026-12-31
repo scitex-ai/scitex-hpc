@@ -94,7 +94,7 @@ def test_arguments_are_passed_through_verbatim(fake_scitex):
 
 
 def test_home_venv_is_found_without_an_override(tmp_path):
-    # Arrange — the compute-04 layout: scitex lives in ~/.venv, not ~/.env-3.11
+    # Arrange — another host's layout: scitex lives in ~/.venv, not ~/.env-3.11
     venv_bin = tmp_path / ".venv" / "bin"
     venv_bin.mkdir(parents=True)
     exe = venv_bin / "scitex"
@@ -102,7 +102,7 @@ def test_home_venv_is_found_without_an_override(tmp_path):
     exe.chmod(0o755)
     # Act
     proc = _run({}, home=tmp_path)
-    # Assert — a hardcoded spartan path missed this host entirely
+    # Assert — a path hardcoded for another host missed this host entirely
     assert proc.stdout.strip() == "CALLED:notification send hello"
 
 

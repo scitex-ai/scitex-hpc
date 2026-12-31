@@ -18,7 +18,7 @@
 # 2026-08-30: identical commands, rc=127 under systemd, rc=0 under `bash -lc`.
 #
 # WHY THE BINARY IS RESOLVED AND NOT HARDCODED. The original read
-# `/home/ywatanabe/.env-3.11/bin/scitex`, which is correct on spartan-login1 and
+# `~/.env-3.11/bin/scitex`, which is correct on spartan-login1 and
 # absent on compute-04 (where it lives in ~/.venv). A verbatim copy of the
 # working file would have been a broken install that looked like a deployment.
 #

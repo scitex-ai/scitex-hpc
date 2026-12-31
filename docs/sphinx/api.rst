@@ -3,6 +3,7 @@ API Reference
 
 .. autosummary::
    :toctree: _autosummary
-   :recursive:
 
    scitex_hpc
+   scitex_hpc.places
+   scitex_hpc.scheduler

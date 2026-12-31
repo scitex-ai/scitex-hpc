@@ -18,7 +18,7 @@ PROGRAM = """#!/bin/bash
 echo "${0##*/} $*" >> "$STAND_IN/calls"
 case " $* " in
   *" -O check "*) [ -f "$STAND_IN/master" ]; exit ;;
-  *" -G "*) case $* in *tsubame*) echo "hostname login.t4.gsic.titech.ac.jp" ;; *) echo "hostname ${!#}" ;; esac; echo "controlpath $STAND_IN/socket"; exit ;;
+  *" -G "*) case $* in *tsubame*) echo "hostname login.example.invalid" ;; *) echo "hostname ${!#}" ;; esac; echo "controlpath $STAND_IN/socket"; exit ;;
 esac
 case " $* " in
   *ControlPath=none*) echo own-login >> "$STAND_IN/lines" ;;

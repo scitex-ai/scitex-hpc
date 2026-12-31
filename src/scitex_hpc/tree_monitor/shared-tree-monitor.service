@@ -1,5 +1,5 @@
 [Unit]
-Description=Catch-it-live monitor for shared punim0264 tree deletions
+Description=Catch-it-live monitor for shared project tree deletions
 Documentation=card:spartan-shared-tree-catch-it-live-monitor
 # WHY: ~/.scitex/hpc/, ~/.scitex/dev/containers/ and the clew for_solver roots
 # have vanished before and every post-hoc attempt to identify the deleter

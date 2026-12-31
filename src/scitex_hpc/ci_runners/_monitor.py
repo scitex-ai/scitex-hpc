@@ -272,7 +272,7 @@ fi
 # A runner whose Listener is alive still cannot run jobs if its install
 # fileset is out of INODES: the Worker can't create _diag/_work/job-temp
 # files, so every job silently phantoms in_progress on GitHub (the
-# 2026-07-06 punim0264 inode-wall outage). Step 2 is blind to this -- a
+# 2026-07-06 project inode-wall outage). Step 2 is blind to this -- a
 # full fileset with live listeners would report "healthy" -- so check it
 # explicitly. df -i is read-only; IUse% is the second-to-last column.
 IUSE="$(

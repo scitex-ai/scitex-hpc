@@ -75,7 +75,7 @@ sacct -u $USER -X -o JobID,Partition,QOS,Timelimit,State -S <date> -P  # actuall
 sbatch --test-only <script-with-the-walltime-you-want>          # decisive: accepted or rejected
 ```
 
-Live-verified 2026-07-13 for `punim0264`/`publiccpu` on `sapphire`: both
+Live-verified 2026-07-13 for `PROJECT`/`publiccpu` on `sapphire`: both
 `sacctmgr` queries returned blank `MaxWall`; `sacct` history showed nothing
 beyond the CI supervisor's own 14-day jobs; `sbatch --test-only`
 **accepted** a 30-day request and **rejected** 35-day
@@ -87,7 +87,7 @@ empirical check, don't read the table from memory:
 | Partition | `sinfo` MaxTime (ceiling, not a promise) | Empirically confirmed (this account, 2026-07-13) |
 |---|---|---|
 | `sapphire` (default) | 30-00:00:00 | 30-00:00:00 (`--test-only` accepted; 35d rejected) |
-| `gpu-h100` | 7-00:00:00 | 7-00:00:00 (matches largest ever run: job 26987967) |
+| `gpu-h100` | 7-00:00:00 | 7-00:00:00 (matches largest ever run: job 12345009) |
 | `cascade` | 30-00:00:00 | not independently tested — likely matches `sapphire`, don't assume |
 | `long` | 90-00:00:00 | not tested |
 

@@ -52,7 +52,7 @@ partition: sapphire
 cpus: 32
 mem: 128G
 time: 7-0
-account: punim2354
+account: PROJECT
 qos: publiccpu
 ```
 

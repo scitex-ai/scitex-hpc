@@ -14,7 +14,7 @@
 # THE SECOND CASE IS WHY THIS EXISTS. A trigger held by a sentence in a config
 # file is the same shape qwen-horizon.sh was built to replace — its header says
 # "The deadline was being held by a sentence in a card. Nothing performed that
-# check." Replica C (29722947) is predicted ~2026-09-02, days out, quite
+# check." Replica C (12345020) is predicted ~2026-09-02, days out, quite
 # possibly in nobody's session.
 #
 # DETECTION ONLY. It never edits the drop-in. The hoist pool is what every agent

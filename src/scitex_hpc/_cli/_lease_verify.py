@@ -22,7 +22,7 @@ EXIT_MISMATCH = 30
     "job_id",
     default=None,
     help="SLURM job id to compare against. Defaults to LABEL when LABEL is "
-    "numeric, so `lease verify 29677925` works.",
+    "numeric, so `lease verify 12345019` works.",
 )
 @click.option("--json", "as_json", is_flag=True, help="Emit the verdict as JSON.")
 def lease_verify_cmd(label, job_id, as_json):
@@ -50,8 +50,8 @@ def lease_verify_cmd(label, job_id, as_json):
 
     \b
     Example:
-      $ scitex-hpc lease verify spartan-cpu-32-cores-64-ram --job-id 29677925
-      $ scitex-hpc lease verify 29677925 --json
+      $ scitex-hpc lease verify spartan-cpu-32-cores-64-ram --job-id 12345019
+      $ scitex-hpc lease verify 12345019 --json
     """
     resolved = job_id or (label if label.isdigit() else None)
     if resolved is None:

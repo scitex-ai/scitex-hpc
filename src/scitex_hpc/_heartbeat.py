@@ -37,7 +37,7 @@ Three traps this module encodes mechanically, each from a measured failure:
    **measured non-coherent across nodes on Spartan's GPFS** — not merely
    "not guaranteed". Probing the live gitconfig bridge from ``spartan-login1``
    on 2026-08-03T07:20Z returned ``flock_rc=0`` (acquire SUCCEEDED) while the
-   bridge was demonstrably running on ``spartan-bm062``: its log had just
+   bridge was demonstrably running on ``spartan-node062``: its log had just
    written ``07:15:36Z skip bytes=29109``, 197 lines, on an exact 30-minute
    cadence, with a single START line proving the original process.
 

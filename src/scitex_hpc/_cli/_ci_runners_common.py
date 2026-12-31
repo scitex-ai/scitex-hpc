@@ -15,10 +15,10 @@ import sys
 import click
 
 from ..ci_runners import FleetSpec, RunnerSpec, parse_runner_dirs
+from ..scheduler._plan import login_command, path_argument
 
-# Spartan default CI base (overridable). Documented, not magic: this is
-# where the 72 install dirs live today.
-DEFAULT_CI_BASE = "/data/gpfs/projects/punim0264/ywatanabe/ci"
+# Set --ci-base for a shared directory.
+DEFAULT_CI_BASE = "~/.scitex/ci"
 DEFAULT_LEASE_NAME = "spartan-ci-runner-fleet"
 
 
@@ -30,9 +30,14 @@ def discover_fleet(host: str, ci_base: str, exclude: tuple[str, ...]) -> FleetSp
     """
     from ..site_policy._enforce import exec_remote  # policy-checked
 
-    out = exec_remote(host, f"bash -lc 'ls {ci_base} 2>/dev/null'")
-    runners = parse_runner_dirs(out.stdout or "", ci_base=ci_base)
-    return FleetSpec(ci_base=ci_base, runners=runners, exclude=exclude)
+    path = path_argument(ci_base)
+    command = login_command(f"cd -- {path} 2>/dev/null && pwd -P && ls -1")
+    out = exec_remote(host, command)
+    resolved, _, entries = (out.stdout or "").partition("\n")
+    if out.returncode != 0 or not resolved.startswith("/"):
+        return FleetSpec(ci_base=ci_base, runners=[], exclude=exclude)
+    runners = parse_runner_dirs(entries, ci_base=resolved)
+    return FleetSpec(ci_base=resolved, runners=runners, exclude=exclude)
 
 
 def require_active_fleet(fleet: FleetSpec, ci_base: str) -> list[RunnerSpec]:

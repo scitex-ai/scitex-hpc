@@ -1,11 +1,6 @@
 CLI Reference
 =============
 
-The full ``scitex-hpc`` command-line surface is rendered directly from
-the live click group via `sphinx-click`_.
+Commands and options are generated from the Click command tree.
 
-.. _sphinx-click: https://sphinx-click.readthedocs.io/
-
-.. click:: scitex_hpc._cli:cli
-   :prog: scitex-hpc
-   :nested: full
+.. scitex-cli-help::

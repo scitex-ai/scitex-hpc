@@ -77,7 +77,7 @@ def test_render_overrides_a_heavy_tool():
 
 def test_render_templates_custom_profile_values():
     # Arrange — a non-Spartan site should template its own values in
-    prof = GuardProfile(name="gadi", protected_path_prefixes=["/g/data/"])
+    prof = GuardProfile(name="hpc2", protected_path_prefixes=["/g/data/"])
     # Act
     script = render_guard(prof)
     # Assert
@@ -86,11 +86,11 @@ def test_render_templates_custom_profile_values():
 
 def test_render_names_functions_from_profile_name():
     # Arrange
-    prof = GuardProfile(name="gadi")
+    prof = GuardProfile(name="hpc2")
     # Act
     script = render_guard(prof)
     # Assert — the guard functions are namespaced by the site ident
-    assert "_gadi_login_guard" in script
+    assert "_hpc2_login_guard" in script
 
 
 def test_safe_ident_sanitises_non_identifier_chars():
@@ -113,11 +113,11 @@ def test_safe_ident_prefixes_leading_digit():
 
 def test_toplevel_glob_derives_stem_from_first_pattern():
     # Arrange
-    patterns = ["spartan-login*", "spartan-gateway*"]
+    patterns = ["hpc1-login*", "hpc1-gateway*"]
     # Act
     glob = _toplevel_glob(patterns)
     # Assert
-    assert glob == "spartan*"
+    assert glob == "hpc1*"
 
 
 def test_toplevel_glob_falls_back_to_wildcard_when_empty():

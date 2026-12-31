@@ -39,17 +39,9 @@
 pip install scitex-hpc
 ```
 
-The scheduler examples below require `scitex_hpc.scheduler`. Older published
-packages do not include this interface. To use the current source before its
-next release, run this from a checkout of this repository:
-
-```bash
-uv pip install -e '.[all]'
-```
-
 ## Quick Start
 
-The new `scitex_hpc.scheduler` interface provides `ComputeClient`,
+The `scitex_hpc.scheduler` interface provides `ComputeClient`,
 `BatchRequest`, explicit `HostProfile` configuration, dry-run plans,
 submission, conservative status interpretation, and cancellation for Slurm
 and the TSUBAME Grid Engine dialect. Python, CLI, and FastMCP adapters share the same operations.
@@ -190,6 +182,7 @@ with most room is chosen by its real load; output, exit code and result folders 
 ```bash
 scitex-hpc compute choose --pool own --cpus 8
 scitex-hpc compute execute --pool own --cpus 8 --collect out ./project -- 'python3 analysis.py'
+scitex-hpc compute pipe --pool own --wait-s 60 --run-s 30 -- cat < input.bin > output.bin
 ```
 
 Details: [`22_choose-a-machine.md`](src/scitex_hpc/_skills/scitex-hpc/22_choose-a-machine.md).
@@ -214,7 +207,7 @@ Resolution priority: explicit `JobConfig` field → env var → built-in default
 When `persistent=True`, scitex-hpc:
 
 1. Adds `#SBATCH --signal=B:USR1@3600` so SLURM signals the script 1 h before walltime.
-2. Wraps the sbatch body with a SIGUSR1 trap that calls `sbatch "$0"` to resubmit itself.
+2. Wraps the sbatch body with a SIGUSR1 trap that submits the lease's own script (`~/.scitex/hpc/scripts/<lease-id>.sh`) again. If that fails, the reason is kept on the cluster; `lease sync-state` fetches it, and `lease list` shows it as a warning.
 3. The friendly name (`dev-pool`) stays stable across resubmits; the SLURM `job_id` changes.
 
 ```python

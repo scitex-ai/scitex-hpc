@@ -56,7 +56,7 @@ JST/AEST mix-up between two agents.
 ## Three design choices that are not incidental
 
 **It dedupes by `realpath`.** `$HOME/proj/<pkg>` is a symlink to
-`/data/gpfs/projects/punim0264/ywatanabe/<pkg>`, so globbing both arms counts
+`/shared/projects/example-project/example-user/<pkg>`, so globbing both arms counts
 many repos twice. That is exactly how 59 distinct locked repos were first
 reported as **85**, and how "61% of the estate" became arithmetic on two
 inflated numbers.

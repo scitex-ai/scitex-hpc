@@ -309,3 +309,90 @@ def test_grid_engine_queue_text_absent_job_defers_to_accounting():
     status = grid_engine_queue_text(text, "1")
     # Assert
     assert status is None
+
+
+# Two jobs, years apart, that got the same number: the old one failed, the new one ran well.
+_SUBMITTED = "2026-03-01T09:00:00+00:00"
+_OLD_GE = "qsub_time 02/01/2024 08:00:00.000\n" + _accounting_record(exit_status=1)
+_NEW_GE = "qsub_time 03/01/2026 18:00:01.000\n" + _accounting_record()
+_OLD_GE_CTIME = "qsub_time Thu Feb  1 08:00:00 2024\n" + _accounting_record(exit_status=1)
+_NEW_GE_CTIME = "qsub_time Sun Mar  1 18:00:01 2026\n" + _accounting_record()
+_OLD_SLURM = "123|FAILED|1:0|2024-02-01T08:00:00\n"
+_NEW_SLURM = "123|COMPLETED|0:0|2026-03-01T18:00:01\n"
+_REUSED = [
+    (grid_engine_accounting, _OLD_GE, _NEW_GE),
+    (grid_engine_accounting, _OLD_GE_CTIME, _NEW_GE_CTIME),
+    (slurm_accounting, _OLD_SLURM, _NEW_SLURM),
+]
+
+
+@pytest.mark.parametrize("submitted_at", [None, _SUBMITTED])
+@pytest.mark.parametrize("old_first", [True, False])
+@pytest.mark.parametrize("read,old,new", _REUSED)
+def test_of_two_jobs_with_one_number_the_new_one_counts(
+    read, old, new, old_first, submitted_at
+):
+    # Arrange
+    text = _SEPARATOR.join([old, new] if old_first else [new, old])
+    # Act
+    result = read(text, "123", submitted_at)
+    # Assert
+    assert (result.state, result.exit_code) == ("succeeded", 0)
+
+
+@pytest.mark.parametrize("read,old,new", _REUSED)
+def test_the_record_of_an_earlier_job_is_not_the_result_of_the_new_one(read, old, new):
+    # Arrange: the new job has no record yet
+    text = old
+    # Act
+    result = read(text, "123", _SUBMITTED)
+    # Assert
+    assert (result.state, result.exit_code) == ("unknown", None)
+
+
+@pytest.mark.parametrize("read,old,new", _REUSED)
+def test_an_old_handle_keeps_its_own_result_after_the_number_came_round(read, old, new):
+    # Arrange
+    text = old + _SEPARATOR + new
+    # Act
+    result = read(text, "123", "2024-02-01T00:00:00+00:00")
+    # Assert
+    assert (result.state, result.exit_code) == ("failed", 1)
+
+
+@pytest.mark.parametrize("read,old,new", _REUSED)
+def test_a_handle_without_submit_time_still_reads_its_single_record(read, old, new):
+    # Arrange
+    text = old
+    # Act
+    result = read(text, "123")
+    # Assert
+    assert (result.state, result.exit_code) == ("failed", 1)
+
+
+def test_a_record_without_submit_time_is_still_read():
+    # Arrange
+    text = _MASTER
+    # Act
+    result = grid_engine_accounting(text, "123", _SUBMITTED)
+    # Assert
+    assert result.state == "succeeded"
+
+
+def test_two_records_of_the_same_submission_stay_ambiguous():
+    # Arrange
+    text = _NEW_GE + _SEPARATOR + _NEW_GE
+    # Act
+    result = grid_engine_accounting(text, "123", _SUBMITTED)
+    # Assert
+    assert result.state == "unknown"
+
+
+@pytest.mark.parametrize("read,old,new", _REUSED)
+def test_a_later_reused_number_cannot_supply_an_old_handles_result(read, old, new):
+    # Arrange
+    submitted_at = "2024-02-01T00:00:00+00:00"
+    # Act
+    result = read(new, "123", submitted_at)
+    # Assert
+    assert result.state == "unknown"

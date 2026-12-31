@@ -16,13 +16,15 @@ except ImportError:
     CliHelp = None
 
 
-def _help(summary, *, group=False, example=None):
+def _help(summary, *, group=False, example=None, description=None):
     if CliHelp is None:
-        return {"help": summary}
+        return {"help": f"{summary}\n\n{description}" if description else summary}
     examples = (Example(example, summary),) if example else ()
     return {
         "cls": SpecGroup if group else SpecCommand,
-        "help_spec": CliHelp(summary=summary, examples=examples),
+        "help_spec": CliHelp(
+            summary=summary, description=description or (), examples=examples
+        ),
     }
 
 

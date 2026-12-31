@@ -138,11 +138,11 @@ def _book_with(cfg, runner: FakeRunner, **kwargs):
 def _running_reservation(runner: FakeRunner | None = None) -> Reservation:
     """Build a saved RUNNING reservation with collaborators bound."""
     res = Reservation(
-        id="spartan-foo",
+        id="hpc1-foo",
         name="foo",
-        host="spartan",
+        host="hpc1",
         job_id="42",
-        node="spartan-bm022.hpc",
+        node="hpc1-node022.invalid",
     )
     if runner is not None:
         res.with_collaborators(runner=runner, sleep=_noop_sleep)
@@ -158,84 +158,84 @@ class TestPersistence:
     def test_save_writes_lease_file_to_disk(self, lease_dir):
         # Arrange
         res = Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="42",
-            node="spartan-bm022.hpc",
+            node="hpc1-node022.invalid",
             persistent=True,
         )
         # Act
         res.save()
         # Assert
-        assert (lease_dir / "spartan-foo.json").is_file()
+        assert (lease_dir / "hpc1-foo.json").is_file()
 
     def test_get_returns_loaded_reservation_after_save(self, lease_dir):
         # Arrange
         Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="42",
-            node="spartan-bm022.hpc",
+            node="hpc1-node022.invalid",
             persistent=True,
         ).save()
         # Act
-        loaded = Reservation.get("spartan-foo")
+        loaded = Reservation.get("hpc1-foo")
         # Assert
         assert loaded is not None
 
     def test_get_preserves_job_id_through_round_trip(self, lease_dir):
         # Arrange
         Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="42",
         ).save()
         # Act
-        loaded = Reservation.get("spartan-foo")
+        loaded = Reservation.get("hpc1-foo")
         # Assert
         assert loaded.job_id == "42"
 
     def test_get_preserves_persistent_flag_through_round_trip(self, lease_dir):
         # Arrange
         Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="42",
             persistent=True,
         ).save()
         # Act
-        loaded = Reservation.get("spartan-foo")
+        loaded = Reservation.get("hpc1-foo")
         # Assert
         assert loaded.persistent is True
 
     def test_get_by_friendly_name_returns_first_match(self, lease_dir):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="1").save()
-        Reservation(id="cedar-foo", name="foo", host="cedar", job_id="2").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="1").save()
+        Reservation(id="hpc2-foo", name="foo", host="hpc2", job_id="2").save()
         # Act
         loaded = Reservation.get("foo")
         # Assert
         assert loaded is not None
 
-    def test_get_by_friendly_name_with_host_filter_picks_spartan(self, lease_dir):
+    def test_get_by_friendly_name_with_host_filter_picks_hpc1(self, lease_dir):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="1").save()
-        Reservation(id="cedar-foo", name="foo", host="cedar", job_id="2").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="1").save()
+        Reservation(id="hpc2-foo", name="foo", host="hpc2", job_id="2").save()
         # Act
-        loaded = Reservation.get("foo", host="spartan")
+        loaded = Reservation.get("foo", host="hpc1")
         # Assert
         assert loaded.job_id == "1"
 
-    def test_get_by_friendly_name_with_host_filter_picks_cedar(self, lease_dir):
+    def test_get_by_friendly_name_with_host_filter_picks_hpc2(self, lease_dir):
         # Arrange
-        Reservation(id="spartan-foo", name="foo", host="spartan", job_id="1").save()
-        Reservation(id="cedar-foo", name="foo", host="cedar", job_id="2").save()
+        Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="1").save()
+        Reservation(id="hpc2-foo", name="foo", host="hpc2", job_id="2").save()
         # Act
-        loaded = Reservation.get("foo", host="cedar")
+        loaded = Reservation.get("foo", host="hpc2")
         # Assert
         assert loaded.job_id == "2"
 
@@ -265,22 +265,22 @@ class TestPersistence:
 
     def test_list_returns_all_saved_reservations(self, lease_dir):
         # Arrange
-        Reservation(id="spartan-a", name="a", host="spartan", job_id="1").save()
-        Reservation(id="spartan-b", name="b", host="spartan", job_id="2").save()
+        Reservation(id="hpc1-a", name="a", host="hpc1", job_id="1").save()
+        Reservation(id="hpc1-b", name="b", host="hpc1", job_id="2").save()
         # Act
         ids = sorted(r.id for r in Reservation.list())
         # Assert
-        assert ids == ["spartan-a", "spartan-b"]
+        assert ids == ["hpc1-a", "hpc1-b"]
 
     def test_list_skips_corrupt_json_files(self, lease_dir):
         # Arrange
         lease_dir.mkdir(parents=True, exist_ok=True)
         (lease_dir / "broken.json").write_text("not-json")
-        Reservation(id="spartan-ok", name="ok", host="spartan", job_id="1").save()
+        Reservation(id="hpc1-ok", name="ok", host="hpc1", job_id="1").save()
         # Act
         ids = [r.id for r in Reservation.list()]
         # Assert
-        assert ids == ["spartan-ok"]
+        assert ids == ["hpc1-ok"]
 
 
 # ---------------------------------------------------------------------------
@@ -291,53 +291,53 @@ class TestPersistence:
 class TestBook:
     def test_book_returns_reservation_with_expected_id(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan", cpus=4, time="1-0")
+        cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
-                _proc(stdout="RUNNING spartan-bm022.hpc\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
+                _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
         # Act
         res = _book_with(cfg, runner, persistent=True)
         # Assert
-        assert res.id == "spartan-dev-pool"
+        assert res.id == "hpc1-dev-pool"
 
     def test_book_returns_reservation_with_parsed_job_id(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan", cpus=4, time="1-0")
+        cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
-                _proc(stdout="RUNNING spartan-bm022.hpc\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
+                _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
         # Act
         res = _book_with(cfg, runner, persistent=True)
         # Assert
-        assert res.job_id == "24393466"
+        assert res.job_id == "12345003"
 
     def test_book_populates_node_from_squeue_probe(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan", cpus=4, time="1-0")
+        cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
-                _proc(stdout="RUNNING spartan-bm022.hpc\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
+                _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
         # Act
         res = _book_with(cfg, runner, persistent=True)
         # Assert
-        assert res.node == "spartan-bm022.hpc"
+        assert res.node == "hpc1-node022.invalid"
 
     def test_book_records_persistent_flag(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan", cpus=4, time="1-0")
+        cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
-                _proc(stdout="RUNNING spartan-bm022.hpc\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
+                _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
         # Act
@@ -347,37 +347,37 @@ class TestBook:
 
     def test_book_writes_state_file_with_correct_job_id(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan", cpus=4, time="1-0")
+        cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
-                _proc(stdout="RUNNING spartan-bm022.hpc\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
+                _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
         # Act
         _book_with(cfg, runner)
         # Assert
-        on_disk = json.loads((lease_dir / "spartan-dev-pool.json").read_text())
-        assert on_disk["job_id"] == "24393466"
+        on_disk = json.loads((lease_dir / "hpc1-dev-pool.json").read_text())
+        assert on_disk["job_id"] == "12345003"
 
     def test_book_writes_state_file_with_correct_node(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan", cpus=4, time="1-0")
+        cfg = JobConfig(project="dev-pool", host="hpc1", cpus=4, time="1-0")
         runner = FakeRunner(
             scripted=[
-                _proc(stdout="Submitted batch job 24393466\n"),
-                _proc(stdout="RUNNING spartan-bm022.hpc\n"),
+                _proc(stdout="Submitted batch job 12345003\n"),
+                _proc(stdout="RUNNING hpc1-node022.invalid\n"),
             ]
         )
         # Act
         _book_with(cfg, runner)
         # Assert
-        on_disk = json.loads((lease_dir / "spartan-dev-pool.json").read_text())
-        assert on_disk["node"] == "spartan-bm022.hpc"
+        on_disk = json.loads((lease_dir / "hpc1-dev-pool.json").read_text())
+        assert on_disk["node"] == "hpc1-node022.invalid"
 
     def test_book_wraps_sbatch_in_login_shell_bash_lc(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -392,7 +392,7 @@ class TestBook:
 
     def test_book_raises_runtime_error_on_sbatch_failure(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
         runner = FakeRunner(scripted=[_proc(returncode=1, stderr="bad partition")])
         # Act
         # Assert
@@ -401,7 +401,7 @@ class TestBook:
 
     def test_book_raises_when_jobid_unparseable(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
         runner = FakeRunner(scripted=[_proc(stdout="weird output")])
         # Act
         # Assert
@@ -410,11 +410,11 @@ class TestBook:
 
     def test_book_refuses_duplicate_lease_id(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
         Reservation(
-            id="spartan-dev-pool",
+            id="hpc1-dev-pool",
             name="dev-pool",
-            host="spartan",
+            host="hpc1",
             job_id="999",
         ).save()
         runner = FakeRunner()
@@ -434,7 +434,7 @@ class TestBook:
 
     def test_book_keeps_queued_job_when_poll_times_out(self, lease_dir):
         # Arrange — squeue always returns PENDING; book must NOT scancel.
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -458,7 +458,7 @@ class TestBook:
 
     def test_book_does_not_scancel_on_poll_timeout(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -480,7 +480,7 @@ class TestBook:
 
     def test_book_saves_lease_file_even_on_poll_timeout(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -498,11 +498,11 @@ class TestBook:
             poll_interval=0.1,
         )
         # Assert
-        assert (lease_dir / "spartan-dev-pool.json").exists()
+        assert (lease_dir / "hpc1-dev-pool.json").exists()
 
     def test_book_returns_reservation_with_empty_node_on_poll_timeout(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -524,7 +524,7 @@ class TestBook:
 
     def test_book_passes_custom_hold_body_into_sbatch_script(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -539,7 +539,7 @@ class TestBook:
 
     def test_book_raises_when_job_ends_during_wait(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
         runner = FakeRunner(
             scripted=[
                 _proc(stdout="Submitted batch job 7\n"),
@@ -560,7 +560,7 @@ class TestBook:
 class TestPersistentBook:
     def test_persistent_adds_signal_directive_to_sbatch(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -575,7 +575,7 @@ class TestPersistentBook:
 
     def test_persistent_injects_usr1_trap_keyword_into_body(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -590,9 +590,9 @@ class TestPersistentBook:
         # Assert
         assert "trap _scitex_hpc_walltime_resubmit USR1" in runner.commands[0]
 
-    def test_persistent_invokes_sbatch_with_self_in_trap(self, lease_dir):
+    def test_persistent_trap_submits_the_saved_script(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -605,11 +605,14 @@ class TestPersistentBook:
             cfg, runner, persistent=True, hold_body="echo hi && tail -f /dev/null"
         )
         # Assert
-        assert 'sbatch "$0"' in runner.commands[0]
+        assert (
+            "_scitex_hpc_script=~/.scitex/hpc/scripts/hpc1-dev-pool.sh"
+            in runner.commands[0]
+        )
 
     def test_persistent_preserves_original_hold_body(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -626,7 +629,7 @@ class TestPersistentBook:
 
     def test_non_persistent_omits_signal_directive(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -641,7 +644,7 @@ class TestPersistentBook:
 
     def test_non_persistent_omits_usr1_trap(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -656,7 +659,7 @@ class TestPersistentBook:
 
     def test_persistent_flag_persists_to_state_file_after_book(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -675,16 +678,16 @@ class TestRefresh:
     def test_refresh_picks_newest_jobid_during_resubmit_overlap(self, lease_dir):
         # Arrange
         res = Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="100",
-            node="bm022",
+            node="node022",
             persistent=True,
         )
         res.save()
         runner = FakeRunner(
-            default=_proc(stdout="100 COMPLETING bm022\n101 RUNNING bm175\n")
+            default=_proc(stdout="100 COMPLETING node022\n101 RUNNING node175\n")
         )
         res.with_collaborators(runner=runner)
         # Act
@@ -695,51 +698,51 @@ class TestRefresh:
     def test_refresh_updates_node_to_match_newest_jobid(self, lease_dir):
         # Arrange
         res = Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="100",
-            node="bm022",
+            node="node022",
             persistent=True,
         )
         res.save()
         runner = FakeRunner(
-            default=_proc(stdout="100 COMPLETING bm022\n101 RUNNING bm175\n")
+            default=_proc(stdout="100 COMPLETING node022\n101 RUNNING node175\n")
         )
         res.with_collaborators(runner=runner)
         # Act
         out = res.refresh()
         # Assert
-        assert out.node == "bm175"
+        assert out.node == "node175"
 
     def test_refresh_persists_new_jobid_to_state_file(self, lease_dir):
         # Arrange
         res = Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="100",
             persistent=True,
         )
         res.save()
         runner = FakeRunner(
-            default=_proc(stdout="100 COMPLETING bm022\n101 RUNNING bm175\n")
+            default=_proc(stdout="100 COMPLETING node022\n101 RUNNING node175\n")
         )
         res.with_collaborators(runner=runner)
         # Act
         res.refresh()
-        loaded = Reservation.get("spartan-foo")
+        loaded = Reservation.get("hpc1-foo")
         # Assert
         assert loaded.job_id == "101"
 
     def test_refresh_clears_jobid_when_no_longer_in_queue(self, lease_dir):
         # Arrange
         res = Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="42",
-            node="bm022",
+            node="node022",
         )
         res.save()
         runner = FakeRunner(default=_proc(stdout=""))
@@ -752,11 +755,11 @@ class TestRefresh:
     def test_refresh_clears_node_when_no_longer_in_queue(self, lease_dir):
         # Arrange
         res = Reservation(
-            id="spartan-foo",
+            id="hpc1-foo",
             name="foo",
-            host="spartan",
+            host="hpc1",
             job_id="42",
-            node="bm022",
+            node="node022",
         )
         res.save()
         runner = FakeRunner(default=_proc(stdout=""))
@@ -768,9 +771,9 @@ class TestRefresh:
 
     def test_refresh_filters_squeue_by_friendly_name(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
-        runner = FakeRunner(default=_proc(stdout="42 RUNNING bm022\n"))
+        runner = FakeRunner(default=_proc(stdout="42 RUNNING node022\n"))
         res.with_collaborators(runner=runner)
         # Act
         res.refresh()
@@ -779,9 +782,9 @@ class TestRefresh:
 
     def test_refresh_query_does_not_filter_by_jobid(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
-        runner = FakeRunner(default=_proc(stdout="42 RUNNING bm022\n"))
+        runner = FakeRunner(default=_proc(stdout="42 RUNNING node022\n"))
         res.with_collaborators(runner=runner)
         # Act
         res.refresh()
@@ -790,9 +793,9 @@ class TestRefresh:
 
     def test_refresh_query_uses_user_filter(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
-        runner = FakeRunner(default=_proc(stdout="42 RUNNING bm022\n"))
+        runner = FakeRunner(default=_proc(stdout="42 RUNNING node022\n"))
         res.with_collaborators(runner=runner)
         # Act
         res.refresh()
@@ -801,9 +804,9 @@ class TestRefresh:
 
     def test_refresh_save_false_updates_in_memory_only(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="100")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="100")
         res.save()
-        runner = FakeRunner(default=_proc(stdout="200 RUNNING bm022\n"))
+        runner = FakeRunner(default=_proc(stdout="200 RUNNING node022\n"))
         res.with_collaborators(runner=runner)
         # Act
         res.refresh(save=False)
@@ -812,21 +815,21 @@ class TestRefresh:
 
     def test_refresh_save_false_does_not_overwrite_disk(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="100")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="100")
         res.save()
-        runner = FakeRunner(default=_proc(stdout="200 RUNNING bm022\n"))
+        runner = FakeRunner(default=_proc(stdout="200 RUNNING node022\n"))
         res.with_collaborators(runner=runner)
         # Act
         res.refresh(save=False)
-        loaded = Reservation.get("spartan-foo")
+        loaded = Reservation.get("hpc1-foo")
         # Assert
         assert loaded.job_id == "100"
 
     def test_refresh_skips_malformed_squeue_lines(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
-        runner = FakeRunner(default=_proc(stdout="garbage line\n42 RUNNING bm022\n"))
+        runner = FakeRunner(default=_proc(stdout="garbage line\n42 RUNNING node022\n"))
         res.with_collaborators(runner=runner)
         # Act
         out = res.refresh()
@@ -839,7 +842,7 @@ class TestWrapResubmitTrap:
         # Arrange
         body = "echo hi"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "hpc1-foo")
         # Assert
         assert "_scitex_hpc_walltime_resubmit" in wrapped
 
@@ -847,23 +850,23 @@ class TestWrapResubmitTrap:
         # Arrange
         body = "echo hi"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "hpc1-foo")
         # Assert
         assert "trap _scitex_hpc_walltime_resubmit USR1" in wrapped
 
-    def test_trap_invokes_sbatch_with_script_self(self):
+    def test_trap_does_not_submit_the_spool_copy(self):
         # Arrange
         body = "echo hi"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "hpc1-foo")
         # Assert
-        assert 'sbatch "$0"' in wrapped
+        assert '"$0"' not in wrapped
 
     def test_wrapper_preserves_first_body_command(self):
         # Arrange
         body = "do_setup\nclaude --skip\n"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "hpc1-foo")
         # Assert
         assert "do_setup" in wrapped
 
@@ -871,7 +874,7 @@ class TestWrapResubmitTrap:
         # Arrange
         body = "do_setup\nclaude --skip\n"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "hpc1-foo")
         # Assert
         assert "claude --skip" in wrapped
 
@@ -879,11 +882,94 @@ class TestWrapResubmitTrap:
         # Arrange
         body = "do_setup\nclaude --skip\n"
         # Act
-        wrapped = resmod._wrap_with_resubmit_trap(body)
+        wrapped = resmod._wrap_with_resubmit_trap(body, "hpc1-foo")
         # Assert
         assert wrapped.index("trap _scitex_hpc_walltime_resubmit USR1") < wrapped.index(
             "do_setup"
         )
+
+
+def _renew(tmp_path, sbatch: str, body: str = ""):
+    """Run a wrapped body in a real bash that signals itself; ``sbatch`` is a real script."""
+    scripts, tools = tmp_path / ".scitex/hpc/scripts", tmp_path / "bin"
+    scripts.mkdir(parents=True)
+    tools.mkdir()
+    (tools / "sbatch").write_text(f"#!/bin/bash\n{sbatch}\n")
+    (tools / "sbatch").chmod(0o755)
+    marker = scripts / "hpc1-foo.renewal-failed"
+    marker.write_text("an older failure\n")
+    job = resmod._wrap_with_resubmit_trap(f"{body}\nkill -USR1 $$\n", "hpc1-foo")
+    environment = {
+        "HOME": str(tmp_path),
+        "PATH": f"{tools}:/usr/bin:/bin",
+        "SLURM_JOB_ID": "77",
+    }
+    done = subprocess.run(
+        ["bash", "-c", job], env=environment, capture_output=True, text=True, timeout=20
+    )
+    return marker.read_text(), done.stderr
+
+
+class TestRenewalInARealShell:
+    def test_a_good_renewal_submits_the_saved_script_and_clears_the_failure(
+        self, tmp_path
+    ):
+        # Arrange
+        sbatch = 'echo "Submitted batch job 78 from $1"'
+        # Act
+        marker, said = _renew(tmp_path, sbatch)
+        # Assert
+        assert (marker, f"78 from {tmp_path}/.scitex/hpc/scripts/hpc1-foo.sh" in said) == ("", True)
+
+    def test_a_body_that_strips_path_and_home_still_renews(self, tmp_path):
+        # Arrange
+        body = "export PATH=/nowhere HOME=/nowhere"
+        # Act
+        marker, said = _renew(tmp_path, 'echo "Submitted batch job 78"', body)
+        # Assert
+        assert (marker, "Submitted batch job 78" in said) == ("", True)
+
+    def test_a_refused_renewal_leaves_its_reason_in_one_line(self, tmp_path):
+        # Arrange
+        sbatch = "echo 'sbatch: error: refused' >&2; echo 'second line' >&2; exit 1"
+        # Act
+        marker, _ = _renew(tmp_path, sbatch, "export PATH=/nowhere")
+        # Assert
+        assert marker.partition("Z ")[2] == "job 77: sbatch: error: refused second line\n"
+
+
+class TestRefreshTellsAFailedRenewal:
+    FAILED = "SCITEX_HPC_RENEWAL_FAILED 2026-01-01T00:00:00Z job 42: refused\n"
+
+    def test_the_reason_is_saved_even_without_a_live_job(self, lease_dir):
+        # Arrange
+        res = _running_reservation(FakeRunner(default=_proc(stdout=self.FAILED)))
+        res.persistent = True
+        res.save()
+        # Act
+        res.refresh()
+        # Assert
+        assert (
+            Reservation.require("foo").extras["renewal_failed"]
+            == "2026-01-01T00:00:00Z job 42: refused"
+        )
+
+    def test_a_later_good_renewal_takes_the_reason_away(self, lease_dir):
+        # Arrange
+        res = _running_reservation(FakeRunner(default=_proc(stdout="43 RUNNING n1\n")))
+        res.persistent, res.extras["renewal_failed"] = True, "old"
+        # Act
+        res.refresh()
+        # Assert
+        assert "renewal_failed" not in Reservation.require("foo").extras
+
+    def test_a_lease_that_does_not_renew_itself_is_not_asked(self, lease_dir):
+        # Arrange
+        runner = FakeRunner(default=_proc(stdout="42 RUNNING n1\n"))
+        # Act
+        _running_reservation(runner).refresh()
+        # Assert
+        assert "renewal-failed" not in runner.commands[0]
 
 
 # ---------------------------------------------------------------------------
@@ -894,12 +980,12 @@ class TestWrapResubmitTrap:
 class TestExec:
     def test_exec_returns_stdout_from_remote_command(self, lease_dir):
         # Arrange
-        runner = FakeRunner(default=_proc(stdout="spartan-bm022.hpc\n"))
+        runner = FakeRunner(default=_proc(stdout="hpc1-node022.invalid\n"))
         res = _running_reservation(runner)
         # Act
         out = res.exec("hostname")
         # Assert
-        assert out.stdout.startswith("spartan-bm022")
+        assert out.stdout.startswith("hpc1-node022")
 
     def test_exec_invokes_ssh_as_first_arg(self, lease_dir):
         # Arrange
@@ -909,7 +995,7 @@ class TestExec:
         res.exec("hostname")
         # Assert — runner is invoked with (host, command); the underlying
         # ssh wrapping happens inside scitex_ssh; we assert on the host.
-        assert runner.calls[0][0] == "spartan"
+        assert runner.calls[0][0] == "hpc1"
 
     def test_exec_wraps_remote_command_in_login_shell(self, lease_dir):
         # Arrange
@@ -992,7 +1078,7 @@ class TestExec:
 class TestAttach:
     def test_attach_returns_zero_when_remote_exits_clean(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
         attach_runner = FakeAttachRunner(returncode=0)
         res.with_collaborators(attach_runner=attach_runner)
@@ -1003,7 +1089,7 @@ class TestAttach:
 
     def test_attach_invokes_ssh_with_first_arg(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
         attach_runner = FakeAttachRunner()
         res.with_collaborators(attach_runner=attach_runner)
@@ -1014,7 +1100,7 @@ class TestAttach:
 
     def test_attach_passes_dash_t_for_pty(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
         attach_runner = FakeAttachRunner()
         res.with_collaborators(attach_runner=attach_runner)
@@ -1025,7 +1111,7 @@ class TestAttach:
 
     def test_attach_includes_srun_pty_flag_in_remote_command(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
         attach_runner = FakeAttachRunner()
         res.with_collaborators(attach_runner=attach_runner)
@@ -1043,7 +1129,7 @@ class TestAttach:
 class TestRelease:
     def test_release_returns_true_when_scancel_succeeds(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
         runner = FakeRunner(default=_proc(returncode=0))
         res.with_collaborators(runner=runner, sleep=_noop_sleep)
@@ -1054,7 +1140,7 @@ class TestRelease:
 
     def test_release_issues_scancel_with_jobid(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
         runner = FakeRunner(default=_proc(returncode=0))
         res.with_collaborators(runner=runner, sleep=_noop_sleep)
@@ -1065,7 +1151,7 @@ class TestRelease:
 
     def test_release_removes_state_file_after_scancel(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
         runner = FakeRunner(default=_proc(returncode=0))
         res.with_collaborators(runner=runner, sleep=_noop_sleep)
@@ -1076,7 +1162,7 @@ class TestRelease:
 
     def test_release_idempotent_when_state_file_absent(self, lease_dir):
         # Arrange — don't save the lease; state file doesn't exist.
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         runner = FakeRunner(default=_proc(returncode=0))
         res.with_collaborators(runner=runner, sleep=_noop_sleep)
         # Act
@@ -1086,7 +1172,7 @@ class TestRelease:
 
     def test_release_missing_ok_false_raises_on_scancel_failure(self, lease_dir):
         # Arrange
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.save()
         runner = FakeRunner(default=_proc(returncode=1, stderr="invalid jobid"))
         res.with_collaborators(runner=runner, sleep=_noop_sleep)
@@ -1104,27 +1190,27 @@ class TestRelease:
 class TestLeaseId:
     def test_lease_id_combines_host_and_name_with_hyphen(self):
         # Arrange
-        host, name = "spartan", "dev-pool"
+        host, name = "hpc1", "dev-pool"
         # Act
         out = resmod._make_lease_id(host, name)
         # Assert
-        assert out == "spartan-dev-pool"
+        assert out == "hpc1-dev-pool"
 
     def test_lease_id_sanitizes_slashes_and_spaces(self):
         # Arrange
-        host, name = "spartan", "a/b c"
+        host, name = "hpc1", "a/b c"
         # Act
         out = resmod._make_lease_id(host, name)
         # Assert
-        assert out == "spartan-a-b-c"
+        assert out == "hpc1-a-b-c"
 
     def test_lease_id_preserves_safe_chars(self):
         # Arrange
-        host, name = "spartan", "dev_pool.v2-3"
+        host, name = "hpc1", "dev_pool.v2-3"
         # Act
         out = resmod._make_lease_id(host, name)
         # Assert
-        assert out == "spartan-dev_pool.v2-3"
+        assert out == "hpc1-dev_pool.v2-3"
 
 
 # ---------------------------------------------------------------------------
@@ -1138,21 +1224,21 @@ class TestFromJobid:
         runner = FakeRunner(default=_proc(stdout=""))
         # Act
         res = Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="my-pool",
             refresh_node=False,
             runner=runner,
         )
         # Assert
-        assert res.id == "spartan-my-pool"
+        assert res.id == "hpc1-my-pool"
 
     def test_from_jobid_no_refresh_records_job_id(self, lease_dir):
         # Arrange
         runner = FakeRunner(default=_proc(stdout=""))
         # Act
         res = Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="my-pool",
             refresh_node=False,
@@ -1166,21 +1252,21 @@ class TestFromJobid:
         runner = FakeRunner(default=_proc(stdout=""))
         # Act
         res = Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="my-pool",
             refresh_node=False,
             runner=runner,
         )
         # Assert
-        assert res.host == "spartan"
+        assert res.host == "hpc1"
 
     def test_from_jobid_no_refresh_leaves_node_empty(self, lease_dir):
         # Arrange
         runner = FakeRunner(default=_proc(stdout=""))
         # Act
         res = Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="my-pool",
             refresh_node=False,
@@ -1194,7 +1280,7 @@ class TestFromJobid:
         runner = FakeRunner(default=_proc(stdout=""))
         # Act
         Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="my-pool",
             refresh_node=False,
@@ -1205,30 +1291,30 @@ class TestFromJobid:
 
     def test_from_jobid_default_refresh_populates_node(self, lease_dir):
         # Arrange
-        runner = FakeRunner(default=_proc(stdout="RUNNING bm022\n"))
+        runner = FakeRunner(default=_proc(stdout="RUNNING node022\n"))
         # Act
         res = Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="my-pool",
             runner=runner,
         )
         # Assert
-        assert res.node == "bm022"
+        assert res.node == "node022"
 
     def test_from_jobid_writes_lease_to_state_file(self, lease_dir):
         # Arrange
         runner = FakeRunner(default=_proc(stdout=""))
         # Act
         Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="my-pool",
             refresh_node=False,
             runner=runner,
         )
         # Assert
-        on_disk = (lease_dir / "spartan-my-pool.json").read_text()
+        on_disk = (lease_dir / "hpc1-my-pool.json").read_text()
         assert '"job_id": "42"' in on_disk
 
     def test_from_jobid_save_false_skips_disk_write(self, lease_dir):
@@ -1236,7 +1322,7 @@ class TestFromJobid:
         runner = FakeRunner(default=_proc(stdout=""))
         # Act
         Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="my-pool",
             refresh_node=False,
@@ -1244,13 +1330,13 @@ class TestFromJobid:
             runner=runner,
         )
         # Assert
-        assert not (lease_dir / "spartan-my-pool.json").exists()
+        assert not (lease_dir / "hpc1-my-pool.json").exists()
 
     def test_from_jobid_refuses_overwrite_of_existing_lease(self, lease_dir):
         # Arrange
         runner = FakeRunner(default=_proc(stdout=""))
         Reservation.from_jobid(
-            host="spartan",
+            host="hpc1",
             job_id="42",
             name="foo",
             refresh_node=False,
@@ -1260,7 +1346,7 @@ class TestFromJobid:
         # Assert
         with pytest.raises(FileExistsError, match="already exists"):
             Reservation.from_jobid(
-                host="spartan",
+                host="hpc1",
                 job_id="99",
                 name="foo",
                 refresh_node=False,
@@ -1281,7 +1367,7 @@ class TestFromJobid:
         # Act
         # Assert
         with pytest.raises(ValueError, match="job_id"):
-            Reservation.from_jobid(host="spartan", job_id="", name="x")
+            Reservation.from_jobid(host="hpc1", job_id="", name="x")
 
     def test_from_jobid_raises_when_name_is_empty(self, lease_dir):
         # Arrange
@@ -1289,17 +1375,17 @@ class TestFromJobid:
         # Act
         # Assert
         with pytest.raises(ValueError, match="name"):
-            Reservation.from_jobid(host="spartan", job_id="1", name="")
+            Reservation.from_jobid(host="hpc1", job_id="1", name="")
 
 
 # ---------------------------------------------------------------------------
-# Regression — chatty login-shell banners (Spartan 2026-04-28 incident)
+# Regression — chatty login-shell banners (2026-04-28 incident)
 # ---------------------------------------------------------------------------
 
 
 class TestSqueueParserNoiseTolerance:
     """``_parse_squeue_state_node`` must skip banner noise from chatty
-    login shells (.bashrc emits DISPLAY:, XAUTHORITY:, etc. on Spartan)."""
+    login shells (.bashrc emits DISPLAY:, XAUTHORITY:, etc.)."""
 
     def test_parses_clean_running_line(self):
         # Arrange
@@ -1311,15 +1397,15 @@ class TestSqueueParserNoiseTolerance:
 
     def test_skips_xauthority_and_display_banner_lines(self):
         # Arrange
-        spartan_output = (
+        chatty_output = (
             "XAUTHORITY: \nXAUTHORITY_LOGIN: \nXAUTHORITY_GPU: \n\n"
-            "DISPLAY: 115.146.82.100:15.0\nDISPLAY_LOGIN: 115.146.82.100:15.0\n"
-            "DISPLAY_GPU: :42\nRUNNING spartan-bm023\n"
+            "DISPLAY: 192.0.2.100:15.0\nDISPLAY_LOGIN: 192.0.2.100:15.0\n"
+            "DISPLAY_GPU: :42\nRUNNING hpc1-node023\n"
         )
         # Act
-        out = resmod._parse_squeue_state_node(spartan_output)
+        out = resmod._parse_squeue_state_node(chatty_output)
         # Assert
-        assert out == ("RUNNING", "spartan-bm023")
+        assert out == ("RUNNING", "hpc1-node023")
 
     def test_returns_empty_when_no_state_line_present(self):
         # Arrange
@@ -1347,11 +1433,11 @@ class TestSqueueParserNoiseTolerance:
 
     def test_handles_completing_state_during_resubmit_overlap(self):
         # Arrange
-        stdout = "DISPLAY: x:0\nCOMPLETING spartan-bm022\n"
+        stdout = "DISPLAY: x:0\nCOMPLETING hpc1-node022\n"
         # Act
         out = resmod._parse_squeue_state_node(stdout)
         # Assert
-        assert out == ("COMPLETING", "spartan-bm022")
+        assert out == ("COMPLETING", "hpc1-node022")
 
     def test_picks_first_matching_state_when_multiple_present(self):
         # Arrange
@@ -1363,9 +1449,9 @@ class TestSqueueParserNoiseTolerance:
 
     def test_squeue_state_method_returns_filtered_running(self, lease_dir):
         # Arrange
-        spartan_like = "XAUTHORITY: \nDISPLAY: 1.2.3.4:0\nRUNNING spartan-bm023\n"
-        runner = FakeRunner(default=_proc(stdout=spartan_like))
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        chatty_output = "XAUTHORITY: \nDISPLAY: 1.2.3.4:0\nRUNNING hpc1-node023\n"
+        runner = FakeRunner(default=_proc(stdout=chatty_output))
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.with_collaborators(runner=runner)
         # Act
         state, _node = res._squeue_state()
@@ -1374,14 +1460,14 @@ class TestSqueueParserNoiseTolerance:
 
     def test_squeue_state_method_returns_filtered_node(self, lease_dir):
         # Arrange
-        spartan_like = "XAUTHORITY: \nDISPLAY: 1.2.3.4:0\nRUNNING spartan-bm023\n"
-        runner = FakeRunner(default=_proc(stdout=spartan_like))
-        res = Reservation(id="spartan-foo", name="foo", host="spartan", job_id="42")
+        chatty_output = "XAUTHORITY: \nDISPLAY: 1.2.3.4:0\nRUNNING hpc1-node023\n"
+        runner = FakeRunner(default=_proc(stdout=chatty_output))
+        res = Reservation(id="hpc1-foo", name="foo", host="hpc1", job_id="42")
         res.with_collaborators(runner=runner)
         # Act
         _state, node = res._squeue_state()
         # Assert
-        assert node == "spartan-bm023"
+        assert node == "hpc1-node023"
 
 
 # ---------------------------------------------------------------------------
@@ -1428,7 +1514,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_with_tmux_server_includes_bootstrap_in_sbatch_script(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1443,7 +1529,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_with_tmux_server_uses_backgrounded_sleep_infinity(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1458,7 +1544,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_with_tmux_server_uses_wait_for_signal_delivery(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1473,7 +1559,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_records_socket_name_into_extras(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1488,7 +1574,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_round_trips_socket_name_through_state_file(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1504,7 +1590,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_without_tmux_server_does_not_invoke_tmux(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1519,7 +1605,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_without_tmux_server_does_not_create_session(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1534,7 +1620,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_combines_persistent_trap_with_tmux_bootstrap(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1551,7 +1637,7 @@ class TestTmuxServerBootstrap:
         self, lease_dir
     ):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:
@@ -1566,7 +1652,7 @@ class TestTmuxServerBootstrap:
 
     def test_book_combines_persistent_tmux_with_signal_directive(self, lease_dir):
         # Arrange
-        cfg = JobConfig(project="dev-pool", host="spartan")
+        cfg = JobConfig(project="dev-pool", host="hpc1")
 
         def dispatch(host, command):
             if "sbatch" in command:

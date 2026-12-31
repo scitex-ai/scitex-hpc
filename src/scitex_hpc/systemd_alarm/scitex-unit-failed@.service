@@ -22,7 +22,7 @@ Type=oneshot
 # PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin and inherits no
 # module load, so a bare command name resolves to nothing and scitex's
 # python3.11 exits 127. Both measured on this host.
-ExecStart=/home/ywatanabe/.local/bin/scitex-ci-alarm "[ALARM] systemd unit %i FAILED on spartan-login1. Inspect: systemctl --user status %i ; journalctl --user -u %i -n 50" -t "unit failed: %i" -l error
+ExecStart=%h/.local/bin/scitex-ci-alarm "[ALARM] systemd unit %i FAILED on %H. Inspect: systemctl --user status %i ; journalctl --user -u %i -n 50" -t "unit failed: %i" -l error
 # MEASURED: a real send takes ~14-40s (the backend chain walks audio -> emacs
 # -> ...) and DOES deliver ("Notification sent", success:true, rc=0). Bounded
 # so a hung backend cannot wedge the alarm; generous enough not to trip.

@@ -20,7 +20,7 @@ from scitex_hpc.ci_runners._overlap import (
     SRUN_BIN,
 )
 
-CI_BASE = "/data/gpfs/projects/punim0264/ywatanabe/ci"
+CI_BASE = "/shared/projects/example-project/example-user/ci"
 
 
 def _fleet(*names: str) -> FleetSpec:
@@ -37,16 +37,16 @@ def _fleet(*names: str) -> FleetSpec:
 
 def test_srun_targets_the_holder_jobid():
     # Arrange
-    jobid = "26437532"
+    jobid = "12345006"
     # Act
     cmd = build_overlap_srun_command(jobid)
     # Assert
-    assert "--jobid=26437532" in cmd
+    assert "--jobid=12345006" in cmd
 
 
 def test_srun_uses_overlap_flag():
     # Arrange
-    jobid = "26437532"
+    jobid = "12345006"
     # Act
     cmd = build_overlap_srun_command(jobid)
     # Assert — --overlap shares the holder's allocation
@@ -139,7 +139,7 @@ def test_exec_script_writes_then_launches():
     # Arrange
     body = build_supervisor_hold_body(_fleet("a"))
     # Act
-    script = build_exec_supervisor_script(body, "26437532")
+    script = build_exec_supervisor_script(body, "12345006")
     # Assert — body write precedes the srun launch
     assert script.index("SCITEX_CI_BODY") < script.index("setsid nohup")
 
@@ -174,7 +174,7 @@ def test_exec_script_reuses_the_exact_supervisor_body():
 
 def test_exec_script_records_holder_jobid_for_the_watchdog():
     # Arrange
-    jobid = "26437532"
+    jobid = "12345006"
     # Act
     script = build_exec_supervisor_script("echo body", jobid)
     # Assert — the id is written so `ci-runners watch` resolves the live holder
@@ -185,6 +185,6 @@ def test_exec_script_uses_the_default_holder_jobid_path():
     # Arrange
     from scitex_hpc.ci_runners._overlap import DEFAULT_HOLDER_JOBID_PATH
     # Act
-    script = build_exec_supervisor_script("echo body", "26437532")
+    script = build_exec_supervisor_script("echo body", "12345006")
     # Assert
     assert DEFAULT_HOLDER_JOBID_PATH in script

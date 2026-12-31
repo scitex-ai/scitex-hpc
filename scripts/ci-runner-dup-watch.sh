@@ -47,8 +47,8 @@
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
-CI="${CI_ROOT:-/data/gpfs/projects/punim0264/ywatanabe/ci}"
-LOG="${DUP_WATCH_LOG:-/data/gpfs/projects/punim0264/ywatanabe/ci-dup-watch.log}"
+CI="${CI_ROOT:-$HOME/.scitex/ci}"
+LOG="${DUP_WATCH_LOG:-$HOME/.scitex/hpc/runtime/runner-dup-watch.log}"
 INTERVAL="${DUP_WATCH_INTERVAL:-20}"
 
 # pid -> runner tag, for listeners already seen. A pid appearing here is not

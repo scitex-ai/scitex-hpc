@@ -6,6 +6,24 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2027-01-01
+
+### Added
+
+- Use `compute pipe` or `scitex_hpc.places.pipe` to send bytes through a
+  command on a machine in a pool and receive its output. Slurm carries the
+  stream without encryption unless cluster TLS is enabled.
+
+### Fixed
+
+- Scheduler accounting uses submission times to distinguish reused job
+  numbers. Previously saved handles still load.
+- Persistent leases use the saved job script to renew even if the hold command
+  changes `PATH` or `HOME`. Lease listing can report renewal failures after
+  `lease sync-state`. Rebook existing leases to use the new renewal script.
+- Operational tools use configurable storage locations. Use `--path` for
+  project inode quotas and `--ci-base` or `CI_ROOT` for your runner directory.
+
 ## [0.14.0] - 2026-12-25
 
 ### Added
@@ -286,7 +304,7 @@ release runs failed or were cancelled on the pinned Spartan runner).
   ```
   DRY RUN — would sync lease state for spartan-foo, not saved:
     * job_id: '42' -> '200'
-    * node: '' -> 'bm175'
+    * node: '' -> 'node175'
       walltime_end: None -> None
   ```
 - `lease adopt NAME --job-id <id> --host <host> [--persistent]` (also via

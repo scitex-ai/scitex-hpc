@@ -34,9 +34,9 @@ Format is plain JSON (one dataclass dump per file);
 - `srun --jobid=<existing> --overlap <cmd>` from a fresh ssh login
   attaches commands to a live job ✅
 - `Reservation.book + exec + release` end-to-end in ~41s on
-  spartan-bm021 ✅
+  spartan-node021 ✅
 - Two tenant tmux sessions co-resident in one allocation
-  (spartan-bm005) — both survive setup, stop is independent ✅
+  (spartan-node005) — both survive setup, stop is independent ✅
 - Banner-noise tolerant: `_squeue_state` filters DISPLAY/XAUTHORITY
   lines that login shells emit ✅
 
@@ -56,6 +56,3 @@ Format is plain JSON (one dataclass dump per file);
 ## See also
 
 - `scitex-agent-container` — the `slurm-tenant` runtime consumes `Reservation`
-- The 2026-04-26 IT Security ruling in
-  `scitex-orochi-private/incident-2026-04-26-spartan-cloudflared-detection.md`
-  (private skill)

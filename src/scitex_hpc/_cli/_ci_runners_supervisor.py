@@ -44,7 +44,7 @@ from . import _ci_runners_common as _common
 @click.option("--cpus", type=int, default=32, help="cores for the whole fleet.")
 @click.option("--mem", default="128G", help="RAM for the whole fleet.")
 @click.option("--time", "time_", default="7-0", help="walltime (cap: 7d cascade).")
-@click.option("--account", default="punim2354", help="SLURM account.")
+@click.option("--account", envvar="SLURM_ACCOUNT", help="Slurm account.")
 @click.option("--qos", default="publiccpu", help="SLURM QOS.")
 @click.option(
     "--confirm",
@@ -184,8 +184,8 @@ def exec_supervisor_cmd(
     command. Add --confirm to actually launch over SSH.
 
     \b
-    Example (overlay the fleet onto running holder job 26437532):
-      $ scitex-hpc ci-runners exec-supervisor --overlap-jobid 26437532 --confirm
+    Example (overlay the fleet onto running holder job 12345006):
+      $ scitex-hpc ci-runners exec-supervisor --overlap-jobid 12345006 --confirm
     """
     fleet = _common.discover_fleet(host, ci_base, tuple(exclude))
     # Apply the optional supervisor knobs onto the shared FleetSpec so the

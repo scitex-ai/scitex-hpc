@@ -51,7 +51,7 @@ def srun(config: JobConfig, *, runner=None) -> int:
 
 
 def sbatch(config: JobConfig, *, runner=None) -> str | None:
-    """Submit a batch job; return the SLURM job ID (e.g. ``"24386489"``).
+    """Submit a batch job; return the SLURM job ID (e.g. ``"12345002"``).
 
     Returns None on submission failure.
 

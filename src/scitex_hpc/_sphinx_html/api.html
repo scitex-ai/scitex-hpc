@@ -6,17 +6,18 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API Reference &mdash; scitex-hpc 0.8.3 documentation</title>
+  <title>API Reference &mdash; scitex-hpc 0.15.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7f96dc5e"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=3f2861e3"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
@@ -49,6 +50,8 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">API Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/scitex_hpc.html">scitex_hpc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/scitex_hpc.places.html">scitex_hpc.places</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/scitex_hpc.scheduler.html">scitex_hpc.scheduler</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="cli_reference.html">CLI Reference</a></li>
@@ -70,7 +73,6 @@
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">API Reference</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="_sources/api.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -83,7 +85,13 @@
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/scitex_hpc.html#module-scitex_hpc" title="scitex_hpc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scitex_hpc</span></code></a></p></td>
-<td><p>scitex-hpc — generic SLURM dispatch for the SciTeX ecosystem.</p></td>
+<td><p>HPC batch dispatch and persistent Slurm allocations for SciTeX.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/scitex_hpc.places.html#module-scitex_hpc.places" title="scitex_hpc.places"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scitex_hpc.places</span></code></a></p></td>
+<td><p>Choose where a command runs among our own machines, send it there, bring it back.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/scitex_hpc.scheduler.html#module-scitex_hpc.scheduler" title="scitex_hpc.scheduler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scitex_hpc.scheduler</span></code></a></p></td>
+<td><p>Scheduler-neutral single-node batch operations; no live site admission implied.</p></td>
 </tr>
 </tbody>
 </table>
@@ -100,7 +108,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2026, Yusuke Watanabe.</p>
+    <p>&#169; Copyright 2026, SciTeX.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

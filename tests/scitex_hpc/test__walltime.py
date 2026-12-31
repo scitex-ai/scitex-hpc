@@ -47,7 +47,7 @@ def _no_override_runner() -> _ScriptedRunner:
         by_substring={
             "sinfo": _Result(stdout=SINFO_OUT),
             "sacctmgr show assoc": _Result(
-                stdout="Account|QOS|MaxWall\npunim0264|publiccpu|\n"
+                stdout="Account|QOS|MaxWall\nexample-project|publiccpu|\n"
             ),
         }
     )
@@ -58,7 +58,7 @@ def _assoc_override_runner() -> _ScriptedRunner:
         by_substring={
             "sinfo": _Result(stdout=SINFO_OUT),
             "sacctmgr show assoc": _Result(
-                stdout="Account|QOS|MaxWall\npunim0264|publiccpu|7-00:00:00\n"
+                stdout="Account|QOS|MaxWall\nexample-project|publiccpu|7-00:00:00\n"
             ),
         }
     )
@@ -69,7 +69,7 @@ def _qos_override_runner() -> _ScriptedRunner:
         by_substring={
             "sinfo": _Result(stdout=SINFO_OUT),
             "sacctmgr show assoc": _Result(
-                stdout="Account|QOS|MaxWall\npunim0264|publiccpu|\n"
+                stdout="Account|QOS|MaxWall\nexample-project|publiccpu|\n"
             ),
             "sacctmgr show qos": _Result(
                 stdout="Name|MaxWall\npubliccpu|14-00:00:00\n"
@@ -102,7 +102,7 @@ def _verify_rejected_runner() -> _ScriptedRunner:
 
 def test_walltime_max_reads_sinfo_ceiling():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", runner=_no_override_runner())
     # Assert
@@ -111,7 +111,7 @@ def test_walltime_max_reads_sinfo_ceiling():
 
 def test_walltime_max_no_assoc_override_reports_none():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", runner=_no_override_runner())
     # Assert
@@ -120,7 +120,7 @@ def test_walltime_max_no_assoc_override_reports_none():
 
 def test_walltime_max_achievable_falls_back_to_sinfo_when_no_overrides():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", runner=_no_override_runner())
     # Assert
@@ -129,7 +129,7 @@ def test_walltime_max_achievable_falls_back_to_sinfo_when_no_overrides():
 
 def test_walltime_max_default_is_not_verified():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", runner=_no_override_runner())
     # Assert
@@ -138,7 +138,7 @@ def test_walltime_max_default_is_not_verified():
 
 def test_walltime_max_reads_assoc_max_wall_override():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", runner=_assoc_override_runner())
     # Assert
@@ -147,7 +147,7 @@ def test_walltime_max_reads_assoc_max_wall_override():
 
 def test_walltime_max_achievable_prefers_assoc_override_over_sinfo():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", runner=_assoc_override_runner())
     # Assert — association override wins even though sinfo says 30d
@@ -156,7 +156,7 @@ def test_walltime_max_achievable_prefers_assoc_override_over_sinfo():
 
 def test_walltime_max_reads_qos_max_wall_fallback():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", runner=_qos_override_runner())
     # Assert
@@ -165,7 +165,7 @@ def test_walltime_max_reads_qos_max_wall_fallback():
 
 def test_walltime_max_achievable_uses_qos_fallback_when_assoc_unset():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", runner=_qos_override_runner())
     # Assert
@@ -174,7 +174,7 @@ def test_walltime_max_achievable_uses_qos_fallback_when_assoc_unset():
 
 def test_walltime_max_unknown_partition_has_no_sinfo_ceiling():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "does-not-exist", runner=_no_override_runner())
     # Assert
@@ -183,7 +183,7 @@ def test_walltime_max_unknown_partition_has_no_sinfo_ceiling():
 
 def test_walltime_max_unknown_partition_has_no_achievable_estimate():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "does-not-exist", runner=_no_override_runner())
     # Assert
@@ -192,7 +192,7 @@ def test_walltime_max_unknown_partition_has_no_achievable_estimate():
 
 def test_walltime_max_verify_true_sets_verified_flag():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", verify=True, runner=_verify_accepted_runner())
     # Assert
@@ -201,7 +201,7 @@ def test_walltime_max_verify_true_sets_verified_flag():
 
 def test_walltime_max_verify_accepted_records_accepted_value():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", verify=True, runner=_verify_accepted_runner())
     # Assert
@@ -210,7 +210,7 @@ def test_walltime_max_verify_accepted_records_accepted_value():
 
 def test_walltime_max_verify_accepted_leaves_rejected_none():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", verify=True, runner=_verify_accepted_runner())
     # Assert
@@ -219,7 +219,7 @@ def test_walltime_max_verify_accepted_leaves_rejected_none():
 
 def test_walltime_max_verify_rejected_records_rejected_value():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", verify=True, runner=_verify_rejected_runner())
     # Assert
@@ -228,7 +228,7 @@ def test_walltime_max_verify_rejected_records_rejected_value():
 
 def test_walltime_max_verify_rejected_leaves_accepted_none():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", verify=True, runner=_verify_rejected_runner())
     # Assert
@@ -237,7 +237,7 @@ def test_walltime_max_verify_rejected_leaves_accepted_none():
 
 def test_walltime_max_verify_rejected_note_mentions_rejected():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     # Act
     result = walltime_max(cfg, "sapphire", verify=True, runner=_verify_rejected_runner())
     # Assert
@@ -246,7 +246,7 @@ def test_walltime_max_verify_rejected_note_mentions_rejected():
 
 def test_walltime_max_no_verify_skips_test_only_probe():
     # Arrange
-    cfg = JobConfig(project="x", host="spartan")
+    cfg = JobConfig(project="x", host="hpc1")
     runner = _no_override_runner()
     # Act
     walltime_max(cfg, "sapphire", verify=False, runner=runner)

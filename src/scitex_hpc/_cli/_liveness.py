@@ -77,7 +77,7 @@ def check_cmd(job_id, name, node, host, sacct_window, indent):
 
     \b
     Example:
-      $ scitex-hpc liveness check --job-id 24386489 --name spartan-cpu-agent
+      $ scitex-hpc liveness check --job-id 12345002 --name spartan-cpu-agent
       $ scitex-hpc liveness check --name spartan-cpu-agent --host spartan
     """
     if not job_id and not name:
@@ -175,15 +175,14 @@ def check_heartbeat_cmd(log, lock, interval, grace, match, host, indent):
     \b
     PATHS ARE REMOTE AND MUST BE ABSOLUTE. A tilde is expanded by YOUR shell
     before this command runs, so a tilde path sends your own home directory to
-    the remote host. On a container agent that is /home/agent, which does not
-    exist there — the probe then reports no log and the verdict is UNKNOWN.
+    the remote host. The local home directory may be absent there — the probe then reports no log and the verdict is UNKNOWN.
     Honest, but it is your path that was wrong, not the world.
 
     \b
     Example:
       $ scitex-hpc liveness check-heartbeat \\
-          --log /home/ywatanabe/.scitex/hpc/runtime/x.log \\
-          --lock /home/ywatanabe/.scitex/hpc/runtime/x.lock \\
+          --log /example/remote-user/.scitex/hpc/runtime/x.log \\
+          --lock /example/remote-user/.scitex/hpc/runtime/x.lock \\
           --match bridge --host spartan
     """
     config = JobConfig(project="", host=host)

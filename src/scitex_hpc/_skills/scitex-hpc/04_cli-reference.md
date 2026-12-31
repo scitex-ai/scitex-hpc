@@ -80,7 +80,7 @@ NAME                          (positional) lease label
 --time TEXT                   Walltime (7-0, 1:00:00, …)
 --mem TEXT                    Memory (e.g. 32G)
 --nodelist NODE               Pin to a specific node
---account TEXT                SLURM account / project (e.g. punim2354)
+--account TEXT                SLURM account / project (e.g. PROJECT)
 --qos TEXT                    QOS tier (e.g. publiccpu)
 --gpus SPEC                   GPU request, pass-through to --gpus=<SPEC>
                               Examples: 1, a100:2, h100:4

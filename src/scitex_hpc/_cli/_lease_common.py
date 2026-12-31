@@ -23,4 +23,5 @@ def serialize_reservation(res: Reservation) -> dict:
         "submitted_at": res.submitted_at,
         "walltime_end": res.walltime_end,
         "persistent": res.persistent,
+        "renewal_failed": res.extras.get("renewal_failed"),
     }

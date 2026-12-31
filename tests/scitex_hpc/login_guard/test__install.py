@@ -22,6 +22,7 @@ from scitex_hpc.login_guard import (
     guard_text,
     render_guard,
 )
+from scitex_hpc.login_guard._profile import SPARTAN_QUOTA_HINT_CMD
 
 # The TeX toolchain the Spartan guard must override (the incident vector).
 TEX_TOOLS = (
@@ -205,7 +206,7 @@ def test_guard_includes_quota_hint():
     # Arrange
     guard = guard_text()
     # Act
-    has_hint = "mmlsquota -j punim2354 punim2354" in guard
+    has_hint = SPARTAN_QUOTA_HINT_CMD in guard
     # Assert — points users at the metadata-only query instead of a walk.
     assert has_hint
 
@@ -233,11 +234,11 @@ def test_guard_fswalk_returns_blocked_rc():
 # --------------------------------------------------------------------------
 # Generalization — a NON-Spartan custom profile renders custom values
 # --------------------------------------------------------------------------
-def _gadi_profile() -> GuardProfile:
+def _hpc2_profile() -> GuardProfile:
     """A wholly different site to prove the guard is not Spartan-hardcoded."""
     return GuardProfile(
-        name="gadi",
-        login_node_patterns=["gadi-login*"],
+        name="hpc2",
+        login_node_patterns=["hpc2-login*"],
         protected_path_prefixes=["/g/data/", "/scratch/"],
         heavy_tools=["pdflatex", "Rscript"],
         fswalk_tools=["du", "find", "ncdu"],
@@ -248,8 +249,8 @@ def _gadi_profile() -> GuardProfile:
 
 
 @pytest.fixture
-def gadi_guard() -> str:
-    return render_guard(_gadi_profile())
+def hpc2_guard() -> str:
+    return render_guard(_hpc2_profile())
 
 
 def _bash_n_rc(guard: str) -> int:
@@ -264,135 +265,135 @@ def _bash_n_rc(guard: str) -> int:
     ).returncode
 
 
-def test_custom_profile_renders_custom_login_pattern(gadi_guard):
+def test_custom_profile_renders_custom_login_pattern(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
-    present = "gadi-login*" in guard
+    present = "hpc2-login*" in guard
     # Assert — the custom host pattern is templated in.
     assert present
 
 
-def test_custom_profile_omits_spartan_login_pattern(gadi_guard):
+def test_custom_profile_omits_spartan_login_pattern(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     leaked = "spartan-login*" in guard
     # Assert — proves the render is not Spartan-hardcoded.
     assert not leaked
 
 
-def test_custom_profile_renders_first_protected_prefix(gadi_guard):
+def test_custom_profile_renders_first_protected_prefix(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act — both prefixes share one |-joined case arm: /g/data/*|/scratch/*.
     present = "/g/data/*" in guard
     # Assert
     assert present
 
 
-def test_custom_profile_renders_second_protected_prefix(gadi_guard):
+def test_custom_profile_renders_second_protected_prefix(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     present = "/scratch/*" in guard
     # Assert
     assert present
 
 
-def test_custom_profile_joins_protected_prefixes_into_one_case_arm(gadi_guard):
+def test_custom_profile_joins_protected_prefixes_into_one_case_arm(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act — the $PWD guard matches against the |-joined prefixes.
     present = 'case "$PWD" in /g/data/*|/scratch/*)' in guard
     # Assert
     assert present
 
 
-def test_custom_profile_omits_spartan_protected_prefix(gadi_guard):
+def test_custom_profile_omits_spartan_protected_prefix(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     leaked = 'in /data/*)' in guard
     # Assert — the Spartan-only prefix must not appear.
     assert not leaked
 
 
-def test_custom_profile_renders_custom_heavy_tool(gadi_guard):
+def test_custom_profile_renders_custom_heavy_tool(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     present = "Rscript" in guard
     # Assert
     assert present
 
 
-def test_custom_profile_renders_custom_fswalk_tool(gadi_guard):
+def test_custom_profile_renders_custom_fswalk_tool(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     present = "ncdu" in guard
     # Assert
     assert present
 
 
-def test_custom_profile_renders_custom_quota_hint(gadi_guard):
+def test_custom_profile_renders_custom_quota_hint(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     present = "lquota -u $USER" in guard
     # Assert
     assert present
 
 
-def test_custom_profile_renders_custom_srun_template(gadi_guard):
+def test_custom_profile_renders_custom_srun_template(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     present = "srun --partition=normal" in guard
     # Assert
     assert present
 
 
-def test_custom_profile_renders_named_tex_helper(gadi_guard):
+def test_custom_profile_renders_named_tex_helper(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
-    present = "gadi-tex()" in guard
+    present = "hpc2-tex()" in guard
     # Assert — the helper is named after the profile.
     assert present
 
 
-def test_custom_profile_emits_blocked_token(gadi_guard):
+def test_custom_profile_emits_blocked_token(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     present = BLOCKED_TOKEN in guard
     # Assert — the cross-repo contract holds for ANY profile.
     assert present
 
 
-def test_custom_profile_returns_blocked_rc(gadi_guard):
+def test_custom_profile_returns_blocked_rc(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     present = f"return {BLOCKED_RC}" in guard
     # Assert
     assert present
 
 
-def test_custom_profile_has_slurm_escape(gadi_guard):
+def test_custom_profile_has_slurm_escape(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     present = "SLURM_JOB_ID" in guard
     # Assert
     assert present
 
 
-def test_custom_profile_guard_is_valid_bash(gadi_guard):
+def test_custom_profile_guard_is_valid_bash(hpc2_guard):
     # Arrange
-    guard = gadi_guard
+    guard = hpc2_guard
     # Act
     rc = _bash_n_rc(guard)
     # Assert — bash -n accepts the generated script.
@@ -523,17 +524,17 @@ def test_install_script_embeds_guard_verbatim():
 
 def test_install_script_embeds_custom_profile_host_pattern():
     # Arrange — install script respects a non-default profile.
-    script = build_install_script(profile=_gadi_profile())
+    script = build_install_script(profile=_hpc2_profile())
     # Act
-    present = "gadi-login*" in script
+    present = "hpc2-login*" in script
     # Assert — the custom guard body is spliced into the install script.
     assert present
 
 
 def test_install_script_embeds_custom_profile_guard_function():
     # Arrange
-    script = build_install_script(profile=_gadi_profile())
+    script = build_install_script(profile=_hpc2_profile())
     # Act
-    present = "_gadi_login_guard()" in script
+    present = "_hpc2_login_guard()" in script
     # Assert — the per-profile function name is used.
     assert present

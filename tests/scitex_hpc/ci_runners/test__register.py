@@ -11,7 +11,7 @@ from scitex_hpc.ci_runners import (
     normalize_labels,
 )
 
-URL = "https://github.com/ywatanabe1989/scitex-hpc"
+URL = "https://github.com/example-org/scitex-hpc"
 
 
 def test_default_labels_include_scitex_ci():
@@ -34,34 +34,34 @@ def test_default_labels_include_all_required_route_labels():
 
 def test_normalize_appends_required_when_missing():
     # Arrange
-    labels = ["spartan-cpu"]
+    labels = ["hpc1-cpu"]
     # Act
     out = normalize_labels(labels)
     # Assert
-    assert out == ["spartan-cpu", "scitex-ci", "scitex-org-cpu"]
+    assert out == ["hpc1-cpu", "scitex-ci", "scitex-org-cpu"]
 
 
 def test_normalize_dedupes_and_strips_order_preserving():
     # Arrange
-    labels = [" spartan-cpu ", "scitex-ci", "spartan-cpu", "", "gpu"]
+    labels = [" hpc1-cpu ", "scitex-ci", "hpc1-cpu", "", "gpu"]
     # Act
     out = normalize_labels(labels)
     # Assert
-    assert out == ["spartan-cpu", "scitex-ci", "gpu", "scitex-org-cpu"]
+    assert out == ["hpc1-cpu", "scitex-ci", "gpu", "scitex-org-cpu"]
 
 
 def test_normalize_keeps_required_present_only_once():
     # Arrange
-    labels = ["scitex-ci", "spartan-cpu"]
+    labels = ["scitex-ci", "hpc1-cpu"]
     # Act
     out = normalize_labels(labels)
     # Assert
-    assert out == ["scitex-ci", "spartan-cpu", "scitex-org-cpu"]
+    assert out == ["scitex-ci", "hpc1-cpu", "scitex-org-cpu"]
 
 
 def test_missing_required_flags_drifted_runner():
     # Arrange
-    current = ["self-hosted", "Linux", "X64", "spartan-cpu"]
+    current = ["self-hosted", "Linux", "X64", "hpc1-cpu"]
     # Act
     missing = missing_required_labels(current)
     # Assert
@@ -74,7 +74,7 @@ def test_missing_required_empty_for_correct_runner():
         "self-hosted",
         "Linux",
         "X64",
-        "spartan-cpu",
+        "hpc1-cpu",
         "scitex-ci",
         "scitex-org-cpu",
     ]
@@ -95,16 +95,16 @@ def test_build_command_bakes_required_route_labels_into_labels():
 
 def test_build_command_forces_label_even_if_caller_omits_it():
     # Arrange
-    labels = ("spartan-cpu",)
+    labels = ("hpc1-cpu",)
     # Act
     cmd = build_register_command(url=URL, name="x", labels=labels)
     # Assert
-    assert "--labels spartan-cpu,scitex-ci,scitex-org-cpu" in cmd
+    assert "--labels hpc1-cpu,scitex-ci,scitex-org-cpu" in cmd
 
 
 def test_missing_required_reports_only_missing_org_route():
     # Arrange
-    current = ["self-hosted", "Linux", "X64", "spartan-cpu", "scitex-ci"]
+    current = ["self-hosted", "Linux", "X64", "hpc1-cpu", "scitex-ci"]
     # Act
     missing = missing_required_labels(current)
     # Assert

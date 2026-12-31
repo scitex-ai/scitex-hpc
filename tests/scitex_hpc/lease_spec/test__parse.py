@@ -8,7 +8,7 @@ from scitex_hpc.lease_spec import parse_lease_name
 
 def test_cpu_name_yields_a_spec():
     # Arrange
-    name = "spartan-cpu-64-cores-256-ram"
+    name = "hpc1-cpu-64-cores-256-ram"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -17,7 +17,7 @@ def test_cpu_name_yields_a_spec():
 
 def test_cpu_name_reads_the_core_count():
     # Arrange
-    name = "spartan-cpu-64-cores-256-ram"
+    name = "hpc1-cpu-64-cores-256-ram"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -26,16 +26,16 @@ def test_cpu_name_reads_the_core_count():
 
 def test_cpu_name_reads_the_ram():
     # Arrange
-    name = "spartan-cpu-64-cores-256-ram"
+    name = "hpc1-cpu-64-cores-256-ram"
     # Act
     spec = parse_lease_name(name)
     # Assert
     assert spec.ram_gb == 256
 
 
-def test_the_live_spartan_lease_name_parses():
-    # Arrange — the name job 29677925 actually carries
-    name = "spartan-cpu-32-cores-64-ram"
+def test_a_live_lease_name_parses():
+    # Arrange — the shape of a name a booked job carries
+    name = "hpc1-cpu-32-cores-64-ram"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -44,7 +44,7 @@ def test_the_live_spartan_lease_name_parses():
 
 def test_gpu_name_reads_the_vram():
     # Arrange
-    name = "spartan-gpu-16-cores-128-ram-80-vram-h100"
+    name = "hpc1-gpu-16-cores-128-ram-80-vram-h100"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -53,7 +53,7 @@ def test_gpu_name_reads_the_vram():
 
 def test_gpu_name_reads_the_model():
     # Arrange
-    name = "spartan-gpu-16-cores-128-ram-80-vram-h100"
+    name = "hpc1-gpu-16-cores-128-ram-80-vram-h100"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -62,7 +62,7 @@ def test_gpu_name_reads_the_model():
 
 def test_a_bare_model_means_one_gpu():
     # Arrange
-    name = "spartan-gpu-16-cores-128-ram-80-vram-h100"
+    name = "hpc1-gpu-16-cores-128-ram-80-vram-h100"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -71,7 +71,7 @@ def test_a_bare_model_means_one_gpu():
 
 def test_a_multiplier_means_that_many_gpus():
     # Arrange
-    name = "spartan-gpu-64-cores-1024-ram-80-vram-4xh100"
+    name = "hpc1-gpu-64-cores-1024-ram-80-vram-4xh100"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -80,7 +80,7 @@ def test_a_multiplier_means_that_many_gpus():
 
 def test_a_multiplier_still_reads_the_model():
     # Arrange
-    name = "spartan-gpu-64-cores-1024-ram-80-vram-4xh100"
+    name = "hpc1-gpu-64-cores-1024-ram-80-vram-4xh100"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -89,7 +89,7 @@ def test_a_multiplier_still_reads_the_model():
 
 def test_a_trailing_purpose_is_captured():
     # Arrange
-    name = "spartan-cpu-32-cores-64-ram-ci"
+    name = "hpc1-cpu-32-cores-64-ram-ci"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -98,7 +98,7 @@ def test_a_trailing_purpose_is_captured():
 
 def test_a_trailing_purpose_does_not_disturb_the_spec():
     # Arrange
-    name = "spartan-cpu-32-cores-64-ram-ci"
+    name = "hpc1-cpu-32-cores-64-ram-ci"
     # Act
     spec = parse_lease_name(name)
     # Assert
@@ -116,7 +116,7 @@ def test_a_hand_written_name_states_no_spec():
 
 def test_an_almost_matching_name_is_rejected():
     # Arrange — missing the -ram suffix; half-parsing it would invent a spec
-    name = "spartan-cpu-64-cores-256"
+    name = "hpc1-cpu-64-cores-256"
     # Act
     spec = parse_lease_name(name)
     # Assert

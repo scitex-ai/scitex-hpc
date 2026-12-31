@@ -289,7 +289,7 @@ def diag_pruner_fragment(fleet: FleetSpec) -> str:
     The GitHub runner writes a ``Worker_*.log`` per job plus rotating
     ``Runner_*.log`` into ``<install>/_diag`` on GPFS. Across a long-lived
     ``run.sh`` session these accumulate unbounded and consume shared-fileset
-    inodes — a contributor to the 2026-07-06 punim0264 inode wall that took
+    inodes — a contributor to the 2026-07-06 project inode wall that took
     the whole CI fleet down (a Worker cannot even start when the fileset has
     no free inodes). This loop keeps only the newest ``fleet.diag_keep`` of
     each log kind per active runner, every ``fleet.diag_prune_interval``
@@ -383,11 +383,11 @@ def build_supervisor_hold_body(fleet: FleetSpec) -> str:
         "# still queueing. Measured on the pooled supervisor: Timelimit\n"
         "# 1-00:00:00 with Elapsed 22:59:5x on EVERY hop -- and the forfeited\n"
         "# hour is exactly the window meant to cover the successor's queue\n"
-        "# wait, so each successor queued with NO runner online:\n"
-        "#     27225547  submitted 07-14T12:21  started 12:22:20      64s\n"
-        "#     27281296  submitted 07-15T11:21  started 13:24:27   2h 02m\n"
-        "#     27331011  submitted 07-16T12:24  started 07-17T04:27 16h 03m\n"
-        "#     27709706  submitted 07-21T00:26  never backfilled   OUTAGE\n"
+        "# wait, so each successor queued with NO runner online (example ids):\n"
+        "#     12345011  submitted 07-14T12:21  started 12:22:20      64s\n"
+        "#     12345012  submitted 07-15T11:21  started 13:24:27   2h 02m\n"
+        "#     12345014  submitted 07-16T12:24  started 07-17T04:27 16h 03m\n"
+        "#     12345017  submitted 07-21T00:26  never backfilled   OUTAGE\n"
         "# (cluster-local; Spartan is UTC+10.) Re-entering `wait` keeps this\n"
         "# allocation serving jobs until SLURM kills it at the boundary, so\n"
         "# the successor queues while the service is still UP. The overlap is\n"

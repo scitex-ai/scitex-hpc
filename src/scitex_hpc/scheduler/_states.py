@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 
 from ._models import JobState, JobStatus
 
@@ -22,6 +23,50 @@ _SLURM = {
 }
 
 
+# Accounting prints site-local time without its zone, and clocks differ. A day covers both;
+# job numbers do not come round again that fast.
+_CLOCK_MARGIN = timedelta(days=1)
+_TIME_FORMATS = (
+    "%Y-%m-%dT%H:%M:%S",
+    "%m/%d/%Y %H:%M:%S.%f",
+    "%m/%d/%Y %H:%M:%S",
+    "%a %b %d %H:%M:%S %Y",
+)
+
+
+def _site_time(text: str) -> datetime | None:
+    for form in _TIME_FORMATS:
+        try:
+            return datetime.strptime(text.strip(), form)
+        except ValueError:
+            continue
+    return None
+
+
+def _of_this_submission(records: list, submitted_at: str | None) -> list:
+    """Keep the records of one submission; ``records`` are ``(time text, record)``.
+
+    Schedulers reuse job numbers. With ``submitted_at`` known, only records within
+    the clock margin could belong to that submission. Keep the first such time. Without it
+    the newest submission counts. Several records with the same submit time stay
+    together, and so stay ambiguous. A record without a readable submit time is
+    kept, as nothing shows that it is another job's.
+    """
+    dated = [(_site_time(text), record) for text, record in records]
+    if submitted_at is not None:
+        submitted = datetime.fromisoformat(submitted_at).astimezone(timezone.utc)
+        local_comparison = submitted.replace(tzinfo=None)
+        oldest = local_comparison - _CLOCK_MARGIN
+        newest = local_comparison + _CLOCK_MARGIN
+        dated = [
+            (at, record) for at, record in dated if at is None or oldest <= at <= newest
+        ]
+    if dated and all(at is not None for at, _ in dated):
+        own = (max if submitted_at is None else min)(at for at, _ in dated)
+        dated = [(at, record) for at, record in dated if at == own]
+    return [record for _, record in dated]
+
+
 def slurm_queue(text: str, job_id: str) -> JobStatus | None:
     for line in text.splitlines():
         fields = line.split("|", 2)
@@ -35,12 +80,15 @@ def slurm_queue(text: str, job_id: str) -> JobStatus | None:
     return None
 
 
-def slurm_accounting(text: str, job_id: str) -> JobStatus:
+def slurm_accounting(
+    text: str, job_id: str, submitted_at: str | None = None
+) -> JobStatus:
     matching = []
     for line in text.splitlines():
         fields = line.strip().split("|")
         if fields[0] == job_id:
-            matching.append(fields)
+            matching.append((fields[3] if len(fields) > 3 else "", fields))
+    matching = _of_this_submission(matching, submitted_at)
     if not matching:
         return JobStatus(
             JobState.UNKNOWN,
@@ -116,7 +164,9 @@ def grid_engine_queue_text(text: str, job_id: str) -> JobStatus | None:
     return None
 
 
-def grid_engine_accounting(text: str, job_id: str) -> JobStatus:
+def grid_engine_accounting(
+    text: str, job_id: str, submitted_at: str | None = None
+) -> JobStatus:
     records = re.split(r"(?m)^=+\s*$", text)
     matching = []
     for record in records:
@@ -126,7 +176,8 @@ def grid_engine_accounting(text: str, job_id: str) -> JobStatus:
             if len(pair) == 2:
                 fields[pair[0]] = pair[1].strip()
         if fields.get("jobnumber") == job_id:
-            matching.append(fields)
+            matching.append((fields.get("qsub_time", ""), fields))
+    matching = _of_this_submission(matching, submitted_at)
     if not matching:
         return JobStatus(
             JobState.UNKNOWN,

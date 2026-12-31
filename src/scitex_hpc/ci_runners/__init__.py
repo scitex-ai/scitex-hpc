@@ -4,7 +4,7 @@ Background (root cause, 2026-06-25)
 -----------------------------------
 72 GitHub Actions self-hosted runners (one per SciTeX package plus a
 handful of helpers) lived under
-``/data/gpfs/projects/punim0264/ywatanabe/ci/actions-runner-<name>/``
+``/shared/projects/example-project/example-user/ci/actions-runner-<name>/``
 on Spartan and were started, by a pile of ad-hoc ``~`` band-aid scripts,
 **directly on a shared login node** (or borrowed onto unrelated holder
 jobs via ``srun --overlap``). A login node carrying 61 users at load

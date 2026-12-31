@@ -1,8 +1,8 @@
 """Tests for scitex_hpc._job_stats.
 
-Pure-parser tests over REAL captured ``sacct --parsable2`` output (Spartan
-job 26778282, a TIMEOUT run near its memory + walltime limits, and array job
-26820686). No mocks: the network wrapper ``job_stats`` is thin; everything
+Pure-parser tests over REAL captured ``sacct --parsable2`` output (cluster
+job 12345007, a TIMEOUT run near its memory + walltime limits, and array job
+12345008; job names and numbers are examples). No mocks: the network wrapper ``job_stats`` is thin; everything
 worth testing is the pure parse + derive layer.
 """
 
@@ -19,11 +19,11 @@ from scitex_hpc._job_stats import (
 _TIMEOUT_JOB = (
     "JobID|JobName|State|ExitCode|Elapsed|TotalCPU|MaxRSS|MaxDiskRead|"
     "MaxDiskWrite|ReqMem|Timelimit\n"
-    "26778282|qwen-h100-cutover|TIMEOUT|0:0|1-00:00:29|05:51:32||||128G|"
+    "12345007|example-gpu-job|TIMEOUT|0:0|1-00:00:29|05:51:32||||128G|"
     "1-00:00:00\n"
-    "26778282.batch|batch|CANCELLED|0:15|1-00:00:30|05:51:32|134193604K|"
+    "12345007.batch|batch|CANCELLED|0:15|1-00:00:30|05:51:32|134193604K|"
     "50106.86M|65763.77M||\n"
-    "26778282.extern|extern|COMPLETED|0:0|1-00:00:31|00:00:00|3096K|0.67M|"
+    "12345007.extern|extern|COMPLETED|0:0|1-00:00:31|00:00:00|3096K|0.67M|"
     "0.01M||\n"
 )
 
@@ -31,13 +31,13 @@ _TIMEOUT_JOB = (
 _ARRAY_JOB = (
     "JobID|JobName|State|ExitCode|Elapsed|TotalCPU|MaxRSS|MaxDiskRead|"
     "MaxDiskWrite|ReqMem|Timelimit\n"
-    "26820686_201|pac_rc_feit_005|COMPLETED|0:0|00:00:54|00:00:30||||16G|"
+    "12345008_201|example_task_005|COMPLETED|0:0|00:00:54|00:00:30||||16G|"
     "00:05:00\n"
-    "26820686_201.batch|batch|COMPLETED|0:0|00:00:54|00:00:30|2721644K|1.00M|"
+    "12345008_201.batch|batch|COMPLETED|0:0|00:00:54|00:00:30|2721644K|1.00M|"
     "0.50M||\n"
-    "26820686_202|pac_rc_feit_005|COMPLETED|0:0|00:01:07|00:00:31||||16G|"
+    "12345008_202|example_task_005|COMPLETED|0:0|00:01:07|00:00:31||||16G|"
     "00:05:00\n"
-    "26820686_202.batch|batch|COMPLETED|0:0|00:01:07|00:00:31|2722644K|1.00M|"
+    "12345008_202.batch|batch|COMPLETED|0:0|00:01:07|00:00:31|2722644K|1.00M|"
     "0.50M||\n"
 )
 
@@ -203,7 +203,7 @@ def test_parse_sacct_keeps_array_tasks_distinct():
     # Act
     job_ids = [r["job_id"] for r in _parse_sacct_stats(stdout)]
     # Assert
-    assert job_ids == ["26820686_201", "26820686_202"]
+    assert job_ids == ["12345008_201", "12345008_202"]
 
 
 def test_parse_sacct_array_task_not_mem_tight():

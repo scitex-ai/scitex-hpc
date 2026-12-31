@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=64
 #SBATCH --mem=128G
 #SBATCH --time=1-00:00:00
-#SBATCH --account=punim0264
+#SBATCH --account=the configured account
 #SBATCH --qos=publiccpu
 #SBATCH --job-name=spartan-ci-runner-pooled-supervisor
 #SBATCH --signal=B:USR1@3600
@@ -27,7 +27,7 @@
 # Separate CI dir from the existing 76 repo-pinned runners
 # (spartan-ci-runner-supervisor / $CI=.../ci) -- additive pilot, zero risk
 # to the existing fleet while this is being validated.
-CI=/data/gpfs/projects/punim0264/ywatanabe/ci-pooled
+CI="${CI_ROOT:-$HOME/.scitex/ci}"
 WORK_ROOT=/tmp/scitex-ci-pooled-work
 TOOLCACHE="$HOME/.runner-toolcache"
 SENTINEL="$WORK_ROOT/.supervisor-live"
@@ -164,12 +164,13 @@ echo "[pooled-supervisor] launched keepalive loops + periodic rescan (every ${RE
 #
 # That forfeited hour is exactly the window that should cover the
 # successor's SLURM queue wait. Because the incumbent left early, each
-# successor's wait was served with NO runner online at all:
+# successor's wait was served with NO runner online at all
+# (example job numbers):
 #
-#   27225547  submitted 07-14T12:21:16  started 07-14T12:22:20    64s
-#   27281296  submitted 07-15T11:21:52  started 07-15T13:24:27  2h 02m
-#   27331011  submitted 07-16T12:24:26  started 07-17T04:27:04  16h 03m
-#   27709706  submitted 07-21T00:26:56  did not backfill        OUTAGE
+#   12345011  submitted 07-14T12:21:16  started 07-14T12:22:20    64s
+#   12345012  submitted 07-15T11:21:52  started 07-15T13:24:27  2h 02m
+#   12345014  submitted 07-16T12:24:26  started 07-17T04:27:04  16h 03m
+#   12345017  submitted 07-21T00:26:56  did not backfill        OUTAGE
 #
 # (cluster-local times; Spartan is UTC+10.) Re-entering `wait` keeps this
 # allocation serving jobs until SLURM actually kills it at the walltime

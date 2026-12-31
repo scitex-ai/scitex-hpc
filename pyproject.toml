@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-hpc"
-version = "0.14.0"
+version = "0.15.0"
 description = "HPC batch dispatch across Slurm and Grid Engine, with persistent Slurm allocations for SciTeX"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.9"
-authors = [{name = "Yusuke Watanabe", email = "ywatanabe@scitex.ai"}]
+authors = [{name = "SciTeX"}]
 keywords = ["scitex", "hpc", "slurm", "grid-engine", "batch", "scheduler"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -34,11 +34,11 @@ dev = ["pytest", "coverage[toml]>=7.13.0", "pytest-cov>=7.0.0", "pytest-timeout"
 # Dev tooling belongs in `dev`, which already carries it.
 docs = [
     "sphinx>=7.0,<9",
+    "tomli; python_version < '3.11'",
     "sphinx-rtd-theme>=2.0",
     "myst-parser>=2.0",
     "sphinx-copybutton>=0.5",
     "sphinx-autodoc-typehints>=1.25",
-    "sphinx-click>=5.0",
 ]
 # PS-225 restricts extra NAMES to {all, dev, docs}, so the former `mcp` extra
 # (fastmcp) lives here rather than under its own name. fastmcp stays an OPTIONAL
@@ -104,6 +104,8 @@ where = ["src"]
 # tests/scitex_hpc/test__packaging.py.
 scitex_hpc = [
     "_skills/**/*.md",
+    "_sphinx_html/**/*",
+    "_sphinx_html/.nojekyll",
     "**/*.sh",
     "**/*.service",
     "**/*.timer",

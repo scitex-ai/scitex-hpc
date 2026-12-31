@@ -10,7 +10,7 @@
 #
 # HOST-INDEPENDENT BY CONSTRUCTION. This script used to assume Spartan in four
 # places — a required apptainer path under ~/.env-3.11, a PATH prepend to that
-# directory, an APPTAINER_TMPDIR under /data/gpfs/projects/punim0264, and an
+# directory, an APPTAINER_TMPDIR under the configured storage root and an
 # unconditional --bind of that same tree. On a runner without them it failed at
 # the mkdir, before the apptainer path was even consulted. Each is now used
 # WHEN PRESENT and skipped when absent, so the same script works on Spartan and
@@ -68,16 +68,16 @@ SIF="$(expand_tilde "${SCITEX_CI_SIF:-$HOME/.scitex/dev/containers/ci-cpu.sif}")
 
 # apptainer scratch. Prefer the shared project FS where it exists (keeps HOME
 # clean on Spartan, whose HOME is inode-capped); otherwise node-local temp.
-GPFS_ROOT="/data/gpfs/projects/punim0264"
+GPFS_ROOT="${SCITEX_HPC_CI_STORAGE:-}"
 if [ -d "$GPFS_ROOT" ]; then
-    export APPTAINER_TMPDIR="$GPFS_ROOT/ywatanabe/ci/apptainer-tmp"
+    export APPTAINER_TMPDIR="$GPFS_ROOT/.apptainer-tmp/${USER}"
 else
     export APPTAINER_TMPDIR="${TMPDIR:-/tmp}/apptainer-tmp"
 fi
 mkdir -p "$APPTAINER_TMPDIR"
 
-# --bind the project tree only where it exists: on Spartan $HOME/.scitex is a
-# symlink into punim0264 and the bind is what makes it resolve inside the
+# --bind the project tree only where configured. If the home directory uses a
+# symlink into the project filesystem, the bind is what makes it resolve inside the
 # container. Binding a nonexistent source is a hard apptainer error, so this
 # must stay conditional. --pwd "$PWD" keeps the checkout as cwd.
 BIND_ARGS=()

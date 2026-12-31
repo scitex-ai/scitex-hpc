@@ -6,33 +6,34 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLI Reference &mdash; scitex-hpc 0.8.3 documentation</title>
+  <title>CLI Reference &mdash; scitex-hpc 0.15.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
-  
+
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7f96dc5e"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=3f2861e3"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="prev" title="scitex_hpc" href="_autosummary/scitex_hpc.html" /> 
+    <link rel="prev" title="scitex_hpc.scheduler" href="_autosummary/scitex_hpc.scheduler.html" />
 </head>
 
-<body class="wy-body-for-nav"> 
+<body class="wy-body-for-nav">
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search" >
 
-          
-          
+
+
           <a href="index.html" class="icon icon-home">
             scitex-hpc
           </a>
@@ -49,30 +50,91 @@
 <li class="toctree-l1"><a class="reference internal" href="api.html">API Reference</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#scitex-hpc">scitex-hpc</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-install-shell-completion">install-shell-completion</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-list-python-apis">list-python-apis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-mcp">mcp</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-mcp-doctor">doctor</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-mcp-install">install</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-mcp-list-tools">list-tools</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-mcp-start">start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-approve">scitex-hpc approve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-audit-deploys">scitex-hpc audit-deploys</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-ci-runners">scitex-hpc ci-runners</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-ci-runners-book-supervisor">scitex-hpc ci-runners book-supervisor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-ci-runners-discover">scitex-hpc ci-runners discover</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-ci-runners-exec-supervisor">scitex-hpc ci-runners exec-supervisor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-ci-runners-show-archive">scitex-hpc ci-runners show-archive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-ci-runners-show-monitor">scitex-hpc ci-runners show-monitor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-ci-runners-show-register">scitex-hpc ci-runners show-register</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-ci-runners-watch">scitex-hpc ci-runners watch</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-print-shell-completion">print-shell-completion</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-reservations">reservations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-reservations-attach">attach</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-reservations-book">book</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-reservations-cancel">cancel</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-reservations-exec">exec</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-reservations-get">get</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-reservations-list">list</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-reservations-refresh">refresh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-compute">scitex-hpc compute</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-cancel">scitex-hpc compute cancel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-choose">scitex-hpc compute choose</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-execute">scitex-hpc compute execute</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-fetch">scitex-hpc compute fetch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-logs">scitex-hpc compute logs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-pipe">scitex-hpc compute pipe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-plan">scitex-hpc compute plan</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-status">scitex-hpc compute status</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-compute-submit">scitex-hpc compute submit</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-skills">skills</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-skills-get">get</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-skills-install">install</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-skills-list">list</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-dev">scitex-hpc dev</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-dev-skills">scitex-hpc dev skills</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-hook">scitex-hpc hook</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-hook-check">scitex-hpc hook check</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-hook-show-snippet">scitex-hpc hook show-snippet</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-install-shell-completion">scitex-hpc install-shell-completion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-lease">scitex-hpc lease</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-adopt">scitex-hpc lease adopt</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-attach">scitex-hpc lease attach</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-book">scitex-hpc lease book</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-close">scitex-hpc lease close</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-exec">scitex-hpc lease exec</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-get">scitex-hpc lease get</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-list">scitex-hpc lease list</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-sync-state">scitex-hpc lease sync-state</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-lease-verify">scitex-hpc lease verify</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-list-python-apis">scitex-hpc list-python-apis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-liveness">scitex-hpc liveness</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-liveness-check">scitex-hpc liveness check</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-liveness-check-heartbeat">scitex-hpc liveness check-heartbeat</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-mcp">scitex-hpc mcp</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-mcp-doctor">scitex-hpc mcp doctor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-mcp-install">scitex-hpc mcp install</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-mcp-list-tools">scitex-hpc mcp list-tools</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-mcp-start">scitex-hpc mcp start</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-policy">scitex-hpc policy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-policy-acquire">scitex-hpc policy acquire</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-policy-approvals">scitex-hpc policy approvals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-policy-list">scitex-hpc policy list</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-policy-show">scitex-hpc policy show</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-policy-show-ledger">scitex-hpc policy show-ledger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-policy-show-usage">scitex-hpc policy show-usage</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-print-shell-completion">scitex-hpc print-shell-completion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-quota">scitex-hpc quota</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-quota-validate">scitex-hpc quota validate</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-sentinel">scitex-hpc sentinel</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-sentinel-install">scitex-hpc sentinel install</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-sentinel-show">scitex-hpc sentinel show</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-tunnel-supervisor">scitex-hpc tunnel-supervisor</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-tunnel-supervisor-install">scitex-hpc tunnel-supervisor install</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-tunnel-supervisor-show">scitex-hpc tunnel-supervisor show</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex-hpc-walltime">scitex-hpc walltime</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-hpc-walltime-show">scitex-hpc walltime show</a></li>
 </ul>
 </li>
 </ul>
@@ -97,808 +159,1733 @@
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">CLI Reference</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="_sources/cli_reference.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
 </div>
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
-             
+
   <section id="cli-reference">
 <h1>CLI Reference<a class="headerlink" href="#cli-reference" title="Link to this heading"></a></h1>
-<p>The full <code class="docutils literal notranslate"><span class="pre">scitex-hpc</span></code> command-line surface is rendered directly from
-the live click group via <a class="reference external" href="https://sphinx-click.readthedocs.io/">sphinx-click</a>.</p>
+<p>Commands and options are generated from the Click command tree.</p>
 <section id="scitex-hpc">
 <h2>scitex-hpc<a class="headerlink" href="#scitex-hpc" title="Link to this heading"></a></h2>
-<p>scitex-hpc (v0.8.3) — scitex-hpc - Generic SLURM dispatch + persistent reservations.</p>
-<div class="line-block">
-<div class="line">Config is loaded with the SciTeX precedence chain:</div>
-<div class="line-block">
-<div class="line">config.yaml -&gt; $SCITEX_HPC_CONFIG -&gt; ~/.scitex/hpc/config.yaml -&gt; defaults</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc [OPTIONS] [COMMAND] [ARGS]...
+
+  scitex-hpc (v0.13.1) — scitex-hpc - Generic SLURM dispatch + persistent
+  reservations.
+
+  Config is loaded with the SciTeX precedence chain:
+    config.yaml -&gt; $SCITEX_HPC_CONFIG -&gt; ~/.scitex/hpc/config.yaml -&gt; defaults
+
+Options:
+  -V, --version     Show the version and exit.
+  -h, --help        Show this message and exit.
+  --help-recursive  Show help for all commands recursively.
+  --json            Emit structured JSON output (propagates to subcommands
+                    that honour it).
+
+Compute:
+  compute  Plan and manage single-node batch jobs on Slurm or Grid Engine.
+
+Site policy:
+  policy   HPC site usage policies: registry, usage ledger, approvals.
+  approve  Record the user's explicit approval for a site's priority options.
+  hook     Agent hook: check a pending shell command against site policies.
+
+Leases:
+  lease  Persistent SLURM allocations (book once, exec many).
+
+CI runners:
+  ci-runners  Durable self-hosted GitHub Actions runner fleet on SLURM.
+
+Login-node guard:
+  sentinel  HPC login-node guardrail (heavy compute + protected-path du/find).
+
+Tunnel supervisor:
+  tunnel-supervisor  Generic per-node service/tunnel keepalive supervisor
+                     (profile-driven).
+
+Decision info:
+  walltime  Empirically-verified SLURM walltime limits (not sinfo alone).
+  liveness  SLURM job-liveness instrument (ALIVE / DEAD / UNKNOWN, with
+            evidence).
+
+Service:
+  dev  Self-maintenance for scitex-hpc itself (skills, and future upkeep
+       verbs).
+
+Introspection:
+  list-python-apis  List public Python API symbols of scitex_hpc.
+  mcp               MCP (Model Context Protocol) server commands.
+
+Shell:
+  install-shell-completion  Write a TAB-completion drop-in file; never edits
+                            shell rc files.
+  print-shell-completion    Print the click-generated completion script to
+                            stdout.
+
+Other:
+  audit-deploys  Audit every EDITABLE install in a venv for deploy drift.
+  quota          Filesystem inode-quota early warning (df -i based).
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-V">
-<span id="cmdoption-scitex-hpc-version"></span><span class="sig-name descname"><span class="pre">-V</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--version</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-V" title="Link to this definition"></a></dt>
-<dd><p>Show the version and exit.</p>
-</dd></dl>
+<section id="scitex-hpc-approve">
+<h3>scitex-hpc approve<a class="headerlink" href="#scitex-hpc-approve" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc approve [OPTIONS] SITE {priority}
 
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-h">
-<span id="cmdoption-scitex-hpc-help"></span><span class="sig-name descname"><span class="pre">-h</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--help</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-h" title="Link to this definition"></a></dt>
-<dd><p>Show this message and exit.</p>
-</dd></dl>
+  Record the user's explicit approval for a site's priority options.
 
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-help-recursive">
-<span class="sig-name descname"><span class="pre">--help-recursive</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-help-recursive" title="Link to this definition"></a></dt>
-<dd><p>Show help for all commands recursively.</p>
-</dd></dl>
+  TSUBAME4 (8.7): -p -4/-3, -q prior and -ar need the user's explicit
+  instruction. The agent hook asks a human before an agent may run this.
 
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-json" title="Link to this definition"></a></dt>
-<dd><p>Emit structured JSON output (propagates to subcommands that honour it).</p>
-</dd></dl>
+  Example:
+    $ scitex-hpc approve tsubame4 priority --by "A. Example" \
+        --ref "mail 2026-12-17 'rerun with -p -4'"
 
+Options:
+  --by TEXT      The person who approved (the user, not an agent).  [required]
+  --ref TEXT     Evidence: mail id, message link, ticket.  [required]
+  --hours FLOAT  Validity.  [default: 24.0]
+  --note TEXT    Free text.
+  --help         Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-audit-deploys">
+<h3>scitex-hpc audit-deploys<a class="headerlink" href="#scitex-hpc-audit-deploys" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc audit-deploys [OPTIONS]
+
+  Audit every EDITABLE install in a venv for deploy drift.
+
+    0   nothing to act on
+    20  DRIFT: at least one install is behind or diverged from its upstream
+    21  BROKEN: at least one install's source directory is GONE
+
+  21 outranks 20 deliberately. A stale install runs old code; an install
+  whose source has vanished may not import at all, so it is a different and
+  worse fault, not a more severe grade of the same one.
+
+  `unknown` and `not-a-checkout` are NEVER faults. An unreachable origin is
+  a network blip and a real wheel has nothing to compare -- an alarm rail
+  that cannot tell "did not see" from "saw a fault" spends its credibility
+  on neither.
+
+  Measured on spartan-login1 2026-08-30 across 62 editable distributions:
+  38 behind (two by 470 commits), 2 diverged holding 58 commits that exist
+  on no remote, 9 with a vanished source of which 5 could not be imported.
+
+  READ-ONLY. It fetches and compares; it never writes to a checkout, which
+  is why it carries no --yes or --dry-run. Deploying is a separate,
+  deliberate act.
+
+  Example:
+    $ scitex-hpc audit-deploys --quiet
+    $ scitex-hpc audit-deploys --venv ~/.venv --json
+
+Options:
+  --venv TEXT        Venv to audit (default: the venv of the running
+                     interpreter, so the audit describes the environment
+                     actually in use).
+  --no-fetch         Do not fetch first. Faster, and WRONG for drift: without
+                     a fetch a stale checkout cannot see that it is behind and
+                     reports 'current'.
+  --json             Emit the rows as JSON.
+  --quiet            Print only the summary line and anything needing action.
+  --on-change        Report only when the actionable set CHANGES since the
+                     last run. This is what a timer wants: a standing
+                     condition that already reached someone must not re-page
+                     every tick. Without it every run reports the current
+                     state, which is what a human running it by hand expects.
+  --state-file TEXT  Where --on-change remembers the previous actionable set.
+  --help             Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-ci-runners">
+<h3>scitex-hpc ci-runners<a class="headerlink" href="#scitex-hpc-ci-runners" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc ci-runners [OPTIONS] COMMAND [ARGS]...
+
+  Durable self-hosted GitHub Actions runner fleet on SLURM.
+
+  Replaces the login-node band-aids: one dedicated allocation hosts all
+  runners under auto-restart keep-alive loops, with a cron health
+  monitor that alarms the operator on failure.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  book-supervisor  Book a dedicated allocation hosting the whole runner...
+  discover         List the runner install dirs found under the CI base...
+  exec-supervisor  Run the supervisor on an ALREADY-RUNNING allocation...
+  show-archive     Show a script that archives the old ``~`` band-aid...
+  show-monitor     Show the cron-driven health-monitor script.
+  show-register    Show a runner registration command with required CI...
+  watch            Run ONE supervisor health-check tick (the cron...
+</pre></div>
+</div>
+<section id="scitex-hpc-ci-runners-book-supervisor">
+<h4>scitex-hpc ci-runners book-supervisor<a class="headerlink" href="#scitex-hpc-ci-runners-book-supervisor" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc ci-runners book-supervisor [OPTIONS]
+
+  Book a dedicated allocation hosting the whole runner fleet.
+
+  Default is DRY-RUN: prints the plan and the supervisor hold body so
+  you can review before paying for a node. Add --confirm to submit.
+
+  Example (Spartan cascade, 32 cores / 128 GB / 7 days, auto-resubmit):
+    $ scitex-hpc ci-runners book-supervisor --confirm
+
+Options:
+  --host TEXT       SSH host (default: spartan).
+  --ci-base TEXT    CI base dir.
+  --exclude TEXT    Runner name(s) to exclude.
+  --name TEXT       Lease/job name.
+  --partition TEXT  SLURM partition.
+  --cpus INTEGER    cores for the whole fleet.
+  --mem TEXT        RAM for the whole fleet.
+  --time TEXT       walltime (cap: 7d cascade).
+  --account TEXT    Slurm account.
+  --qos TEXT        SLURM QOS.
+  --confirm         Actually submit the sbatch job (default is dry-run).
+  --help            Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-ci-runners-discover">
+<h4>scitex-hpc ci-runners discover<a class="headerlink" href="#scitex-hpc-ci-runners-discover" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc ci-runners discover [OPTIONS]
+
+  List the runner install dirs found under the CI base (light ls).
+
+  Example:
+    $ scitex-hpc ci-runners discover --host spartan
+    $ scitex-hpc ci-runners discover --json
+
+Options:
+  --host TEXT     SSH host (default: spartan).
+  --ci-base TEXT  CI base dir.
+  --exclude TEXT  Runner name(s) to exclude.
+  --json          Emit JSON.
+  --help          Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-ci-runners-exec-supervisor">
+<h4>scitex-hpc ci-runners exec-supervisor<a class="headerlink" href="#scitex-hpc-ci-runners-exec-supervisor" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc ci-runners exec-supervisor [OPTIONS]
+
+  Run the supervisor on an ALREADY-RUNNING allocation (no new node).
+
+  Same fleet, same keep-alive body as ``book-supervisor`` — but instead
+  of booking a fresh dedicated node (which won't schedule on a full
+  partition), it launches the supervisor as a STEP inside an existing
+  holder allocation via ``srun --jobid=&lt;holder&gt; --overlap``. The step
+  is detached with ``setsid nohup`` and stays alive because the body's
+  ``wait`` blocks in the step's foreground.
+
+  Default is DRY-RUN: prints the supervisor body + the exact srun
+  command. Add --confirm to actually launch over SSH.
+
+  Example (overlay the fleet onto running holder job 12345006):
+    $ scitex-hpc ci-runners exec-supervisor --overlap-jobid 12345006 --confirm
+
+Options:
+  --host TEXT           SSH host (default: spartan).
+  --overlap-jobid TEXT  SLURM jobid of an ALREADY-RUNNING holder allocation to
+                        overlap onto.  [required]
+  --ci-base TEXT        CI base dir.
+  --exclude TEXT        Runner name(s) to exclude.
+  --name TEXT           Lease/job name.
+  --backoff INTEGER     Seconds a keep-alive loop waits before relaunching a
+                        dead runner.
+  --toolcache TEXT      Runner tool cache dir (AGENT_TOOLSDIRECTORY /
+                        RUNNER_TOOL_CACHE).
+  --work-root TEXT      Root for per-runner _work dirs (kept off the home
+                        quota).
+  --confirm             Actually launch the overlap step (default is dry-run).
+  --help                Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-ci-runners-show-archive">
+<h4>scitex-hpc ci-runners show-archive<a class="headerlink" href="#scitex-hpc-ci-runners-show-archive" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc ci-runners show-archive [OPTIONS]
+
+  Show a script that archives the old ``~`` band-aid scripts.
+
+  Run this on the cluster AFTER the new supervisor is live — the live runners
+  still depend on the band-aids until cutover.
+
+  Example:
+    $ scitex-hpc ci-runners show-archive --out ~/.scitex/ci/archive.sh
+    $ bash ~/.scitex/ci/archive.sh   # run on the cluster after cutover
+
+Options:
+  --home TEXT  Remote home dir holding the band-aid scripts.
+  --out TEXT   Write to file (default stdout).
+  --json       Emit JSON ({"script": ...}).
+  --help       Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-ci-runners-show-monitor">
+<h4>scitex-hpc ci-runners show-monitor<a class="headerlink" href="#scitex-hpc-ci-runners-show-monitor" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc ci-runners show-monitor [OPTIONS]
+
+  Show the cron-driven health-monitor script.
+
+  Example:
+    # dedicated book-supervisor allocation (resolve by name):
+    $ scitex-hpc ci-runners show-monitor --out ~/.scitex/ci/monitor.sh
+    # exec-supervisor on an existing holder (resolve by job id):
+    $ scitex-hpc ci-runners show-monitor --overlap-jobid 12345006 --out ~/.scitex/ci/monitor.sh
+    $ chmod +x ~/.scitex/ci/monitor.sh
+    # crontab: */5 * * * * ~/.scitex/ci/monitor.sh &gt;&gt; ~/.scitex/ci/monitor.log 2&gt;&amp;1
+
+Options:
+  --host TEXT           SSH host (default: spartan).
+  --ci-base TEXT        CI base dir.
+  --exclude TEXT        Runner name(s) to exclude.
+  --name TEXT           Supervisor job name.
+  --overlap-jobid TEXT  Resolve the supervisor via this holder JOB ID (squeue
+                        --job) instead of --name. Use for the exec-supervisor
+                        deploy, where the supervisor is an --overlap step on
+                        an existing holder job (no job named --name exists, so
+                        the name lookup would false-alarm).
+  --out TEXT            Write to file (default stdout).
+  --json                Emit JSON ({"script": ...}).
+  --help                Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-ci-runners-show-register">
+<h4>scitex-hpc ci-runners show-register<a class="headerlink" href="#scitex-hpc-ci-runners-show-register" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc ci-runners show-register [OPTIONS]
+
+  Show a runner registration command with required CI route labels.
+
+  The labels selected by shared and org CPU workflows are baked into every
+  command this prints, so a re-registered or
+  freshly-stood-up runner can never drift back to the un-labelled state
+  that queues a repo's CI forever (the 2026-06-26 label-drift outage).
+  Print-only: run the emitted command on the cluster in the runner's
+  install dir with a fresh registration token.
+
+  Example:
+    $ scitex-hpc ci-runners show-register \
+        --url https://github.com/example-org/scitex-hpc \
+        --name scitex-hpc --work /tmp/scitex-ci-runner-work/scitex-hpc
+    ./config.sh --unattended --url https://github.com/... --token &lt;TOKEN&gt; \
+        --name scitex-hpc --labels spartan-cpu,scitex-ci,scitex-org-cpu \
+        --work ... --replace
+
+Options:
+  --url TEXT           Repo or org URL the runner registers to (e.g.
+                       https://github.com/example-org/scitex-hpc).  [required]
+  --name TEXT          Runner name (install-dir tag).  [required]
+  --token TEXT         Registration token from GitHub → Settings → Actions →
+                       Runners → New (short-lived; default prints a &lt;TOKEN&gt;
+                       placeholder to fill in).
+  --label TEXT         Extra label(s) to register with (repeatable). Required
+                       CI route labels are added even if omitted. Default:
+                       spartan-cpu,scitex-ci,scitex-org-cpu.
+  --work TEXT          Runner _work dir (keep off the home quota).
+  --runner-group TEXT  Runner group name.
+  --no-replace         Do NOT pass --replace (error instead of re-registering
+                       same name).
+  --json               Emit JSON ({"command": ...}).
+  --help               Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-ci-runners-watch">
+<h4>scitex-hpc ci-runners watch<a class="headerlink" href="#scitex-hpc-ci-runners-watch" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc ci-runners watch [OPTIONS]
+
+  Run ONE supervisor health-check tick (the cron watchdog entrypoint).
+
+  This is the command the federated ``scitex_dev.jobs`` JobSpec runs every few
+  minutes. It discovers the fleet, resolves the live holder job id from
+  ``--jobid-file`` (written by exec-supervisor — no fragile squeue-by-name
+  lookup), runs the health monitor, pipes any alarm to
+  ``$SCITEX_CI_ALARM_CMD``, and exits with the monitor's code:
+
+    0   fleet healthy
+    10  degraded (some runners down) — alarm fired
+    11  allocation gone / unreachable — alarm fired
+    12  supervisor UNREGISTERED (no holder jobid file) — alarm fired
+    13  runner fileset out of inodes — alarm fired
+    14  DEPLOY DRIFT: the running code is not the merged code — alarm fired
+
+  10-13 are the monitor's own codes, passed through unchanged by
+  ``sys.exit(proc.returncode)``. They start at 10 deliberately: 1-9 are
+  what bash itself returns when the generated script cannot run at all
+  (127 = interpreter/PATH, 126 = not executable, 1 = a shell-level
+  failure), so a two-digit code always means "the monitor RAN and
+  reached a verdict" and a one-digit one always means "it never got
+  that far". A watchdog that cannot tell those apart reports an
+  unreachable cluster and a broken launcher identically.
+
+  14 is this command's own, and it is the one code that is NOT a fleet
+  verdict: it says the fleet's verdict cannot be trusted because the
+  code that produced it is not the merged code. It fires only when the
+  fleet is otherwise HEALTHY -- a real outage always wins the exit code,
+  because a stale deploy must never mask a down cluster. Pass
+  ``--no-deploy-check`` to skip it (or when origin is deliberately
+  unreachable).
+
+  Example (federated cron installs this automatically):
+    $ scitex-hpc ci-runners watch
+
+Options:
+  --host TEXT        SSH host (default: spartan).
+  --ci-base TEXT     CI base dir.
+  --exclude TEXT     Runner name(s) to exclude.
+  --jobid-file TEXT  Runtime file the supervisor writes its holder job id to.
+  --no-deploy-check  Skip the deploy-drift check (exit 14). See _deploy.py for
+                     why it exists: an editable install makes a working tree
+                     the artifact, so merged silently reads as deployed.
+  --help             Show this message and exit.
+</pre></div>
+</div>
+</section>
+</section>
+<section id="scitex-hpc-compute">
+<h3>scitex-hpc compute<a class="headerlink" href="#scitex-hpc-compute" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Plan</span> <span class="ow">and</span> <span class="n">manage</span> <span class="n">single</span><span class="o">-</span><span class="n">node</span> <span class="n">batch</span> <span class="n">jobs</span> <span class="n">on</span> <span class="n">Slurm</span> <span class="ow">or</span> <span class="n">Grid</span> <span class="n">Engine</span><span class="o">.</span>
+
+<span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">compute</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Other</span><span class="p">:</span>
+  <span class="n">cancel</span>   <span class="n">Request</span> <span class="n">cancellation</span> <span class="n">of</span> <span class="n">this</span> <span class="n">job</span> <span class="n">only</span><span class="p">;</span> <span class="n">terminal</span> <span class="n">state</span> <span class="n">remains</span>
+           <span class="n">unobserved</span><span class="o">.</span>
+  <span class="n">choose</span>   <span class="n">Show</span> <span class="n">which</span> <span class="n">machine</span> <span class="n">of</span> <span class="n">a</span> <span class="n">pool</span> <span class="n">would</span> <span class="n">be</span> <span class="n">used</span><span class="p">,</span> <span class="ow">and</span> <span class="n">why</span><span class="p">;</span> <span class="n">runs</span> <span class="n">nothing</span><span class="o">.</span>
+  <span class="n">execute</span>  <span class="n">Run</span> <span class="n">a</span> <span class="n">command</span> <span class="n">on</span> <span class="n">the</span> <span class="n">machine</span> <span class="k">with</span> <span class="n">most</span> <span class="n">room</span><span class="p">;</span> <span class="n">output</span> <span class="ow">and</span> <span class="n">results</span>
+           <span class="n">come</span> <span class="n">back</span><span class="o">.</span>
+  <span class="n">fetch</span>    <span class="n">Pull</span> <span class="n">a</span> <span class="n">remote</span> <span class="n">result</span> <span class="n">directory</span> <span class="n">to</span> <span class="n">a</span> <span class="n">local</span> <span class="n">directory</span> <span class="p">(</span><span class="n">rsync</span><span class="p">,</span> <span class="n">no</span>
+           <span class="n">delete</span><span class="p">)</span><span class="o">.</span>
+  <span class="n">logs</span>     <span class="n">Print</span> <span class="n">the</span> <span class="n">tail</span> <span class="n">of</span> <span class="n">the</span> <span class="n">job</span><span class="s1">'s scheduler stdout/stderr as JSON.</span>
+  <span class="n">pipe</span>     <span class="n">Send</span> <span class="n">stdin</span> <span class="n">through</span> <span class="n">one</span> <span class="n">command</span> <span class="n">on</span> <span class="n">a</span> <span class="n">pool</span><span class="p">;</span> <span class="n">stdout</span> <span class="n">carries</span> <span class="n">only</span> <span class="n">the</span>
+           <span class="n">result</span><span class="o">.</span>
+  <span class="n">plan</span>     <span class="n">Print</span> <span class="n">a</span> <span class="n">JSON</span> <span class="n">plan</span> <span class="n">without</span> <span class="n">contacting</span> <span class="n">SSH</span> <span class="ow">or</span> <span class="n">submitting</span> <span class="n">work</span><span class="o">.</span>
+  <span class="n">status</span>   <span class="n">Query</span> <span class="n">normalized</span> <span class="n">job</span> <span class="n">state</span> <span class="ow">and</span> <span class="n">original</span> <span class="n">exit</span> <span class="n">evidence</span><span class="o">.</span>
+  <span class="n">submit</span>   <span class="n">Submit</span> <span class="n">once</span> <span class="ow">and</span> <span class="k">return</span> <span class="n">a</span> <span class="n">JSON</span> <span class="n">handle</span><span class="p">;</span> <span class="n">never</span> <span class="n">automatically</span> <span class="n">retry</span><span class="o">.</span>
+</pre></div>
+</div>
+<section id="scitex-hpc-compute-cancel">
+<h4>scitex-hpc compute cancel<a class="headerlink" href="#scitex-hpc-compute-cancel" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Request cancellation of this job only; terminal state remains unobserved.
+
+Usage: scitex-hpc compute cancel [OPTIONS]
+
+Options:
+  --profile TEXT     Named profile in the HPC configuration.  [required]
+  --config FILE      HPC configuration path.
+  --job-handle FILE  JSON handle returned by submit.  [required]
+  --yes              Acknowledge cancelling this job.  [required]
+  --help             Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute cancel --profile my-cluster --job-handle job-handle.json --yes  Request cancellation of this job only; terminal state remains unobserved.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-compute-choose">
+<h4>scitex-hpc compute choose<a class="headerlink" href="#scitex-hpc-compute-choose" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Show which machine of a pool would be used, and why; runs nothing.
+
+Usage: scitex-hpc compute choose [OPTIONS]
+
+Options:
+  --pool TEXT                     Pool name in the HPC configuration.
+                                  [required]
+  --cpus INTEGER RANGE            CPUs needed.  [default: 1; x&gt;=1]
+  --memory-mib INTEGER RANGE      Memory needed.  [default: 4096; x&gt;=1]
+  --gpus INTEGER RANGE            Free GPUs needed.  [default: 0; x&gt;=0]
+  --minutes INTEGER RANGE         Stop the command after this time.  [default:
+                                  30; x&gt;=1]
+  --data [public|internal|clinical]
+                                  Kind of data in the folder; clinical only
+                                  where the pool allows it.  [default:
+                                  internal]
+  --config FILE                   HPC configuration path.
+  --help                          Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute choose --pool own --cpus 8  Show which machine of a pool would be used, and why; runs nothing.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-compute-execute">
+<h4>scitex-hpc compute execute<a class="headerlink" href="#scitex-hpc-compute-execute" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Run a command on the machine with most room; output and results come back.
+
+Usage: scitex-hpc compute execute [OPTIONS] FOLDER COMMAND...
+
+Options:
+  --pool TEXT                     Pool name in the HPC configuration.
+                                  [required]
+  --cpus INTEGER RANGE            CPUs needed.  [default: 1; x&gt;=1]
+  --memory-mib INTEGER RANGE      Memory needed.  [default: 4096; x&gt;=1]
+  --gpus INTEGER RANGE            Free GPUs needed.  [default: 0; x&gt;=0]
+  --minutes INTEGER RANGE         Stop the command after this time.  [default:
+                                  30; x&gt;=1]
+  --data [public|internal|clinical]
+                                  Kind of data in the folder; clinical only
+                                  where the pool allows it.  [default:
+                                  internal]
+  --config FILE                   HPC configuration path.
+  --collect TEXT                  Folder inside FOLDER to bring back
+                                  afterwards; may be repeated.
+  --priority [urgent|normal|night]
+                                  Who goes first when commands wait for a
+                                  machine; without it: normal.
+  --help                          Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute execute --pool own --cpus 8 --collect out ./project -- 'python analysis.py'  Run a command on the machine with most room; output and results come back.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-compute-fetch">
+<h4>scitex-hpc compute fetch<a class="headerlink" href="#scitex-hpc-compute-fetch" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Pull a remote result directory to a local directory (rsync, no delete).
+
+Usage: scitex-hpc compute fetch [OPTIONS]
+
+Options:
+  --profile TEXT         Named profile in the HPC configuration.  [required]
+  --config FILE          HPC configuration path.
+  --job-handle FILE      JSON handle returned by submit.  [required]
+  --remote-dir TEXT      Absolute or ~/ remote result directory.  [required]
+  --local-dir DIRECTORY  Local destination directory.  [required]
+  --help                 Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute fetch --profile my-cluster --job-handle job-handle.json --remote-dir '~/runs/out' --local-dir ./out  Pull a remote result directory to a local directory (rsync, no delete).
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-compute-logs">
+<h4>scitex-hpc compute logs<a class="headerlink" href="#scitex-hpc-compute-logs" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Print the tail of the job's scheduler stdout/stderr as JSON.
+
+Usage: scitex-hpc compute logs [OPTIONS]
+
+Options:
+  --profile TEXT             Named profile in the HPC configuration.
+                             [required]
+  --config FILE              HPC configuration path.
+  --job-handle FILE          JSON handle returned by submit (scitex-hpc &gt;=
+                             0.9.4 records log paths).  [required]
+  --max-bytes INTEGER RANGE  Read at most this many trailing bytes of each
+                             stream.  [default: 65536; x&gt;=1]
+  --help                     Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute logs --profile my-cluster --job-handle job-handle.json  Print the tail of the job's scheduler stdout/stderr as JSON.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-compute-pipe">
+<h4>scitex-hpc compute pipe<a class="headerlink" href="#scitex-hpc-compute-pipe" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Send stdin through one command on a pool; stdout carries only the result.
+
+Slurm does not encrypt the bytes between machines by default.
+
+Usage: scitex-hpc compute pipe [OPTIONS] COMMAND...
+
+Options:
+  --pool TEXT                     Pool name in the HPC configuration.
+                                  [required]
+  --cpus INTEGER RANGE            CPUs needed.  [default: 1; x&gt;=1]
+  --memory-mib INTEGER RANGE      Memory needed.  [default: 4096; x&gt;=1]
+  --gpus INTEGER RANGE            Free GPUs needed.  [default: 0; x&gt;=0]
+  --minutes INTEGER RANGE         Stop the command after this time.  [default:
+                                  30; x&gt;=1]
+  --data [public|internal|clinical]
+                                  Kind of data in the folder; clinical only
+                                  where the pool allows it.  [default:
+                                  internal]
+  --config FILE                   HPC configuration path.
+  --priority [urgent|normal|night]
+  --wait-s FLOAT                  Seconds to wait for the worker.  [required]
+  --run-s FLOAT                   Seconds from startup to completion.
+                                  [required]
+  --help                          Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute pipe --pool own --wait-s 60 --run-s 30 -- cat &lt; in.bin &gt; out.bin  Send stdin through one command on a pool; stdout carries only the result.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-compute-plan">
+<h4>scitex-hpc compute plan<a class="headerlink" href="#scitex-hpc-compute-plan" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Print a JSON plan without contacting SSH or submitting work.
+
+Usage: scitex-hpc compute plan [OPTIONS]
+
+Options:
+  --profile TEXT  Named profile in the HPC configuration.  [required]
+  --config FILE   HPC configuration path.
+  --name TEXT     Correlation name; reuse it when submitting the reviewed
+                  plan.
+  --spec FILE     Portable BatchRequest JSON file.  [required]
+  --help          Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute plan --profile my-cluster --spec job.json  Print a JSON plan without contacting SSH or submitting work.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-compute-status">
+<h4>scitex-hpc compute status<a class="headerlink" href="#scitex-hpc-compute-status" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Query normalized job state and original exit evidence.
+
+Usage: scitex-hpc compute status [OPTIONS]
+
+Options:
+  --profile TEXT     Named profile in the HPC configuration.  [required]
+  --config FILE      HPC configuration path.
+  --job-handle FILE  JSON handle returned by submit.  [required]
+  --json             Emit the complete machine-readable status.
+  --help             Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute status --profile my-cluster --job-handle job-handle.json  Query normalized job state and original exit evidence.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-compute-submit">
+<h4>scitex-hpc compute submit<a class="headerlink" href="#scitex-hpc-compute-submit" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Submit once and return a JSON handle; never automatically retry.
+
+Usage: scitex-hpc compute submit [OPTIONS]
+
+Options:
+  --profile TEXT  Named profile in the HPC configuration.  [required]
+  --config FILE   HPC configuration path.
+  --name TEXT     Correlation name from the reviewed plan.
+  --spec FILE     Portable BatchRequest JSON file.  [required]
+  --yes           Acknowledge that submitting can consume billed resources.
+                  [required]
+  --help          Show this message and exit.
+
+Examples:
+  $ scitex-hpc compute submit --profile my-cluster --spec job.json --yes  Submit once and return a JSON handle; never automatically retry.
+</pre></div>
+</div>
+</section>
+</section>
+<section id="scitex-hpc-dev">
+<h3>scitex-hpc dev<a class="headerlink" href="#scitex-hpc-dev" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">dev</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
+
+  <span class="n">Self</span><span class="o">-</span><span class="n">maintenance</span> <span class="k">for</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">itself</span> <span class="p">(</span><span class="n">skills</span><span class="p">,</span> <span class="ow">and</span> <span class="n">future</span> <span class="n">upkeep</span> <span class="n">verbs</span><span class="p">)</span><span class="o">.</span>
+
+  <span class="n">Housekeeping</span> <span class="n">lives</span> <span class="n">here</span> <span class="n">so</span> <span class="n">the</span> <span class="n">top</span><span class="o">-</span><span class="n">level</span> <span class="n">command</span> <span class="n">stays</span> <span class="n">the</span> <span class="n">domain</span><span class="p">:</span>
+  <span class="n">leases</span><span class="p">,</span> <span class="n">CI</span> <span class="n">runners</span><span class="p">,</span> <span class="n">quota</span><span class="p">,</span> <span class="n">walltime</span><span class="p">,</span> <span class="n">liveness</span><span class="o">.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="n">skills</span>  <span class="n">Agent</span><span class="o">-</span><span class="n">facing</span> <span class="n">skills</span> <span class="n">bundled</span> <span class="k">with</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span><span class="o">.</span>
+</pre></div>
+</div>
+<section id="scitex-hpc-dev-skills">
+<h4>scitex-hpc dev skills<a class="headerlink" href="#scitex-hpc-dev-skills" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc dev skills [OPTIONS] [COMMAND] [ARGS]...
+
+  Agent-facing skills bundled with scitex-hpc.
+
+  Examples:
+    $ scitex-hpc dev skills list
+    $ scitex-hpc dev skills get 01_installation
+    $ scitex-hpc dev skills install                  # → ~/.scitex/dev/skills/scitex-hpc/
+    $ scitex-hpc dev skills install --claude-symlink # also expose to ~/.claude/skills/scitex/
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  get      Print the contents of a skill file by NAME (e.g.
+  install  Install this package's skills into a target directory.
+  list     List skill files bundled with this package.
+</pre></div>
+</div>
+<section id="scitex-hpc-dev-skills-get">
+<h5>scitex-hpc dev skills get<a class="headerlink" href="#scitex-hpc-dev-skills-get" title="Link to this heading"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc dev skills get [OPTIONS] NAME
+
+  Print the contents of a skill file by NAME (e.g. ``01_installation``).
+
+  Example:
+    $ scitex-hpc dev skills get 01_installation
+    $ scitex-hpc dev skills get 02_quick-start --json
+
+Options:
+  --json  Emit machine-readable JSON.
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-dev-skills-install">
+<h5>scitex-hpc dev skills install<a class="headerlink" href="#scitex-hpc-dev-skills-install" title="Link to this heading"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc dev skills install [OPTIONS]
+
+  Install this package's skills into a target directory.
+
+  Example:
+    $ scitex-hpc dev skills install
+    $ scitex-hpc dev skills install --claude-symlink
+    $ scitex-hpc dev skills install --no-link --dest /tmp/scitex-hpc-skills
+
+Options:
+  --dest PATH       Destination dir (default: ~/.scitex/dev/skills/scitex-
+                    hpc/).
+  --no-link         Copy files instead of symlinking. Default is symlink.
+  --claude-symlink  Also expose at ~/.claude/skills/scitex/ for Claude Code
+                    consumers.
+  --dry-run         Preview without copying/linking.
+  -y, --yes         Skip confirmation prompt.
+  --help            Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-dev-skills-list">
+<h5>scitex-hpc dev skills list<a class="headerlink" href="#scitex-hpc-dev-skills-list" title="Link to this heading"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc dev skills list [OPTIONS]
+
+  List skill files bundled with this package.
+
+  Example:
+    $ scitex-hpc dev skills list
+    $ scitex-hpc dev skills list --json
+
+Options:
+  --json  Emit machine-readable JSON.
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="scitex-hpc-hook">
+<h3>scitex-hpc hook<a class="headerlink" href="#scitex-hpc-hook" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">hook</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
+
+  <span class="n">Agent</span> <span class="n">hook</span><span class="p">:</span> <span class="n">check</span> <span class="n">a</span> <span class="n">pending</span> <span class="n">shell</span> <span class="n">command</span> <span class="n">against</span> <span class="n">site</span> <span class="n">policies</span><span class="o">.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="n">check</span>         <span class="n">Decide</span> <span class="n">a</span> <span class="n">pending</span> <span class="n">tool</span> <span class="n">call</span><span class="p">:</span> <span class="n">allow</span> <span class="p">(</span><span class="n">silent</span><span class="p">),</span> <span class="n">deny</span> <span class="ow">or</span> <span class="n">ask</span><span class="o">.</span>
+  <span class="n">show</span><span class="o">-</span><span class="n">snippet</span>  <span class="n">Print</span> <span class="n">the</span> <span class="n">settings</span><span class="o">.</span><span class="n">json</span> <span class="n">snippet</span> <span class="n">that</span> <span class="n">installs</span> <span class="n">the</span> <span class="n">hook</span> <span class="ow">in</span><span class="o">...</span>
+</pre></div>
+</div>
+<section id="scitex-hpc-hook-check">
+<h4>scitex-hpc hook check<a class="headerlink" href="#scitex-hpc-hook-check" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc hook check [OPTIONS]
+
+  Decide a pending tool call: allow (silent), deny or ask.
+
+  Reads Claude Code PreToolUse JSON on stdin. With --format plain the exit
+  code is 0 allow, 2 deny, 3 ask (for other agents). The installed ``scitex-
+  hpc hook check`` takes a fast path that skips this CLI tree.
+
+  Example:
+    $ scitex-hpc hook check --format plain --command "ssh tsubame qstat"
+
+Options:
+  --command TEXT                Check this command instead of reading JSON on
+                                stdin.
+  --format [claude|plain|json]  [default: claude]
+  --no-record                   Check only; do not write the ledger.
+  --help                        Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-hook-show-snippet">
+<h4>scitex-hpc hook show-snippet<a class="headerlink" href="#scitex-hpc-hook-show-snippet" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc hook show-snippet [OPTIONS]
+
+  Print the settings.json snippet that installs the hook in Claude Code.
+
+  Example:
+    $ scitex-hpc hook show-snippet --json
+
+Options:
+  --json  Emit only the JSON snippet.
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
+</section>
 <section id="scitex-hpc-install-shell-completion">
-<h3>install-shell-completion<a class="headerlink" href="#scitex-hpc-install-shell-completion" title="Link to this heading"></a></h3>
-<p>Wire up <code class="docutils literal notranslate"><span class="pre">&lt;TAB&gt;</span></code> completion in the user’s shell rc.</p>
-<div class="line-block">
-<div class="line">Examples:</div>
-<div class="line-block">
-<div class="line">scitex-hpc install-shell-completion              # → ~/.bashrc</div>
-<div class="line">scitex-hpc install-shell-completion –shell zsh  # → ~/.zshrc</div>
-<div class="line">scitex-hpc install-shell-completion –dry-run    # preview only</div>
-</div>
-</div>
-<div class="line-block">
-<div class="line">Activate in the current shell after install:</div>
-<div class="line-block">
-<div class="line">source ~/.bashrc</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>install-shell-completion<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<h3>scitex-hpc install-shell-completion<a class="headerlink" href="#scitex-hpc-install-shell-completion" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">install</span><span class="o">-</span><span class="n">shell</span><span class="o">-</span><span class="n">completion</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span>
+
+  <span class="n">Write</span> <span class="n">a</span> <span class="n">TAB</span><span class="o">-</span><span class="n">completion</span> <span class="n">drop</span><span class="o">-</span><span class="ow">in</span> <span class="n">file</span><span class="p">;</span> <span class="n">never</span> <span class="n">edits</span> <span class="n">shell</span> <span class="n">rc</span> <span class="n">files</span><span class="o">.</span>
+
+  <span class="n">Writes</span> <span class="n">into</span> <span class="n">the</span> <span class="n">per</span><span class="o">-</span><span class="n">user</span> <span class="n">directory</span> <span class="n">the</span> <span class="n">shell</span><span class="s1">'s completion framework scans.</span>
+  <span class="n">Idempotent</span><span class="p">;</span> <span class="n">refuses</span> <span class="n">to</span> <span class="n">write</span> <span class="n">into</span> <span class="n">a</span> <span class="n">git</span> <span class="n">work</span> <span class="n">tree</span><span class="o">.</span>
+
+  <span class="n">Examples</span><span class="p">:</span>
+    <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">install</span><span class="o">-</span><span class="n">shell</span><span class="o">-</span><span class="n">completion</span>              <span class="c1"># bash drop-in</span>
+    <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">install</span><span class="o">-</span><span class="n">shell</span><span class="o">-</span><span class="n">completion</span> <span class="o">--</span><span class="n">shell</span> <span class="n">zsh</span>  <span class="c1"># zsh site-functions</span>
+    <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">install</span><span class="o">-</span><span class="n">shell</span><span class="o">-</span><span class="n">completion</span> <span class="o">--</span><span class="n">dry</span><span class="o">-</span><span class="n">run</span>    <span class="c1"># preview only</span>
+
+  <span class="n">Targets</span><span class="p">:</span>
+    <span class="n">bash</span>  <span class="o">~/.</span><span class="n">local</span><span class="o">/</span><span class="n">share</span><span class="o">/</span><span class="n">bash</span><span class="o">-</span><span class="n">completion</span><span class="o">/</span><span class="n">completions</span><span class="o">/</span><span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span>
+    <span class="n">zsh</span>   <span class="o">~/.</span><span class="n">local</span><span class="o">/</span><span class="n">share</span><span class="o">/</span><span class="n">zsh</span><span class="o">/</span><span class="n">site</span><span class="o">-</span><span class="n">functions</span><span class="o">/</span><span class="n">_scitex</span><span class="o">-</span><span class="n">hpc</span>
+    <span class="n">fish</span>  <span class="o">~/.</span><span class="n">config</span><span class="o">/</span><span class="n">fish</span><span class="o">/</span><span class="n">completions</span><span class="o">/</span><span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span><span class="o">.</span><span class="n">fish</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">shell</span> <span class="p">[</span><span class="n">bash</span><span class="o">|</span><span class="n">zsh</span><span class="o">|</span><span class="n">fish</span><span class="p">]</span>  <span class="n">Target</span> <span class="n">shell</span><span class="o">.</span> <span class="n">Default</span><span class="p">:</span> <span class="n">bash</span><span class="o">.</span>
+  <span class="o">--</span><span class="n">dry</span><span class="o">-</span><span class="n">run</span>                <span class="n">Print</span> <span class="n">the</span> <span class="n">target</span> <span class="n">drop</span><span class="o">-</span><span class="ow">in</span> <span class="n">path</span> <span class="n">without</span> <span class="n">writing</span><span class="o">.</span>
+  <span class="o">-</span><span class="n">y</span><span class="p">,</span> <span class="o">--</span><span class="n">yes</span>                <span class="n">Skip</span> <span class="n">confirmation</span> <span class="n">prompt</span><span class="o">.</span>
+  <span class="o">--</span><span class="n">help</span>                   <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-install-shell-completion-shell">
-<span class="sig-name descname"><span class="pre">--shell</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;shell&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-install-shell-completion-shell" title="Link to this definition"></a></dt>
-<dd><p>Target shell. Default: bash.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Options<span class="colon">:</span></dt>
-<dd class="field-odd"><p>bash | zsh | fish</p>
-</dd>
-</dl>
-</dd></dl>
+</section>
+<section id="scitex-hpc-lease">
+<h3>scitex-hpc lease<a class="headerlink" href="#scitex-hpc-lease" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease [OPTIONS] COMMAND [ARGS]...
 
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-install-shell-completion-dry-run">
-<span class="sig-name descname"><span class="pre">--dry-run</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-install-shell-completion-dry-run" title="Link to this definition"></a></dt>
-<dd><p>Print the eval line and target rc file without writing.</p>
-</dd></dl>
+  Persistent SLURM allocations (book once, exec many).
 
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-install-shell-completion-y">
-<span id="cmdoption-scitex-hpc-install-shell-completion-yes"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--yes</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-install-shell-completion-y" title="Link to this definition"></a></dt>
-<dd><p>Skip confirmation prompt.</p>
-</dd></dl>
+  Note: the legacy ``reservations`` command is a deprecated alias for
+  ``lease`` and forwards to these same subcommands.
 
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  adopt       Register an EXISTING running SLURM job as a reservation (no...
+  attach      Open an interactive shell on the reservation's compute node.
+  book        Submit a hold-job and wait for SLURM allocation.
+  close       scancel + clear lease state for a reservation.
+  exec        Run a command inside the reservation's allocation.
+  get         Show one reservation as JSON.
+  list        List active reservations.
+  sync-state  Re-discover the current job_id via squeue (after walltime...
+  verify      Check a lease NAME against the allocation SLURM actually...
+</pre></div>
+</div>
+<section id="scitex-hpc-lease-adopt">
+<h4>scitex-hpc lease adopt<a class="headerlink" href="#scitex-hpc-lease-adopt" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease adopt [OPTIONS] NAME
+
+  Register an EXISTING running SLURM job as a reservation (no sbatch).
+
+  Writes the SAME lease state ``book`` writes — but adopts a job that is
+  already running instead of submitting a new one. Use this to bring an ad-hoc
+  / externally-submitted hold-job under reservation management WITHOUT
+  requesting a new node. After adopt, ``lease get NAME`` and ``lease sync-
+  state NAME`` work normally; ``sync-state`` re-discovers the job_id by NAME
+  via squeue (so it survives a future re-key / resubmit).
+
+  --persistent only MARKS the lease persistent. It does NOT (and cannot)
+  add a SIGUSR1 walltime auto-resubmit trap to an already-running ad-hoc
+  job — that trap is installed only by ``book --persistent`` at sbatch
+  time. At walltime the adopted job ends; the solver then re-books one
+  fresh node (the single unavoidable future allocation).
+
+  Refuses to overwrite an existing lease of the same id — cancel it first
+  if you mean to re-adopt a different job under the same name.
+
+  Example — adopt the long-running CI lease so the solver refresh-tracks
+  it instead of booking a new node:
+    $ scitex-hpc lease adopt spartan-ci-runner-permanent \
+        --job-id 12345005 --host spartan --persistent
+
+Options:
+  --job-id TEXT      SLURM job id of the ALREADY-RUNNING job to register (from
+                     squeue).  [required]
+  --host TEXT        SSH host the job runs on (e.g. spartan). Optional — falls
+                     back to $SCITEX_HPC_HOST or ~/.scitex/hpc/config.yaml's
+                     `host:` if unset.
+  --persistent       MARK the adopted lease persistent so the solver tracks it
+                     as a long-lived allocation. NOTE: adopt canNOT retro-fit
+                     a SIGUSR1 walltime auto-resubmit trap onto an already-
+                     running ad-hoc job (that trap can only be installed at
+                     sbatch time by `book --persistent`). The flag only sets
+                     the metadata; at walltime the job ends and the solver re-
+                     books a fresh node — the one unavoidable future node.
+                     Until then, `ensure` refresh-tracks this lease instead of
+                     requesting a new node.
+  --no-refresh-node  Skip the one-time squeue probe that fills in the compute
+                     node.
+  --json             Emit JSON output.
+  --help             Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-lease-attach">
+<h4>scitex-hpc lease attach<a class="headerlink" href="#scitex-hpc-lease-attach" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease attach [OPTIONS] NAME
+
+  Open an interactive shell on the reservation's compute node.
+
+  Example:
+    $ scitex-hpc lease attach dev-pool
+    $ scitex-hpc lease attach dev-pool --shell zsh
+
+Options:
+  --host TEXT
+  --shell TEXT
+  --help        Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-lease-book">
+<h4>scitex-hpc lease book<a class="headerlink" href="#scitex-hpc-lease-book" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease book [OPTIONS] NAME
+
+  Submit a hold-job and wait for SLURM allocation.
+
+  Naming convention (use this for NAME — encodes the shape so any
+  operator can read it without re-discovering the allocation):
+    CPU-only : &lt;cluster&gt;-cpu-&lt;cores&gt;-cores-&lt;ram_gb&gt;-ram
+                e.g. spartan-cpu-64-cores-256-ram
+    GPU      : &lt;cluster&gt;-gpu-&lt;cores&gt;-cores-&lt;ram_gb&gt;-ram-&lt;vram_gb&gt;-vram-&lt;gputype&gt;
+                e.g. spartan-gpu-16-cores-128-ram-80-vram-h100
+                     spartan-gpu-8-cores-128-ram-80-vram-a100
+  Suffix the GPU type at the end so similar-shape allocations on
+  different GPU classes don't collide (always include it for GPU
+  reservations). For multiple GPUs, use `-NxTYPE` (e.g.
+  `...-80-vram-4xh100`). Always embed the cluster prefix so multi-
+  cluster operators don't collide on the same lease id.
+
+  Verified-working examples on Spartan (account=example-project):
+
+    # CPU — cascade partition (64 cores / 256 GB / 7 days)
+    $ scitex-hpc lease book spartan-cpu-64-cores-256-ram \
+        --partition cascade \
+        --cpus 64 --mem 256G --time 7-0 \
+        --account example-project --qos publiccpu --persistent
+
+    # CPU — sapphire partition (64 cores / 128 GB / 7 days)
+    $ scitex-hpc lease book spartan-cpu-64-cores-128-ram \
+        --partition sapphire \
+        --cpus 64 --mem 128G --time 7-0 \
+        --account example-project --qos publiccpu --persistent
+
+    # GPU — 1× H100 (16 cores / 128 GB / 7 days)
+    $ scitex-hpc lease book spartan-gpu-16-cores-128-ram-80-vram-h100 \
+        --partition gpu-h100 \
+        --cpus 16 --mem 128G --gpus H100:1 --time 7-0 \
+        --account example-project --qos feit --persistent
+
+    # GPU — 1× A100 (8 cores / 128 GB / 7 days)
+    $ scitex-hpc lease book spartan-gpu-8-cores-128-ram-80-vram-a100 \
+        --partition gpu-a100 \
+        --cpus 8 --mem 128G --gpus A100:1 --time 7-0 \
+        --account example-project --qos publicgpu --persistent
+
+  Spartan gotchas (learned the hard way):
+    * --gpus value is case-sensitive on Spartan: use UPPERCASE
+      `H100:1`, `A100:1` — lowercase fails with
+      "Requested node configuration is not available".
+    * Per-GPU caps on shared nodes:
+        - gpu-a100 nodes: 32 cores / 512 GB / 4 A100  → max 8 cores
+          and 128 GB per A100.
+        - gpu-h100 nodes: 64 cores / 1 TB  / 4 H100   → max 16 cores
+          and ~256 GB per H100.
+      Asking above these caps for a 1-GPU job is rejected.
+    * QOS by partition (account=example-project):
+        - cascade / sapphire (CPU)  → --qos publiccpu
+        - gpu-a100                  → --qos publicgpu
+        - gpu-h100                  → --qos feit
+
+Options:
+  --host TEXT            SSH host to submit sbatch from (e.g. spartan).
+                         Optional — falls back to $SCITEX_HPC_HOST or
+                         ~/.scitex/hpc/config.yaml's `host:` if unset, so an
+                         operator with a single cluster doesn't need to pass
+                         this every time.
+  --partition TEXT
+  --cpus INTEGER
+  --time TEXT            walltime, e.g. 7-0 or 01:00:00
+  --mem TEXT
+  --nodelist NODE        Pin the allocation to a specific node (e.g. spartan-
+                         node198). SLURM will wait for the named node to free
+                         up rather than scheduling elsewhere.
+  --account TEXT         SLURM account / project to bill (e.g. example-
+                         project).
+  --qos TEXT             SLURM QOS tier (e.g. publiccpu).
+  --gpus SPEC            Request GPUs. Pass-through to SLURM's --gpus=&lt;SPEC&gt;.
+                         Examples: '1' (any 1 GPU), 'a100:2' (two A100s),
+                         'h100:4'. Omit for CPU-only allocations.
+  --persistent           walltime auto-resubmit via SIGUSR1 (Phase 2).
+  --hold-body TEXT       Custom sbatch script body (default: tail -f
+                         /dev/null).
+  --tmux-server SOCKET   Bootstrap a long-lived tmux server with this socket
+                         name as the job's PID 1. Required for scitex-agent-
+                         container's slurm-tenant runtime. Example: --tmux-
+                         server sac
+  --poll-timeout FLOAT
+  --poll-interval FLOAT
+  --dry-run              Print plan without sbatch'ing.
+  -y, --yes              Skip confirmation prompt.
+  --json                 Emit JSON output.
+  --help                 Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-lease-close">
+<h4>scitex-hpc lease close<a class="headerlink" href="#scitex-hpc-lease-close" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease close [OPTIONS] NAME
+
+  scancel + clear lease state for a reservation.
+
+  Example:
+    $ scitex-hpc lease close dev-pool
+    $ scitex-hpc lease close dev-pool --no-missing-ok
+
+Options:
+  --host TEXT
+  --missing-ok / --no-missing-ok  Exit 0 if the lease is already gone
+                                  (default).
+  --dry-run                       Print plan without scancel'ing.
+  -y, --yes                       Skip confirmation prompt.
+  --help                          Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-lease-exec">
+<h4>scitex-hpc lease exec<a class="headerlink" href="#scitex-hpc-lease-exec" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease exec [OPTIONS] NAME COMMAND
+
+  Run a command inside the reservation's allocation.
+
+  Example:
+    $ scitex-hpc lease exec dev-pool 'hostname'
+    $ scitex-hpc lease exec dev-pool 'python -m pytest'
+
+Options:
+  --host TEXT
+  --dry-run    Print plan without ssh-execing.
+  -y, --yes    Skip confirmation prompt.
+  --help       Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-lease-get">
+<h4>scitex-hpc lease get<a class="headerlink" href="#scitex-hpc-lease-get" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease get [OPTIONS] NAME
+
+  Show one reservation as JSON.
+
+  Example:
+    $ scitex-hpc lease get dev-pool
+    $ scitex-hpc lease get dev-pool --json
+
+Options:
+  --host TEXT
+  --json       Emit JSON output.
+  --help       Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-lease-list">
+<h4>scitex-hpc lease list<a class="headerlink" href="#scitex-hpc-lease-list" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease list [OPTIONS]
+
+  List active reservations.
+
+  A renewal that failed is known here after ``lease sync-state``.
+
+  Example:
+    $ scitex-hpc lease list
+    $ scitex-hpc lease list --json
+
+Options:
+  --json  Emit JSON output.
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-lease-sync-state">
+<h4>scitex-hpc lease sync-state<a class="headerlink" href="#scitex-hpc-lease-sync-state" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease sync-state [OPTIONS] NAME
+
+  Re-discover the current job_id via squeue (after walltime auto-resubmit).
+
+  Reconciles the LOCAL lease record from SLURM's live state. It moves no files
+  — ``scitex_hpc.sync`` is the file transfer, which is why this verb names its
+  object (``sync-state``) rather than being a bare ``sync``.
+
+  It REWRITES the local lease record, so it takes ``--dry-run`` like the
+  other mutating verbs. The dry run performs the same squeue query and
+  prints the record it would have saved — it is the real answer withheld,
+  not a description of one.
+
+  Example:
+    $ scitex-hpc lease sync-state dev-pool
+    $ scitex-hpc lease sync-state dev-pool --dry-run
+    $ scitex-hpc lease sync-state dev-pool --json
+
+Options:
+  --host TEXT
+  --dry-run    Query squeue and print the record it WOULD write, without
+               saving.
+  -y, --yes    Skip confirmation prompt.
+  --json       Emit JSON output.
+  --help       Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-lease-verify">
+<h4>scitex-hpc lease verify<a class="headerlink" href="#scitex-hpc-lease-verify" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc lease verify [OPTIONS] LABEL
+
+  Check a lease NAME against the allocation SLURM actually granted.
+
+  The name is the spec. It is also an on-disk key -- it appears in lease
+  files, unit files, `squeue`, and every card that refers to the allocation.
+  So a lease booked as 64 cores and granted 32 keeps the old name, and every
+  downstream reader believes the name.
+
+    0   match, or nothing to check
+    30  MISMATCH: the grant differs from what the name claims
+
+  This NEVER renames anything. Auto-renaming would turn a loud failure into
+  a silent one: the name would quietly become true and the fact that a
+  request went unmet would disappear (operator, 2026-07-12). Read-only --
+  it does not submit, cancel or modify any job.
+
+  A name outside the `lease book` grammar reports `unknown`, not a fault: a
+  name that promised nothing cannot have broken a promise.
+
+  Example:
+    $ scitex-hpc lease verify spartan-cpu-32-cores-64-ram --job-id 12345019
+    $ scitex-hpc lease verify 12345019 --json
+
+Options:
+  --job-id TEXT  SLURM job id to compare against. Defaults to LABEL when LABEL
+                 is numeric, so `lease verify 12345019` works.
+  --json         Emit the verdict as JSON.
+  --help         Show this message and exit.
+</pre></div>
+</div>
+</section>
 </section>
 <section id="scitex-hpc-list-python-apis">
-<h3>list-python-apis<a class="headerlink" href="#scitex-hpc-list-python-apis" title="Link to this heading"></a></h3>
-<p>List public Python API symbols of scitex_hpc.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc list-python-apis</div>
-<div class="line">$ scitex-hpc list-python-apis –json</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>list-python-apis<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<h3>scitex-hpc list-python-apis<a class="headerlink" href="#scitex-hpc-list-python-apis" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc list-python-apis [OPTIONS]
+
+  List public Python API symbols of scitex_hpc.
+
+  Example:
+    $ scitex-hpc list-python-apis
+    $ scitex-hpc list-python-apis --json
+
+Options:
+  -v, --verbose  Verbosity (-v, -vv).
+  --json         Output as JSON.
+  --help         Show this message and exit.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-list-python-apis-v">
-<span id="cmdoption-scitex-hpc-list-python-apis-verbose"></span><span class="sig-name descname"><span class="pre">-v</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--verbose</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-list-python-apis-v" title="Link to this definition"></a></dt>
-<dd><p>Verbosity (-v, -vv).</p>
-</dd></dl>
+</section>
+<section id="scitex-hpc-liveness">
+<h3>scitex-hpc liveness<a class="headerlink" href="#scitex-hpc-liveness" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">liveness</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
 
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-list-python-apis-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-list-python-apis-json" title="Link to this definition"></a></dt>
-<dd><p>Output as JSON.</p>
-</dd></dl>
+  <span class="n">SLURM</span> <span class="n">job</span><span class="o">-</span><span class="n">liveness</span> <span class="n">instrument</span> <span class="p">(</span><span class="n">ALIVE</span> <span class="o">/</span> <span class="n">DEAD</span> <span class="o">/</span> <span class="n">UNKNOWN</span><span class="p">,</span> <span class="k">with</span> <span class="n">evidence</span><span class="p">)</span><span class="o">.</span>
 
+  <span class="n">SLURM</span> <span class="n">on</span> <span class="n">the</span> <span class="n">login</span> <span class="n">node</span> <span class="ow">is</span> <span class="n">the</span> <span class="n">only</span> <span class="n">authoritative</span> <span class="n">dead</span><span class="o">-</span><span class="n">signal</span><span class="p">:</span> <span class="n">once</span> <span class="n">an</span>
+  <span class="n">allocation</span> <span class="n">ends</span><span class="p">,</span> <span class="n">pam_slurm_adopt</span> <span class="n">blocks</span> <span class="n">login</span><span class="o">-&gt;</span><span class="n">compute</span> <span class="n">ssh</span><span class="p">,</span> <span class="n">so</span> <span class="n">a</span> <span class="n">tmux</span>
+  <span class="n">probe</span> <span class="n">can</span> <span class="n">only</span> <span class="n">ever</span> <span class="n">say</span> <span class="n">UNKNOWN</span><span class="o">.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="n">check</span>            <span class="n">Report</span> <span class="n">whether</span> <span class="n">a</span> <span class="n">SLURM</span> <span class="n">job</span> <span class="ow">is</span> <span class="n">ALIVE</span><span class="p">,</span> <span class="n">DEAD</span><span class="p">,</span> <span class="ow">or</span> <span class="n">UNKNOWN</span><span class="p">,</span><span class="o">...</span>
+  <span class="n">check</span><span class="o">-</span><span class="n">heartbeat</span>  <span class="n">Report</span> <span class="n">whether</span> <span class="n">a</span> <span class="n">cadenced</span> <span class="n">background</span> <span class="n">loop</span> <span class="ow">is</span> <span class="n">running</span><span class="p">,</span><span class="o">...</span>
+</pre></div>
+</div>
+<section id="scitex-hpc-liveness-check">
+<h4>scitex-hpc liveness check<a class="headerlink" href="#scitex-hpc-liveness-check" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc liveness check [OPTIONS]
+
+  Report whether a SLURM job is ALIVE, DEAD, or UNKNOWN, as JSON.
+
+  Contract (the JSON `verdict` field is the contract, not the exit code):
+    ALIVE   squeue rc=0 and the job is present in an active state
+            (RUNNING / PENDING / CONFIGURING / COMPLETING).
+    DEAD    Positive evidence only: squeue rc=0 with the job absent, AND
+            sacct rc=0 reporting a terminal state (or confirming the
+            absence with a witness query proving the window is populated).
+    UNKNOWN Everything else — any non-zero exit, stderr indicating
+            failure, transport error, unparseable output, a job-id outside
+            the sacct retention window, a name matching 2+ jobs, or a
+            recycled job-id whose name does not match.
+
+  At least one of --job-id / --name is required; --node alone cannot
+  identify a job. Exit code is 0 whenever a verdict was produced (all
+  three are legitimate answers) and 2 for a usage error, so exit status
+  never conflates with the verdict.
+
+  Example:
+    $ scitex-hpc liveness check --job-id 12345002 --name spartan-cpu-agent
+    $ scitex-hpc liveness check --name spartan-cpu-agent --host spartan
+
+Options:
+  --job-id TEXT        SLURM job id to check.
+  --name TEXT          SLURM job name (friendly/lease name).
+  --node TEXT          Expected compute node; cross-check only (a mismatch
+                       yields UNKNOWN).
+  --host TEXT          SSH login host (falls back to $SCITEX_HPC_HOST / user
+                       config).
+  --sacct-window TEXT  sacct --starttime window; older job-ids are UNKNOWN,
+                       never DEAD.  [default: now-7days]
+  --indent INTEGER     JSON indent (pass 0 for a single compact line).
+                       [default: 2]
+  --help               Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-liveness-check-heartbeat">
+<h4>scitex-hpc liveness check-heartbeat<a class="headerlink" href="#scitex-hpc-liveness-check-heartbeat" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc liveness check-heartbeat [OPTIONS]
+
+  Report whether a cadenced background loop is running, as JSON.
+
+  For components that are NOT SLURM jobs: a bare loop holding a lockfile and
+  appending to a log on a fixed interval. `liveness check` cannot see these
+  at all — they live inside somebody else's allocation.
+
+  Contract (the JSON `verdict` field is the contract, not the exit code):
+    ALIVE   A holder is observed AND the last tick is within interval*grace.
+    STALLED A holder is observed but the cadence was missed — the process
+            exists and is not doing its job. Never folded into ALIVE.
+    STOPPED Positive, NODE-LOCAL evidence of no holder: the recorded pid has
+            no /proc entry, or a non-blocking acquire of the lock succeeded,
+            and the probe ran on the node the component started on.
+    UNKNOWN Everything else — transport failure, truncated probe output, no
+            log, unknown cadence, a recycled pid, or any negative holder
+            observation made from a DIFFERENT node than the holder's.
+
+  Why the node rule: /proc is node-local and flock is not guaranteed
+  cluster-coherent on shared storage, so a probe from the login node can
+  acquire a lock a compute node genuinely holds. A false STOPPED authorises
+  starting a second copy, and two copies read-modify-writing shared state is
+  worse than none — both logs keep moving, so it presents as healthy.
+
+  PATHS ARE REMOTE AND MUST BE ABSOLUTE. A tilde is expanded by YOUR shell
+  before this command runs, so a tilde path sends your own home directory to
+  the remote host. The local home directory may be absent there — the probe then reports no log and the verdict is UNKNOWN.
+  Honest, but it is your path that was wrong, not the world.
+
+  Example:
+    $ scitex-hpc liveness check-heartbeat \
+        --log /example/remote-user/.scitex/hpc/runtime/x.log \
+        --lock /example/remote-user/.scitex/hpc/runtime/x.lock \
+        --match bridge --host spartan
+
+Options:
+  --log TEXT          ABSOLUTE path to the component's heartbeat log ON THE
+                      REMOTE HOST. A tilde path is expanded by your local
+                      shell before this command sees it, so you would send
+                      your own home directory to another machine.  [required]
+  --lock TEXT         ABSOLUTE path to its lockfile on the remote host (same
+                      caveat as --log). Without one, no holder can be observed
+                      and a stale cadence can only ever be UNKNOWN.
+  --interval INTEGER  Cadence in seconds. Read from the START line
+                      ('interval=1800s') when omitted.
+  --grace FLOAT       Multiplier on the cadence before a missed tick counts as
+                      STALLED.  [default: 1.5]
+  --match TEXT        Substring the holder's /proc/&lt;pid&gt;/cmdline must contain;
+                      guards against a recycled pid.
+  --host TEXT         SSH host to probe FROM. To earn STOPPED this must be the
+                      node the component started on (falls back to
+                      $SCITEX_HPC_HOST / user config).
+  --indent INTEGER    JSON indent (pass 0 for a single compact line).
+                      [default: 2]
+  --help              Show this message and exit.
+</pre></div>
+</div>
+</section>
 </section>
 <section id="scitex-hpc-mcp">
-<h3>mcp<a class="headerlink" href="#scitex-hpc-mcp" title="Link to this heading"></a></h3>
-<p>MCP (Model Context Protocol) server commands.</p>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>mcp<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+<h3>scitex-hpc mcp<a class="headerlink" href="#scitex-hpc-mcp" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">mcp</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="p">[</span><span class="n">COMMAND</span><span class="p">]</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
+
+  <span class="n">MCP</span> <span class="p">(</span><span class="n">Model</span> <span class="n">Context</span> <span class="n">Protocol</span><span class="p">)</span> <span class="n">server</span> <span class="n">commands</span><span class="o">.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="n">doctor</span>      <span class="n">Check</span> <span class="n">MCP</span> <span class="n">server</span> <span class="n">health</span> <span class="ow">and</span> <span class="n">dependencies</span><span class="o">.</span>
+  <span class="n">install</span>     <span class="n">Show</span> <span class="n">MCP</span> <span class="n">installation</span> <span class="ow">and</span> <span class="n">configuration</span> <span class="n">instructions</span><span class="o">.</span>
+  <span class="nb">list</span><span class="o">-</span><span class="n">tools</span>  <span class="n">List</span> <span class="n">MCP</span> <span class="n">tools</span> <span class="n">exposed</span> <span class="n">by</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span><span class="o">.</span>
+  <span class="n">start</span>       <span class="n">Start</span> <span class="n">the</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">MCP</span> <span class="n">server</span> <span class="p">(</span><span class="n">stdio</span> <span class="n">transport</span><span class="p">)</span><span class="o">.</span>
 </pre></div>
 </div>
 <section id="scitex-hpc-mcp-doctor">
-<h4>doctor<a class="headerlink" href="#scitex-hpc-mcp-doctor" title="Link to this heading"></a></h4>
-<p>Check MCP server health and dependencies.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc mcp doctor</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>mcp<span class="w"> </span>doctor<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<h4>scitex-hpc mcp doctor<a class="headerlink" href="#scitex-hpc-mcp-doctor" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc mcp doctor [OPTIONS]
+
+  Check MCP server health and dependencies.
+
+  Example:
+    $ scitex-hpc mcp doctor
+
+Options:
+  --help  Show this message and exit.
 </pre></div>
 </div>
 </section>
 <section id="scitex-hpc-mcp-install">
-<h4>install<a class="headerlink" href="#scitex-hpc-mcp-install" title="Link to this heading"></a></h4>
-<p>Show MCP installation and configuration instructions.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc mcp install</div>
-<div class="line">$ scitex-hpc mcp install –json</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>mcp<span class="w"> </span>install<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<h4>scitex-hpc mcp install<a class="headerlink" href="#scitex-hpc-mcp-install" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc mcp install [OPTIONS]
+
+  Show MCP installation and configuration instructions.
+
+  Example:
+    $ scitex-hpc mcp install
+    $ scitex-hpc mcp install --json
+
+Options:
+  --json     Output as JSON.
+  --dry-run  Preview without writing anything.
+  -y, --yes  Skip confirmation prompt.
+  --help     Show this message and exit.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-mcp-install-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-mcp-install-json" title="Link to this definition"></a></dt>
-<dd><p>Output as JSON.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-mcp-install-dry-run">
-<span class="sig-name descname"><span class="pre">--dry-run</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-mcp-install-dry-run" title="Link to this definition"></a></dt>
-<dd><p>Preview without writing anything.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-mcp-install-y">
-<span id="cmdoption-scitex-hpc-mcp-install-yes"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--yes</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-mcp-install-y" title="Link to this definition"></a></dt>
-<dd><p>Skip confirmation prompt.</p>
-</dd></dl>
-
 </section>
 <section id="scitex-hpc-mcp-list-tools">
-<h4>list-tools<a class="headerlink" href="#scitex-hpc-mcp-list-tools" title="Link to this heading"></a></h4>
-<p>List MCP tools exposed by scitex-hpc.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc mcp list-tools</div>
-<div class="line">$ scitex-hpc mcp list-tools -vv</div>
-<div class="line">$ scitex-hpc mcp list-tools –json</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>mcp<span class="w"> </span>list-tools<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<h4>scitex-hpc mcp list-tools<a class="headerlink" href="#scitex-hpc-mcp-list-tools" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc mcp list-tools [OPTIONS]
+
+  List MCP tools exposed by scitex-hpc.
+
+  Example:
+    $ scitex-hpc mcp list-tools
+    $ scitex-hpc mcp list-tools -vv
+    $ scitex-hpc mcp list-tools --json
+
+Options:
+  -v, --verbose  -v names, -vv params, -vvv docs.
+  --json         Output as JSON.
+  --help         Show this message and exit.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-mcp-list-tools-v">
-<span id="cmdoption-scitex-hpc-mcp-list-tools-verbose"></span><span class="sig-name descname"><span class="pre">-v</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--verbose</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-mcp-list-tools-v" title="Link to this definition"></a></dt>
-<dd><p>-v names, -vv params, -vvv docs.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-mcp-list-tools-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-mcp-list-tools-json" title="Link to this definition"></a></dt>
-<dd><p>Output as JSON.</p>
-</dd></dl>
-
 </section>
 <section id="scitex-hpc-mcp-start">
-<h4>start<a class="headerlink" href="#scitex-hpc-mcp-start" title="Link to this heading"></a></h4>
-<p>Start the scitex-hpc MCP server (stdio transport).</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc mcp start</div>
-<div class="line">$ scitex-hpc mcp start –dry-run</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>mcp<span class="w"> </span>start<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<h4>scitex-hpc mcp start<a class="headerlink" href="#scitex-hpc-mcp-start" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc mcp start [OPTIONS]
+
+  Start the scitex-hpc MCP server (stdio transport).
+
+  Example:
+    $ scitex-hpc mcp start
+    $ scitex-hpc mcp start --dry-run
+
+Options:
+  --dry-run  Print launch plan without starting.
+  -y, --yes  Skip confirmation prompt.
+  --help     Show this message and exit.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-mcp-start-dry-run">
-<span class="sig-name descname"><span class="pre">--dry-run</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-mcp-start-dry-run" title="Link to this definition"></a></dt>
-<dd><p>Print launch plan without starting.</p>
-</dd></dl>
+</section>
+</section>
+<section id="scitex-hpc-policy">
+<h3>scitex-hpc policy<a class="headerlink" href="#scitex-hpc-policy" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">policy</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
 
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-mcp-start-y">
-<span id="cmdoption-scitex-hpc-mcp-start-yes"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--yes</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-mcp-start-y" title="Link to this definition"></a></dt>
-<dd><p>Skip confirmation prompt.</p>
-</dd></dl>
+  <span class="n">HPC</span> <span class="n">site</span> <span class="n">usage</span> <span class="n">policies</span><span class="p">:</span> <span class="n">registry</span><span class="p">,</span> <span class="n">usage</span> <span class="n">ledger</span><span class="p">,</span> <span class="n">approvals</span><span class="o">.</span>
 
+  <span class="n">Shipped</span> <span class="n">policies</span> <span class="n">cite</span> <span class="n">their</span> <span class="n">source</span> <span class="k">for</span> <span class="n">every</span> <span class="n">rule</span><span class="p">;</span> <span class="n">override</span> <span class="n">them</span> <span class="ow">in</span>
+    <span class="o">~/.</span><span class="n">scitex</span><span class="o">/</span><span class="n">hpc</span><span class="o">/</span><span class="n">policies</span><span class="o">/&lt;</span><span class="n">site</span><span class="o">&gt;.</span><span class="n">yaml</span>  <span class="ow">or</span>  <span class="o">&lt;</span><span class="n">repo</span><span class="o">&gt;/.</span><span class="n">scitex</span><span class="o">/</span><span class="n">hpc</span><span class="o">/</span><span class="n">policies</span><span class="o">/&lt;</span><span class="n">site</span><span class="o">&gt;.</span><span class="n">yaml</span>
+  <span class="n">The</span> <span class="n">ledger</span> <span class="p">(</span><span class="o">~/.</span><span class="n">scitex</span><span class="o">/</span><span class="n">hpc</span><span class="o">/</span><span class="n">ledger</span><span class="o">/</span><span class="p">)</span> <span class="ow">is</span> <span class="n">shared</span> <span class="n">by</span> <span class="n">every</span> <span class="n">process</span> <span class="ow">and</span> <span class="n">agent</span>
+  <span class="n">of</span> <span class="n">this</span> <span class="n">user</span> <span class="n">on</span> <span class="n">this</span> <span class="n">host</span><span class="o">.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="n">acquire</span>      <span class="n">Take</span> <span class="n">a</span> <span class="n">slot</span> <span class="n">under</span> <span class="n">a</span> <span class="n">site</span> <span class="n">limit</span><span class="p">;</span> <span class="n">exit</span> <span class="mi">0</span> <span class="o">=</span> <span class="n">allowed</span><span class="o">...</span>
+  <span class="n">approvals</span>    <span class="n">Recorded</span> <span class="n">user</span> <span class="n">approvals</span> <span class="p">(</span><span class="n">priority</span> <span class="n">options</span><span class="p">)</span><span class="o">.</span>
+  <span class="nb">list</span>         <span class="n">List</span> <span class="n">the</span> <span class="n">known</span> <span class="n">sites</span> <span class="ow">and</span> <span class="n">how</span> <span class="n">many</span> <span class="n">of</span> <span class="n">their</span> <span class="n">rules</span> <span class="n">are</span> <span class="n">unknown</span><span class="o">.</span>
+  <span class="n">show</span>         <span class="n">Show</span> <span class="n">a</span> <span class="n">site</span><span class="s1">'s merged policy: each rule, its value and its...</span>
+  <span class="n">show</span><span class="o">-</span><span class="n">ledger</span>  <span class="n">Show</span> <span class="n">the</span> <span class="n">most</span> <span class="n">recent</span> <span class="n">ledger</span> <span class="n">entries</span> <span class="k">for</span> <span class="n">a</span> <span class="n">site</span><span class="o">.</span>
+  <span class="n">show</span><span class="o">-</span><span class="n">usage</span>   <span class="n">Show</span> <span class="n">this</span> <span class="n">host</span><span class="s1">'s current use against the site'</span><span class="n">s</span> <span class="n">limits</span><span class="o">.</span>
+</pre></div>
+</div>
+<section id="scitex-hpc-policy-acquire">
+<h4>scitex-hpc policy acquire<a class="headerlink" href="#scitex-hpc-policy-acquire" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc policy acquire [OPTIONS] SITE
+
+  Take a slot under a site limit; exit 0 = allowed (recorded), 1 = refused.
+
+  For shell scripts that open connections or poll on their own. The refusal
+  reason goes to stderr.
+
+  Example:
+    $ scitex-hpc policy acquire tsubame4 --kind ssh --purpose tunnel || exit 1
+
+Options:
+  --kind [ssh|poll|submit|retry]  ssh = one NEW connection; poll/submit/retry
+                                  as named.  [required]
+  --purpose TEXT                  Why (recorded in the ledger).
+  --key TEXT                      Poll key, submission fingerprint or retry
+                                  key.
+  --count INTEGER                 How many.  [default: 1]
+  --queued INTEGER                Jobs already queued or planned (submit).
+  --wait FLOAT                    Wait up to N s for a short interval.
+  --dry-run                       Check only; record nothing.
+  --help                          Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-policy-approvals">
+<h4>scitex-hpc policy approvals<a class="headerlink" href="#scitex-hpc-policy-approvals" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">policy</span> <span class="n">approvals</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
+
+  <span class="n">Recorded</span> <span class="n">user</span> <span class="n">approvals</span> <span class="p">(</span><span class="n">priority</span> <span class="n">options</span><span class="p">)</span><span class="o">.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="nb">list</span>    <span class="n">List</span> <span class="n">a</span> <span class="n">site</span><span class="s1">'s active approvals.</span>
+  <span class="n">revoke</span>  <span class="n">Expire</span> <span class="n">approvals</span> <span class="n">now</span><span class="o">.</span>
+</pre></div>
+</div>
+<section id="scitex-hpc-policy-approvals-list">
+<h5>scitex-hpc policy approvals list<a class="headerlink" href="#scitex-hpc-policy-approvals-list" title="Link to this heading"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc policy approvals list [OPTIONS] SITE
+
+  List a site's active approvals.
+
+  Example:
+    $ scitex-hpc policy approvals list tsubame4
+
+Options:
+  --json  Emit JSON.
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-policy-approvals-revoke">
+<h5>scitex-hpc policy approvals revoke<a class="headerlink" href="#scitex-hpc-policy-approvals-revoke" title="Link to this heading"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc policy approvals revoke [OPTIONS] SITE
+
+  Expire approvals now.
+
+  Example:
+    $ scitex-hpc policy approvals revoke tsubame4 --yes
+
+Options:
+  --id TEXT  Revoke one approval; default all.
+  --dry-run  Show what would be revoked; change nothing.
+  -y, --yes  Do not ask for confirmation.
+  --help     Show this message and exit.
+</pre></div>
+</div>
+</section>
+</section>
+<section id="scitex-hpc-policy-list">
+<h4>scitex-hpc policy list<a class="headerlink" href="#scitex-hpc-policy-list" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc policy list [OPTIONS]
+
+  List the known sites and how many of their rules are unknown.
+
+  Example:
+    $ scitex-hpc policy list
+
+Options:
+  --json  Emit JSON.
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-policy-show">
+<h4>scitex-hpc policy show<a class="headerlink" href="#scitex-hpc-policy-show" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc policy show [OPTIONS] SITE
+
+  Show a site's merged policy: each rule, its value and its source.
+
+  Example:
+    $ scitex-hpc policy show tsubame4
+
+Options:
+  --json  Emit the merged policy as JSON.
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-policy-show-ledger">
+<h4>scitex-hpc policy show-ledger<a class="headerlink" href="#scitex-hpc-policy-show-ledger" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc policy show-ledger [OPTIONS] SITE
+
+  Show the most recent ledger entries for a site.
+
+  Example:
+    $ scitex-hpc policy show-ledger tsubame4 --tail 5
+
+Options:
+  --tail INTEGER  Show the last N entries.  [default: 20]
+  --json          Emit JSON lines.
+  --help          Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-policy-show-usage">
+<h4>scitex-hpc policy show-usage<a class="headerlink" href="#scitex-hpc-policy-show-usage" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc policy show-usage [OPTIONS] SITE
+
+  Show this host's current use against the site's limits.
+
+  Example:
+    $ scitex-hpc policy show-usage tsubame4 --field ssh_new_connections_last_hour
+
+Options:
+  --field TEXT  Print one field only (e.g. ssh_new_connections_last_hour).
+  --json        Emit JSON.
+  --help        Show this message and exit.
+</pre></div>
+</div>
 </section>
 </section>
 <section id="scitex-hpc-print-shell-completion">
-<h3>print-shell-completion<a class="headerlink" href="#scitex-hpc-print-shell-completion" title="Link to this heading"></a></h3>
-<p>Print the click-generated completion script to stdout.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc print-shell-completion –shell bash</div>
-<div class="line">$ eval “$(scitex-hpc print-shell-completion –shell bash)”</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>print-shell-completion<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<h3>scitex-hpc print-shell-completion<a class="headerlink" href="#scitex-hpc-print-shell-completion" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc print-shell-completion [OPTIONS]
+
+  Print the click-generated completion script to stdout.
+
+  Example:
+    $ scitex-hpc print-shell-completion --shell bash
+    $ eval "$(scitex-hpc print-shell-completion --shell bash)"
+
+Options:
+  --shell [bash|zsh|fish]  Target shell. Default: bash.
+  --help                   Show this message and exit.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-print-shell-completion-shell">
-<span class="sig-name descname"><span class="pre">--shell</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;shell&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-print-shell-completion-shell" title="Link to this definition"></a></dt>
-<dd><p>Target shell. Default: bash.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Options<span class="colon">:</span></dt>
-<dd class="field-odd"><p>bash | zsh | fish</p>
-</dd>
-</dl>
-</dd></dl>
-
 </section>
-<section id="scitex-hpc-reservations">
-<h3>reservations<a class="headerlink" href="#scitex-hpc-reservations" title="Link to this heading"></a></h3>
-<p>Persistent SLURM allocations (book once, exec many).</p>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>reservations<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+<section id="scitex-hpc-quota">
+<h3>scitex-hpc quota<a class="headerlink" href="#scitex-hpc-quota" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">quota</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
+
+  <span class="n">Filesystem</span> <span class="n">inode</span><span class="o">-</span><span class="n">quota</span> <span class="n">early</span> <span class="n">warning</span> <span class="p">(</span><span class="n">df</span> <span class="o">-</span><span class="n">i</span> <span class="n">based</span><span class="p">)</span><span class="o">.</span>
+
+  <span class="n">Guardrail</span> <span class="k">for</span> <span class="n">the</span> <span class="n">GPFS</span> <span class="n">inode</span><span class="o">-</span><span class="n">quota</span> <span class="n">wall</span><span class="p">:</span> <span class="n">alarm</span> <span class="n">at</span> <span class="mi">90</span><span class="o">%</span> <span class="n">so</span> <span class="n">a</span> <span class="n">fileset</span> <span class="ow">is</span>
+  <span class="n">never</span> <span class="n">silently</span> <span class="n">exhausted</span> <span class="p">(</span><span class="n">the</span> <span class="n">failure</span> <span class="n">mode</span> <span class="n">that</span> <span class="n">breaks</span> <span class="n">SAC</span> <span class="n">state</span><span class="o">-</span><span class="n">dbs</span><span class="p">)</span><span class="o">.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="n">validate</span>  <span class="n">Report</span> <span class="n">inode</span><span class="o">-</span><span class="n">quota</span> <span class="n">usage</span><span class="p">;</span> <span class="n">alarm</span> <span class="o">+</span> <span class="n">exit</span> <span class="mi">1</span> <span class="k">if</span> <span class="nb">any</span> <span class="n">fileset</span> <span class="ow">is</span><span class="o">...</span>
 </pre></div>
 </div>
-<section id="scitex-hpc-reservations-attach">
-<h4>attach<a class="headerlink" href="#scitex-hpc-reservations-attach" title="Link to this heading"></a></h4>
-<p>Open an interactive shell on the reservation’s compute node.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc reservations attach dev-pool</div>
-<div class="line">$ scitex-hpc reservations attach dev-pool –shell zsh</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>reservations<span class="w"> </span>attach<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>NAME
+<section id="scitex-hpc-quota-validate">
+<h4>scitex-hpc quota validate<a class="headerlink" href="#scitex-hpc-quota-validate" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc quota validate [OPTIONS]
+
+  Report inode-quota usage; alarm + exit 1 if any fileset is over threshold.
+
+  Exit codes: 0 = all under threshold, 1 = one or more filesets at/over it
+  (alarm fired via $SCITEX_CI_ALARM_CMD).
+
+  Example:
+    $ scitex-hpc quota validate
+    $ scitex-hpc quota validate --path /shared/projects/example-project \
+        --threshold 90 --json
+
+Options:
+  --host TEXT          SSH host (default: spartan).
+  --path TEXT          Fileset path to check (repeatable; default: the built-
+                       in project path).
+  --threshold INTEGER  Alarm when inode usage %% is at/over this (default:
+                       90).
+  --json               Emit the report as JSON.
+  --help               Show this message and exit.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-attach-host">
-<span class="sig-name descname"><span class="pre">--host</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;host&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-attach-host" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-attach-shell">
-<span class="sig-name descname"><span class="pre">--shell</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;shell&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-attach-shell" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<p class="rubric">Arguments</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-attach-arg-NAME">
-<span class="sig-name descname"><span class="pre">NAME</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-attach-arg-NAME" title="Link to this definition"></a></dt>
-<dd><p>Required argument</p>
-</dd></dl>
-
-</section>
-<section id="scitex-hpc-reservations-book">
-<h4>book<a class="headerlink" href="#scitex-hpc-reservations-book" title="Link to this heading"></a></h4>
-<p>Submit a hold-job and wait for SLURM allocation.</p>
-<div class="line-block">
-<div class="line">Naming convention (use this for NAME — encodes the shape so any</div>
-<div class="line">operator can read it without re-discovering the allocation):</div>
-<div class="line-block">
-<div class="line">CPU-only : &lt;cluster&gt;-cpu-&lt;cores&gt;-cores-&lt;ram_gb&gt;-ram</div>
-<div class="line-block">
-<div class="line">e.g. spartan-cpu-64-cores-256-ram</div>
-</div>
-<div class="line">GPU      : &lt;cluster&gt;-gpu-&lt;cores&gt;-cores-&lt;ram_gb&gt;-ram-&lt;vram_gb&gt;-vram-&lt;gputype&gt;</div>
-<div class="line-block">
-<div class="line">e.g. spartan-gpu-16-cores-128-ram-80-vram-h100</div>
-<div class="line-block">
-<div class="line">spartan-gpu-8-cores-128-ram-80-vram-a100</div>
-</div>
-</div>
-</div>
-<div class="line">Suffix the GPU type at the end so similar-shape allocations on</div>
-<div class="line">different GPU classes don’t collide (always include it for GPU</div>
-<div class="line">reservations). For multiple GPUs, use <cite>-NxTYPE</cite> (e.g.</div>
-<div class="line"><cite>…-80-vram-4xh100</cite>). Always embed the cluster prefix so multi-</div>
-<div class="line">cluster operators don’t collide on the same lease id.</div>
-</div>
-<p>Verified-working examples on Spartan (account=example-project):</p>
-<div class="line-block">
-<div class="line"># CPU — cascade partition (64 cores / 256 GB / 7 days)</div>
-<div class="line">$ scitex-hpc reservations book spartan-cpu-64-cores-256-ram </div>
-<div class="line-block">
-<div class="line">–partition cascade </div>
-<div class="line">–cpus 64 –mem 256G –time 7-0 </div>
-<div class="line">–account example-project –qos publiccpu –persistent</div>
-</div>
-</div>
-<div class="line-block">
-<div class="line"># CPU — sapphire partition (64 cores / 128 GB / 7 days)</div>
-<div class="line">$ scitex-hpc reservations book spartan-cpu-64-cores-128-ram </div>
-<div class="line-block">
-<div class="line">–partition sapphire </div>
-<div class="line">–cpus 64 –mem 128G –time 7-0 </div>
-<div class="line">–account example-project –qos publiccpu –persistent</div>
-</div>
-</div>
-<div class="line-block">
-<div class="line"># GPU — 1× H100 (16 cores / 128 GB / 7 days)</div>
-<div class="line">$ scitex-hpc reservations book spartan-gpu-16-cores-128-ram-80-vram-h100 </div>
-<div class="line-block">
-<div class="line">–partition gpu-h100 </div>
-<div class="line">–cpus 16 –mem 128G –gpus H100:1 –time 7-0 </div>
-<div class="line">–account example-project –qos feit –persistent</div>
-</div>
-</div>
-<div class="line-block">
-<div class="line"># GPU — 1× A100 (8 cores / 128 GB / 7 days)</div>
-<div class="line">$ scitex-hpc reservations book spartan-gpu-8-cores-128-ram-80-vram-a100 </div>
-<div class="line-block">
-<div class="line">–partition gpu-a100 </div>
-<div class="line">–cpus 8 –mem 128G –gpus A100:1 –time 7-0 </div>
-<div class="line">–account example-project –qos publicgpu –persistent</div>
-</div>
-</div>
-<div class="line-block">
-<div class="line">Spartan gotchas (learned the hard way):</div>
-<div class="line-block">
-<div class="line">* –gpus value is case-sensitive on Spartan: use UPPERCASE</div>
-<div class="line-block">
-<div class="line"><cite>H100:1</cite>, <cite>A100:1</cite> — lowercase fails with</div>
-<div class="line">“Requested node configuration is not available”.</div>
-</div>
-<div class="line">* Per-GPU caps on shared nodes:</div>
-<div class="line-block">
-<div class="line-block">
-<div class="line">- gpu-a100 nodes: 32 cores / 512 GB / 4 A100  → max 8 cores</div>
-<div class="line-block">
-<div class="line">and 128 GB per A100.</div>
-</div>
-<div class="line">- gpu-h100 nodes: 64 cores / 1 TB  / 4 H100   → max 16 cores</div>
-<div class="line-block">
-<div class="line">and ~256 GB per H100.</div>
-</div>
-</div>
-<div class="line">Asking above these caps for a 1-GPU job is rejected.</div>
-</div>
-<div class="line">* QOS by partition (account=example-project):</div>
-<div class="line-block">
-<div class="line">- cascade / sapphire (CPU)  → –qos publiccpu</div>
-<div class="line">- gpu-a100                  → –qos publicgpu</div>
-<div class="line">- gpu-h100                  → –qos feit</div>
-</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>reservations<span class="w"> </span>book<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>NAME
-</pre></div>
-</div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-host">
-<span class="sig-name descname"><span class="pre">--host</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;host&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-host" title="Link to this definition"></a></dt>
-<dd><p>SSH host to submit sbatch from (e.g. spartan). Optional — falls back to $SCITEX_HPC_HOST or ~/.scitex/hpc/config.yaml’s <cite>host:</cite> if unset, so an operator with a single cluster doesn’t need to pass this every time.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-partition">
-<span class="sig-name descname"><span class="pre">--partition</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;partition&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-partition" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-cpus">
-<span class="sig-name descname"><span class="pre">--cpus</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;cpus&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-cpus" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-time">
-<span class="sig-name descname"><span class="pre">--time</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;time_&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-time" title="Link to this definition"></a></dt>
-<dd><p>walltime, e.g. 7-0 or 01:00:00</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-mem">
-<span class="sig-name descname"><span class="pre">--mem</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;mem&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-mem" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-nodelist">
-<span class="sig-name descname"><span class="pre">--nodelist</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;NODE&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-nodelist" title="Link to this definition"></a></dt>
-<dd><p>Pin the allocation to a specific node (e.g. spartan-node198). SLURM will wait for the named node to free up rather than scheduling elsewhere.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-account">
-<span class="sig-name descname"><span class="pre">--account</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;account&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-account" title="Link to this definition"></a></dt>
-<dd><p>SLURM account / project to bill (e.g. example-project).</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-qos">
-<span class="sig-name descname"><span class="pre">--qos</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;qos&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-qos" title="Link to this definition"></a></dt>
-<dd><p>SLURM QOS tier (e.g. publiccpu).</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-gpus">
-<span class="sig-name descname"><span class="pre">--gpus</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;SPEC&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-gpus" title="Link to this definition"></a></dt>
-<dd><p>Request GPUs. Pass-through to SLURM’s –gpus=&lt;SPEC&gt;. Examples: ‘1’ (any 1 GPU), ‘a100:2’ (two A100s), ‘h100:4’. Omit for CPU-only allocations.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-persistent">
-<span class="sig-name descname"><span class="pre">--persistent</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-persistent" title="Link to this definition"></a></dt>
-<dd><p>walltime auto-resubmit via SIGUSR1 (Phase 2).</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-hold-body">
-<span class="sig-name descname"><span class="pre">--hold-body</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;hold_body&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-hold-body" title="Link to this definition"></a></dt>
-<dd><p>Custom sbatch script body (default: tail -f /dev/null).</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-tmux-server">
-<span class="sig-name descname"><span class="pre">--tmux-server</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;SOCKET&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-tmux-server" title="Link to this definition"></a></dt>
-<dd><p>Bootstrap a long-lived tmux server with this socket name as the job’s PID 1. Required for scitex-agent-container’s slurm-tenant runtime. Example: –tmux-server sac</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-poll-timeout">
-<span class="sig-name descname"><span class="pre">--poll-timeout</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;poll_timeout&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-poll-timeout" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-poll-interval">
-<span class="sig-name descname"><span class="pre">--poll-interval</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;poll_interval&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-poll-interval" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-dry-run">
-<span class="sig-name descname"><span class="pre">--dry-run</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-dry-run" title="Link to this definition"></a></dt>
-<dd><p>Print plan without sbatch’ing.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-y">
-<span id="cmdoption-scitex-hpc-reservations-book-yes"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--yes</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-y" title="Link to this definition"></a></dt>
-<dd><p>Skip confirmation prompt.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-json" title="Link to this definition"></a></dt>
-<dd><p>Emit JSON output.</p>
-</dd></dl>
-
-<p class="rubric">Arguments</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-book-arg-NAME">
-<span class="sig-name descname"><span class="pre">NAME</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-book-arg-NAME" title="Link to this definition"></a></dt>
-<dd><p>Required argument</p>
-</dd></dl>
-
-</section>
-<section id="scitex-hpc-reservations-cancel">
-<h4>cancel<a class="headerlink" href="#scitex-hpc-reservations-cancel" title="Link to this heading"></a></h4>
-<p>scancel + clear lease state for a reservation.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc reservations cancel dev-pool</div>
-<div class="line">$ scitex-hpc reservations cancel dev-pool –no-missing-ok</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>reservations<span class="w"> </span>cancel<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>NAME
-</pre></div>
-</div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-cancel-host">
-<span class="sig-name descname"><span class="pre">--host</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;host&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-cancel-host" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-cancel-missing-ok">
-<span id="cmdoption-scitex-hpc-reservations-cancel-no-missing-ok"></span><span class="sig-name descname"><span class="pre">--missing-ok</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--no-missing-ok</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-cancel-missing-ok" title="Link to this definition"></a></dt>
-<dd><p>Exit 0 if the lease is already gone (default).</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-cancel-dry-run">
-<span class="sig-name descname"><span class="pre">--dry-run</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-cancel-dry-run" title="Link to this definition"></a></dt>
-<dd><p>Print plan without scancel’ing.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-cancel-y">
-<span id="cmdoption-scitex-hpc-reservations-cancel-yes"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--yes</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-cancel-y" title="Link to this definition"></a></dt>
-<dd><p>Skip confirmation prompt.</p>
-</dd></dl>
-
-<p class="rubric">Arguments</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-cancel-arg-NAME">
-<span class="sig-name descname"><span class="pre">NAME</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-cancel-arg-NAME" title="Link to this definition"></a></dt>
-<dd><p>Required argument</p>
-</dd></dl>
-
-</section>
-<section id="scitex-hpc-reservations-exec">
-<h4>exec<a class="headerlink" href="#scitex-hpc-reservations-exec" title="Link to this heading"></a></h4>
-<p>Run a command inside the reservation’s allocation.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc reservations exec dev-pool ‘hostname’</div>
-<div class="line">$ scitex-hpc reservations exec dev-pool ‘python -m pytest’</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>reservations<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>NAME<span class="w"> </span>COMMAND
-</pre></div>
-</div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-exec-host">
-<span class="sig-name descname"><span class="pre">--host</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;host&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-exec-host" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-exec-dry-run">
-<span class="sig-name descname"><span class="pre">--dry-run</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-exec-dry-run" title="Link to this definition"></a></dt>
-<dd><p>Print plan without ssh-execing.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-exec-y">
-<span id="cmdoption-scitex-hpc-reservations-exec-yes"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--yes</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-exec-y" title="Link to this definition"></a></dt>
-<dd><p>Skip confirmation prompt.</p>
-</dd></dl>
-
-<p class="rubric">Arguments</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-exec-arg-NAME">
-<span class="sig-name descname"><span class="pre">NAME</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-exec-arg-NAME" title="Link to this definition"></a></dt>
-<dd><p>Required argument</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-exec-arg-COMMAND">
-<span class="sig-name descname"><span class="pre">COMMAND</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-exec-arg-COMMAND" title="Link to this definition"></a></dt>
-<dd><p>Required argument</p>
-</dd></dl>
-
-</section>
-<section id="scitex-hpc-reservations-get">
-<h4>get<a class="headerlink" href="#scitex-hpc-reservations-get" title="Link to this heading"></a></h4>
-<p>Show one reservation as JSON.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc reservations get dev-pool</div>
-<div class="line">$ scitex-hpc reservations get dev-pool –json</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>reservations<span class="w"> </span>get<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>NAME
-</pre></div>
-</div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-get-host">
-<span class="sig-name descname"><span class="pre">--host</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;host&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-get-host" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-get-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-get-json" title="Link to this definition"></a></dt>
-<dd><p>Emit JSON output.</p>
-</dd></dl>
-
-<p class="rubric">Arguments</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-get-arg-NAME">
-<span class="sig-name descname"><span class="pre">NAME</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-get-arg-NAME" title="Link to this definition"></a></dt>
-<dd><p>Required argument</p>
-</dd></dl>
-
-</section>
-<section id="scitex-hpc-reservations-list">
-<h4>list<a class="headerlink" href="#scitex-hpc-reservations-list" title="Link to this heading"></a></h4>
-<p>List active reservations.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc reservations list</div>
-<div class="line">$ scitex-hpc reservations list –json</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>reservations<span class="w"> </span>list<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</pre></div>
-</div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-list-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-list-json" title="Link to this definition"></a></dt>
-<dd><p>Emit JSON output.</p>
-</dd></dl>
-
-</section>
-<section id="scitex-hpc-reservations-refresh">
-<h4>refresh<a class="headerlink" href="#scitex-hpc-reservations-refresh" title="Link to this heading"></a></h4>
-<p>Re-discover the current job_id via squeue (after walltime auto-resubmit).</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc reservations refresh dev-pool</div>
-<div class="line">$ scitex-hpc reservations refresh dev-pool –json</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>reservations<span class="w"> </span>refresh<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>NAME
-</pre></div>
-</div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-refresh-host">
-<span class="sig-name descname"><span class="pre">--host</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;host&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-refresh-host" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-refresh-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-refresh-json" title="Link to this definition"></a></dt>
-<dd><p>Emit JSON output.</p>
-</dd></dl>
-
-<p class="rubric">Arguments</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-reservations-refresh-arg-NAME">
-<span class="sig-name descname"><span class="pre">NAME</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-reservations-refresh-arg-NAME" title="Link to this definition"></a></dt>
-<dd><p>Required argument</p>
-</dd></dl>
-
 </section>
 </section>
-<section id="scitex-hpc-skills">
-<h3>skills<a class="headerlink" href="#scitex-hpc-skills" title="Link to this heading"></a></h3>
-<p>Agent-facing skills bundled with scitex-hpc.</p>
-<div class="line-block">
-<div class="line">Examples:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc skills list</div>
-<div class="line">$ scitex-hpc skills get 01_installation</div>
-<div class="line">$ scitex-hpc skills install                  # → ~/.scitex/dev/skills/scitex-hpc/</div>
-<div class="line">$ scitex-hpc skills install –claude-symlink # also expose to ~/.claude/skills/scitex/</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>skills<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+<section id="scitex-hpc-sentinel">
+<h3>scitex-hpc sentinel<a class="headerlink" href="#scitex-hpc-sentinel" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="nb">sentinel</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
+
+  <span class="n">HPC</span> <span class="n">login</span><span class="o">-</span><span class="n">node</span> <span class="n">guardrail</span> <span class="p">(</span><span class="n">heavy</span> <span class="n">compute</span> <span class="o">+</span> <span class="n">protected</span><span class="o">-</span><span class="n">path</span> <span class="n">du</span><span class="o">/</span><span class="n">find</span><span class="p">)</span><span class="o">.</span>
+
+  <span class="n">Config</span><span class="o">-</span><span class="n">driven</span> <span class="n">via</span> <span class="n">profiles</span> <span class="p">(</span><span class="n">default</span><span class="p">:</span> <span class="n">spartan</span><span class="p">)</span><span class="o">.</span> <span class="n">Shell</span><span class="o">-</span><span class="n">function</span> <span class="n">overrides</span>
+  <span class="n">refuse</span> <span class="n">the</span> <span class="n">TeX</span> <span class="n">toolchain</span> <span class="n">AND</span> <span class="n">du</span><span class="o">/</span><span class="n">find</span> <span class="n">walks</span> <span class="n">over</span> <span class="n">protected</span> <span class="n">filesystem</span>
+  <span class="n">prefixes</span> <span class="n">on</span> <span class="n">login</span> <span class="n">hosts</span> <span class="n">OUTSIDE</span> <span class="n">a</span> <span class="n">SLURM</span> <span class="n">job</span><span class="p">;</span> <span class="n">a</span> <span class="n">no</span><span class="o">-</span><span class="n">op</span> <span class="n">inside</span> <span class="n">jobs</span> <span class="ow">and</span> <span class="n">on</span>
+  <span class="n">compute</span> <span class="n">nodes</span><span class="p">,</span> <span class="n">so</span> <span class="n">CI</span> <span class="n">runners</span> <span class="n">are</span> <span class="n">unaffected</span><span class="o">.</span> <span class="n">Incidents</span><span class="p">:</span> <span class="mi">2026</span><span class="o">-</span><span class="mi">07</span><span class="o">-</span><span class="mf">01.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="n">install</span>  <span class="n">Deploy</span> <span class="n">the</span> <span class="n">guard</span> <span class="n">to</span> <span class="n">HOST</span> <span class="n">over</span> <span class="n">SSH</span> <span class="p">(</span><span class="n">safe</span> <span class="o">+</span> <span class="n">idempotent</span><span class="p">)</span><span class="o">.</span>
+  <span class="n">show</span>     <span class="n">Print</span> <span class="n">the</span> <span class="n">rendered</span> <span class="n">guard</span> <span class="n">script</span> <span class="p">(</span><span class="ow">or</span> <span class="n">the</span> <span class="n">install</span> <span class="n">script</span><span class="p">)</span><span class="o">.</span>
 </pre></div>
 </div>
-<section id="scitex-hpc-skills-get">
-<h4>get<a class="headerlink" href="#scitex-hpc-skills-get" title="Link to this heading"></a></h4>
-<p>Print the contents of a skill file by NAME (e.g. <code class="docutils literal notranslate"><span class="pre">01_installation</span></code>).</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc skills get 01_installation</div>
-<div class="line">$ scitex-hpc skills get 02_quick-start –json</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>skills<span class="w"> </span>get<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>NAME
+<section id="scitex-hpc-sentinel-install">
+<h4>scitex-hpc sentinel install<a class="headerlink" href="#scitex-hpc-sentinel-install" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc sentinel install [OPTIONS]
+
+  Deploy the guard to HOST over SSH (safe + idempotent).
+
+  Copies the guard to ~/.scitex/hpc/login-guard.sh, backs up ~/.bashrc,
+  bash -n-validates a candidate, and inserts the source line ABOVE the
+  interactive-return guard (so non-interactive ``ssh host '&lt;cmd&gt;'`` is
+  covered too). Default is DRY-RUN; pass --yes to deploy.
+
+  Example:
+    $ scitex-hpc sentinel install --host spartan        # dry-run
+    $ scitex-hpc sentinel install --host spartan --yes
+
+Options:
+  --profile [spartan]       Site profile to render (default: spartan).
+  --host TEXT               SSH host (default: spartan).
+  --dry-run / --no-dry-run  Print the install script instead of deploying
+                            (default: dry-run).
+  -y, --yes                 Deploy for real over SSH (required; overrides the
+                            default dry-run).
+  --help                    Show this message and exit.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-skills-get-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-skills-get-json" title="Link to this definition"></a></dt>
-<dd><p>Emit machine-readable JSON.</p>
-</dd></dl>
-
-<p class="rubric">Arguments</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-skills-get-arg-NAME">
-<span class="sig-name descname"><span class="pre">NAME</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-skills-get-arg-NAME" title="Link to this definition"></a></dt>
-<dd><p>Required argument</p>
-</dd></dl>
-
 </section>
-<section id="scitex-hpc-skills-install">
-<h4>install<a class="headerlink" href="#scitex-hpc-skills-install" title="Link to this heading"></a></h4>
-<p>Install this package’s skills into a target directory.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc skills install</div>
-<div class="line">$ scitex-hpc skills install –claude-symlink</div>
-<div class="line">$ scitex-hpc skills install –no-link –dest /tmp/scitex-hpc-skills</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>skills<span class="w"> </span>install<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<section id="scitex-hpc-sentinel-show">
+<h4>scitex-hpc sentinel show<a class="headerlink" href="#scitex-hpc-sentinel-show" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc sentinel show [OPTIONS]
+
+  Print the rendered guard script (or the install script).
+
+  Example:
+    $ scitex-hpc sentinel show
+    $ scitex-hpc sentinel show --profile spartan --script
+    $ scitex-hpc sentinel show --json
+
+Options:
+  --profile [spartan]  Site profile to render (default: spartan).
+  --script             Show the remote INSTALL script instead of the guard
+                       itself.
+  --json               Emit JSON ({"profile","kind","content"}) for machine
+                       consumers.
+  --help               Show this message and exit.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-skills-install-dest">
-<span class="sig-name descname"><span class="pre">--dest</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;dest&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-hpc-skills-install-dest" title="Link to this definition"></a></dt>
-<dd><p>Destination dir (default: ~/.scitex/dev/skills/scitex-hpc/).</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-skills-install-no-link">
-<span class="sig-name descname"><span class="pre">--no-link</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-skills-install-no-link" title="Link to this definition"></a></dt>
-<dd><p>Copy files instead of symlinking. Default is symlink.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-skills-install-claude-symlink">
-<span class="sig-name descname"><span class="pre">--claude-symlink</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-skills-install-claude-symlink" title="Link to this definition"></a></dt>
-<dd><p>Also expose at ~/.claude/skills/scitex/ for Claude Code consumers.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-skills-install-dry-run">
-<span class="sig-name descname"><span class="pre">--dry-run</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-skills-install-dry-run" title="Link to this definition"></a></dt>
-<dd><p>Preview without copying/linking.</p>
-</dd></dl>
-
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-skills-install-y">
-<span id="cmdoption-scitex-hpc-skills-install-yes"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--yes</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-skills-install-y" title="Link to this definition"></a></dt>
-<dd><p>Skip confirmation prompt.</p>
-</dd></dl>
-
 </section>
-<section id="scitex-hpc-skills-list">
-<h4>list<a class="headerlink" href="#scitex-hpc-skills-list" title="Link to this heading"></a></h4>
-<p>List skill files bundled with this package.</p>
-<div class="line-block">
-<div class="line">Example:</div>
-<div class="line-block">
-<div class="line">$ scitex-hpc skills list</div>
-<div class="line">$ scitex-hpc skills list –json</div>
-</div>
-</div>
-<p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-hpc<span class="w"> </span>skills<span class="w"> </span>list<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</section>
+<section id="scitex-hpc-tunnel-supervisor">
+<h3>scitex-hpc tunnel-supervisor<a class="headerlink" href="#scitex-hpc-tunnel-supervisor" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc tunnel-supervisor [OPTIONS] COMMAND [ARGS]...
+
+  Generic per-node service/tunnel keepalive supervisor (profile-driven).
+
+  Sentinel + keep-alive loop, flock single-instance semantics, a
+  timestamped heartbeat log, and endpoint health-checking (not just
+  PID liveness) — generalized out of scitex-hpc's ci_runners fleet
+  supervisor so sibling projects can build their own supervisors on
+  top of this primitive instead of hand-rolling flock scripts.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  install  Write the rendered supervisor script to TARGET_PATH (chmod +x).
+  show     Print the rendered supervisor script for PROFILE.
 </pre></div>
 </div>
-<p class="rubric">Options</p>
-<dl class="std option">
-<dt class="sig sig-object std" id="cmdoption-scitex-hpc-skills-list-json">
-<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-hpc-skills-list-json" title="Link to this definition"></a></dt>
-<dd><p>Emit machine-readable JSON.</p>
-</dd></dl>
+<section id="scitex-hpc-tunnel-supervisor-install">
+<h4>scitex-hpc tunnel-supervisor install<a class="headerlink" href="#scitex-hpc-tunnel-supervisor-install" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc tunnel-supervisor install [OPTIONS] TARGET_PATH
 
+  Write the rendered supervisor script to TARGET_PATH (chmod +x).
+
+  Default is DRY-RUN (prints the script that would be written); pass
+  -y/--yes to actually write it.
+
+  Example:
+    $ scitex-hpc tunnel-supervisor install /opt/acme/tunnel.sh --profile acme -y
+
+Options:
+  --profile TEXT  Registered profile name (see PROFILES). Omit to use the
+                  example profile.
+  --dry-run       Preview without writing (default).
+  -y, --yes       Skip confirmation; write TARGET_PATH.
+  --help          Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="scitex-hpc-tunnel-supervisor-show">
+<h4>scitex-hpc tunnel-supervisor show<a class="headerlink" href="#scitex-hpc-tunnel-supervisor-show" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc tunnel-supervisor show [OPTIONS]
+
+  Print the rendered supervisor script for PROFILE.
+
+  Example:
+    $ scitex-hpc tunnel-supervisor show --profile clew-tunnel
+    $ scitex-hpc tunnel-supervisor show --profile clew-tunnel --json
+
+Options:
+  --profile TEXT  Registered profile name (see PROFILES). Omit to use the
+                  example profile.
+  --json          Emit JSON ({"script": ...}).
+  --help          Show this message and exit.
+</pre></div>
+</div>
+</section>
+</section>
+<section id="scitex-hpc-walltime">
+<h3>scitex-hpc walltime<a class="headerlink" href="#scitex-hpc-walltime" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Usage</span><span class="p">:</span> <span class="n">scitex</span><span class="o">-</span><span class="n">hpc</span> <span class="n">walltime</span> <span class="p">[</span><span class="n">OPTIONS</span><span class="p">]</span> <span class="n">COMMAND</span> <span class="p">[</span><span class="n">ARGS</span><span class="p">]</span><span class="o">...</span>
+
+  <span class="n">Empirically</span><span class="o">-</span><span class="n">verified</span> <span class="n">SLURM</span> <span class="n">walltime</span> <span class="n">limits</span> <span class="p">(</span><span class="ow">not</span> <span class="n">sinfo</span> <span class="n">alone</span><span class="p">)</span><span class="o">.</span>
+
+<span class="n">Options</span><span class="p">:</span>
+  <span class="o">--</span><span class="n">help</span>  <span class="n">Show</span> <span class="n">this</span> <span class="n">message</span> <span class="ow">and</span> <span class="n">exit</span><span class="o">.</span>
+
+<span class="n">Commands</span><span class="p">:</span>
+  <span class="n">show</span>  <span class="n">Report</span> <span class="n">the</span> <span class="n">empirically</span> <span class="n">achievable</span> <span class="n">walltime</span> <span class="n">ceiling</span> <span class="k">for</span> <span class="n">PARTITION</span><span class="o">.</span>
+</pre></div>
+</div>
+<section id="scitex-hpc-walltime-show">
+<h4>scitex-hpc walltime show<a class="headerlink" href="#scitex-hpc-walltime-show" title="Link to this heading"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Usage: scitex-hpc walltime show [OPTIONS] PARTITION
+
+  Report the empirically achievable walltime ceiling for PARTITION.
+
+  sinfo's MaxTime is a partition CEILING, not a guarantee — the real
+  limit is the tightest of the partition ceiling, the QOS's MaxWall,
+  and your account association's MaxWall, none of which sinfo alone
+  reveals. This command checks all three, and with --verify submits a
+  real (non-queuing) sbatch --test-only probe as the decisive check.
+
+  Example:
+    $ scitex-hpc walltime show sapphire --verify
+    $ scitex-hpc walltime show gpu-h100 --json
+
+Options:
+  --host TEXT     SSH host (falls back to $SCITEX_HPC_HOST / user config).
+  --account TEXT  SLURM account (falls back to config).
+  --qos TEXT      SLURM QOS tier (falls back to config).
+  --verify        Decisively confirm the achievable walltime with a real
+                  sbatch --test-only probe (SLURM's own dry-run — never
+                  actually queues a job). Without this flag, the command only
+                  reports sinfo/sacctmgr readings without confirming them.
+  --json          Emit JSON output.
+  --help          Show this message and exit.
+</pre></div>
+</div>
 </section>
 </section>
 </section>
@@ -908,19 +1895,19 @@ the live click group via <a class="reference external" href="https://sphinx-clic
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="_autosummary/scitex_hpc.html" class="btn btn-neutral float-left" title="scitex_hpc" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="_autosummary/scitex_hpc.scheduler.html" class="btn btn-neutral float-left" title="scitex_hpc.scheduler" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2026, Yusuke Watanabe.</p>
+    <p>&#169; Copyright 2026, SciTeX.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
     <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
     provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
+
 
 </footer>
         </div>
@@ -931,7 +1918,7 @@ the live click group via <a class="reference external" href="https://sphinx-clic
       jQuery(function () {
           SphinxRtdTheme.Navigation.enable(true);
       });
-  </script> 
+  </script>
 
 </body>
 </html>

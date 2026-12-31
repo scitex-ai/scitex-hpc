@@ -497,7 +497,7 @@ class Reservation:
         traps, etc. on the compute node before the hold.
 
         ``persistent=True`` enables walltime auto-resubmit: the sbatch
-        wrapper installs a SIGUSR1 trap that calls ``sbatch "$0"`` shortly
+        wrapper installs a SIGUSR1 trap that submits the saved script shortly
         before walltime expires (via ``#SBATCH --signal=B:USR1@3600``).
         The lease keeps its friendly name across resubmits; the SLURM
         ``job_id`` changes, so use ``Reservation.refresh()`` to update

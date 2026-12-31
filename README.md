@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400">
+    <img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
   </a>
 </p>
 
@@ -39,17 +39,9 @@
 pip install scitex-hpc
 ```
 
-The scheduler examples below require `scitex_hpc.scheduler`. Older published
-packages do not include this interface. To use the current source before its
-next release, run this from a checkout of this repository:
-
-```bash
-uv pip install -e '.[all]'
-```
-
 ## Quick Start
 
-The new `scitex_hpc.scheduler` interface provides `ComputeClient`,
+The `scitex_hpc.scheduler` interface provides `ComputeClient`,
 `BatchRequest`, explicit `HostProfile` configuration, dry-run plans,
 submission, conservative status interpretation, and cancellation for Slurm
 and the TSUBAME Grid Engine dialect. Python, CLI, and FastMCP adapters share the same operations.
@@ -190,6 +182,7 @@ with most room is chosen by its real load; output, exit code and result folders 
 ```bash
 scitex-hpc compute choose --pool own --cpus 8
 scitex-hpc compute execute --pool own --cpus 8 --collect out ./project -- 'python3 analysis.py'
+scitex-hpc compute pipe --pool own --wait-s 60 --run-s 30 -- cat < input.bin > output.bin
 ```
 
 Details: [`22_choose-a-machine.md`](src/scitex_hpc/_skills/scitex-hpc/22_choose-a-machine.md).
@@ -231,7 +224,7 @@ SLURM's documented signaling mechanism — no custom daemon. Compatible with HPC
 the umbrella with `pip install scitex[hpc]` to use as
 `scitex.hpc` (Python) or `scitex hpc ...` (CLI).
 
->Four Freedoms for Research
+>Four Freedoms for Scientific Research
 >
 >0. The freedom to **run** your research anywhere — your machine, your terms.
 >1. The freedom to **study** how every step works — from raw data to final manuscript.

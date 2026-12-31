@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=64
 #SBATCH --mem=128G
 #SBATCH --time=1-00:00:00
-#SBATCH --account=punim0264
+#SBATCH --account=the configured account
 #SBATCH --qos=publiccpu
 #SBATCH --job-name=spartan-ci-runner-pooled-supervisor
 #SBATCH --signal=B:USR1@3600
@@ -27,7 +27,7 @@
 # Separate CI dir from the existing 76 repo-pinned runners
 # (spartan-ci-runner-supervisor / $CI=.../ci) -- additive pilot, zero risk
 # to the existing fleet while this is being validated.
-CI=/data/gpfs/projects/punim0264/ywatanabe/ci-pooled
+CI="${CI_ROOT:-$HOME/.scitex/ci}"
 WORK_ROOT=/tmp/scitex-ci-pooled-work
 TOOLCACHE="$HOME/.runner-toolcache"
 SENTINEL="$WORK_ROOT/.supervisor-live"

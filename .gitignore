@@ -34,3 +34,6 @@ GITIGNORED/
 
 # Sphinx build caches. The built HTML next to them stays tracked.
 src/scitex_hpc/_sphinx_html/.doctrees/
+src/scitex_hpc/_sphinx_html/.buildinfo
+src/scitex_hpc/_sphinx_html/_sources/
+docs/sphinx/_autosummary/

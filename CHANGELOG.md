@@ -6,23 +6,23 @@ follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2027-01-01
+
 ### Added
 
-- `compute pipe` and `places.pipe`: send bytes through one command on a machine of a pool and get
-  only its result back. No file is written there; an incomplete answer is an error. Slurm does not
-  encrypt the bytes between machines by default.
+- Use `compute pipe` or `scitex_hpc.places.pipe` to send bytes through a
+  command on a machine in a pool and receive its output. Slurm carries the
+  stream without encryption unless cluster TLS is enabled.
 
 ### Fixed
 
-- `compute status` no longer takes the accounting record of an earlier job that had the same,
-  reused number. Job handles now keep the submit time (`submitted_at`); older records are left
-  out. A handle saved before still loads; for it the newest of several submissions counts.
-- A lease booked with `--persistent` renews itself also when its hold body strips `PATH` or
-  changes `HOME`: `sbatch` and the paths are resolved before the body runs, and the script saved
-  for the lease is submitted, not the spool copy `$0`.
-- A renewal that fails is no longer silent. The reason is kept on the cluster; `lease sync-state`
-  fetches it, `lease list` warns, and `--json` has it as `renewal_failed`. Leases booked before
-  this version keep the old script until they are booked again.
+- Scheduler accounting uses submission times to distinguish reused job
+  numbers. Previously saved handles still load.
+- Persistent leases use the saved job script to renew even if the hold command
+  changes `PATH` or `HOME`. Lease listing can report renewal failures after
+  `lease sync-state`. Rebook existing leases to use the new renewal script.
+- Operational tools use configurable storage locations. Use `--path` for
+  project inode quotas and `--ci-base` or `CI_ROOT` for your runner directory.
 
 ## [0.14.0] - 2026-12-25
 

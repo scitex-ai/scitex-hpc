@@ -103,3 +103,12 @@ def test_owner_cli_audit_dictionary_names_the_mounted_group_token():
     # Assert
     assert "hpc" in nouns
 
+
+
+def test_sphinx_bundle_is_packaged():
+    # Arrange
+    bundle = "_sphinx_html/**/*"
+    # Act
+    globs = _packaging.package_data_globs()
+    # Assert
+    assert bundle in globs

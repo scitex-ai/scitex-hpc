@@ -45,7 +45,7 @@
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
-CI="${CI_ROOT:-/data/gpfs/projects/punim0264/ywatanabe/ci}"
+CI="${CI_ROOT:-$HOME/.scitex/ci}"
 
 # Org every CI runner should be registered against after the 2026-07 migration.
 EXPECTED_ORG="${EXPECTED_ORG:-scitex-ai}"

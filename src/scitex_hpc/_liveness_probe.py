@@ -192,7 +192,7 @@ def parse_pipe_rows(stdout: str) -> tuple[list[Row], list[str]]:
     """Parse ``jobid|state|node|name`` rows, tolerating login-shell banners.
 
     Chatty ``.bashrc`` files prefix real output with lines like
-    ``XAUTHORITY: /home/u/.Xauthority`` or ``DISPLAY: 1.2.3.4:0``. Like
+    ``XAUTHORITY: /example/remote-user/.Xauthority`` or ``DISPLAY: 1.2.3.4:0``. Like
     ``_reservation._parse_squeue_state_node``, we never assume line 1 is
     data: a line counts only when its leading field is a digit job-id
     (optionally ``<id>.<step>`` / ``<id>_<arrayidx>``).

@@ -386,3 +386,13 @@ def test_two_records_of_the_same_submission_stay_ambiguous():
     result = grid_engine_accounting(text, "123", _SUBMITTED)
     # Assert
     assert result.state == "unknown"
+
+
+@pytest.mark.parametrize("read,old,new", _REUSED)
+def test_a_later_reused_number_cannot_supply_an_old_handles_result(read, old, new):
+    # Arrange
+    submitted_at = "2024-02-01T00:00:00+00:00"
+    # Act
+    result = read(new, "123", submitted_at)
+    # Assert
+    assert result.state == "unknown"

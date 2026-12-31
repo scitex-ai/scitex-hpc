@@ -4,7 +4,7 @@
 watch confirms that itself at runtime:
 
 ```
-path=/home/example-user/.dotfiles/src/.gitconfig
+path=~/.dotfiles/src/.gitconfig
 ```
 
 So a CI job running `git config --global --add safe.directory <path>` writes into

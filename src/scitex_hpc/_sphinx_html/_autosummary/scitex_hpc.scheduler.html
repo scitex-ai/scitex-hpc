@@ -1,0 +1,776 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scitex_hpc.scheduler &mdash; scitex-hpc 0.15.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+
+
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=3f2861e3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="CLI Reference" href="../cli_reference.html" />
+    <link rel="prev" title="scitex_hpc.places" href="scitex_hpc.places.html" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+
+          <a href="../index.html" class="icon icon-home">
+            scitex-hpc
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="scitex_hpc.html">scitex_hpc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scitex_hpc.places.html">scitex_hpc.places</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">scitex_hpc.scheduler</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.BatchRequest"><code class="docutils literal notranslate"><span class="pre">BatchRequest</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.BatchRequest.argv"><code class="docutils literal notranslate"><span class="pre">BatchRequest.argv</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.BatchRequest.cpus"><code class="docutils literal notranslate"><span class="pre">BatchRequest.cpus</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.BatchRequest.gpus"><code class="docutils literal notranslate"><span class="pre">BatchRequest.gpus</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.BatchRequest.memory_mib"><code class="docutils literal notranslate"><span class="pre">BatchRequest.memory_mib</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.BatchRequest.priority"><code class="docutils literal notranslate"><span class="pre">BatchRequest.priority</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.BatchRequest.walltime_seconds"><code class="docutils literal notranslate"><span class="pre">BatchRequest.walltime_seconds</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.BatchRequest.working_directory"><code class="docutils literal notranslate"><span class="pre">BatchRequest.working_directory</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.Charge"><code class="docutils literal notranslate"><span class="pre">Charge</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.Charge.least"><code class="docutils literal notranslate"><span class="pre">Charge.least</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.Charge.most"><code class="docutils literal notranslate"><span class="pre">Charge.most</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.Charge.rule"><code class="docutils literal notranslate"><span class="pre">Charge.rule</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.ComputeClient"><code class="docutils literal notranslate"><span class="pre">ComputeClient</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ComputeClient.cancel"><code class="docutils literal notranslate"><span class="pre">ComputeClient.cancel()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ComputeClient.capabilities"><code class="docutils literal notranslate"><span class="pre">ComputeClient.capabilities()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ComputeClient.fetch"><code class="docutils literal notranslate"><span class="pre">ComputeClient.fetch()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ComputeClient.logs"><code class="docutils literal notranslate"><span class="pre">ComputeClient.logs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ComputeClient.plan"><code class="docutils literal notranslate"><span class="pre">ComputeClient.plan()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ComputeClient.status"><code class="docutils literal notranslate"><span class="pre">ComputeClient.status()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ComputeClient.submit"><code class="docutils literal notranslate"><span class="pre">ComputeClient.submit()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile"><code class="docutils literal notranslate"><span class="pre">HostProfile</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.account"><code class="docutils literal notranslate"><span class="pre">HostProfile.account</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.bundle"><code class="docutils literal notranslate"><span class="pre">HostProfile.bundle</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.dialect"><code class="docutils literal notranslate"><span class="pre">HostProfile.dialect</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.host"><code class="docutils literal notranslate"><span class="pre">HostProfile.host</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.max_walltime_seconds"><code class="docutils literal notranslate"><span class="pre">HostProfile.max_walltime_seconds</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.module_init"><code class="docutils literal notranslate"><span class="pre">HostProfile.module_init</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.modules"><code class="docutils literal notranslate"><span class="pre">HostProfile.modules</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.partition"><code class="docutils literal notranslate"><span class="pre">HostProfile.partition</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.priority_default"><code class="docutils literal notranslate"><span class="pre">HostProfile.priority_default</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.priority_range"><code class="docutils literal notranslate"><span class="pre">HostProfile.priority_range</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile.scheduler"><code class="docutils literal notranslate"><span class="pre">HostProfile.scheduler</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle"><code class="docutils literal notranslate"><span class="pre">JobHandle</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle.cluster"><code class="docutils literal notranslate"><span class="pre">JobHandle.cluster</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle.host"><code class="docutils literal notranslate"><span class="pre">JobHandle.host</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle.native_id"><code class="docutils literal notranslate"><span class="pre">JobHandle.native_id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle.scheduler"><code class="docutils literal notranslate"><span class="pre">JobHandle.scheduler</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle.stderr_path"><code class="docutils literal notranslate"><span class="pre">JobHandle.stderr_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle.stdout_path"><code class="docutils literal notranslate"><span class="pre">JobHandle.stdout_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle.submitted_at"><code class="docutils literal notranslate"><span class="pre">JobHandle.submitted_at</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs"><code class="docutils literal notranslate"><span class="pre">JobLogs</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs.max_bytes"><code class="docutils literal notranslate"><span class="pre">JobLogs.max_bytes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs.stderr"><code class="docutils literal notranslate"><span class="pre">JobLogs.stderr</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs.stderr_bytes"><code class="docutils literal notranslate"><span class="pre">JobLogs.stderr_bytes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs.stderr_path"><code class="docutils literal notranslate"><span class="pre">JobLogs.stderr_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs.stdout"><code class="docutils literal notranslate"><span class="pre">JobLogs.stdout</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs.stdout_bytes"><code class="docutils literal notranslate"><span class="pre">JobLogs.stdout_bytes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs.stdout_path"><code class="docutils literal notranslate"><span class="pre">JobLogs.stdout_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs.truncated"><code class="docutils literal notranslate"><span class="pre">JobLogs.truncated</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.JobState"><code class="docutils literal notranslate"><span class="pre">JobState</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobState.CANCELLED"><code class="docutils literal notranslate"><span class="pre">JobState.CANCELLED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobState.FAILED"><code class="docutils literal notranslate"><span class="pre">JobState.FAILED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobState.QUEUED"><code class="docutils literal notranslate"><span class="pre">JobState.QUEUED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobState.RUNNING"><code class="docutils literal notranslate"><span class="pre">JobState.RUNNING</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobState.SUCCEEDED"><code class="docutils literal notranslate"><span class="pre">JobState.SUCCEEDED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobState.UNKNOWN"><code class="docutils literal notranslate"><span class="pre">JobState.UNKNOWN</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.JobStatus"><code class="docutils literal notranslate"><span class="pre">JobStatus</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobStatus.exit_code"><code class="docutils literal notranslate"><span class="pre">JobStatus.exit_code</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobStatus.native_state"><code class="docutils literal notranslate"><span class="pre">JobStatus.native_state</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobStatus.observed_at"><code class="docutils literal notranslate"><span class="pre">JobStatus.observed_at</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobStatus.reason"><code class="docutils literal notranslate"><span class="pre">JobStatus.reason</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.JobStatus.state"><code class="docutils literal notranslate"><span class="pre">JobStatus.state</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.ResourceBundle"><code class="docutils literal notranslate"><span class="pre">ResourceBundle</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ResourceBundle.cpus"><code class="docutils literal notranslate"><span class="pre">ResourceBundle.cpus</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ResourceBundle.gpus"><code class="docutils literal notranslate"><span class="pre">ResourceBundle.gpus</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ResourceBundle.memory_mib"><code class="docutils literal notranslate"><span class="pre">ResourceBundle.memory_mib</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.ResourceBundle.resource_type"><code class="docutils literal notranslate"><span class="pre">ResourceBundle.resource_type</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionError"><code class="docutils literal notranslate"><span class="pre">SubmissionError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.allocation_observed"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.allocation_observed</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.billing_account"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.billing_account</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.charge"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.charge</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.command"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.command</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.dialect"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.dialect</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.directive_prefix"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.directive_prefix</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.host"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.host</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.name"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.planned"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.planned</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.requested"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.requested</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.resource_type"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.resource_type</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.scheduler"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.scheduler</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.stderr_path"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.stderr_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.stdout_path"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.stdout_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan.warnings"><code class="docutils literal notranslate"><span class="pre">SubmissionPlan.warnings</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.compute_cancel"><code class="docutils literal notranslate"><span class="pre">compute_cancel()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.compute_plan"><code class="docutils literal notranslate"><span class="pre">compute_plan()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.compute_status"><code class="docutils literal notranslate"><span class="pre">compute_status()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.compute_submit"><code class="docutils literal notranslate"><span class="pre">compute_submit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scitex_hpc.scheduler.load_profile"><code class="docutils literal notranslate"><span class="pre">load_profile()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../cli_reference.html">CLI Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">scitex-hpc</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+      <li class="breadcrumb-item active">scitex_hpc.scheduler</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+
+  <section id="module-scitex_hpc.scheduler">
+<span id="scitex-hpc-scheduler"></span><h1>scitex_hpc.scheduler<a class="headerlink" href="#module-scitex_hpc.scheduler" title="Link to this heading"></a></h1>
+<p>Scheduler-neutral single-node batch operations; no live site admission implied.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.BatchRequest">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">BatchRequest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">argv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">working_directory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpus</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_mib</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gpus</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">walltime_seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.BatchRequest" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>One process on one node; CPU/memory/GPU values are minimum resources.</p>
+<p>Pass an argument vector. Intentional shell scripts must explicitly request
+a shell, e.g. (‘bash’, ‘-lc’, script). No argument is interpreted as a
+scheduler option or directive. Arrays, MPI and dependencies are not implied.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.BatchRequest.argv">
+<span class="sig-name descname"><span class="pre">argv</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#scitex_hpc.scheduler.BatchRequest.argv" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.BatchRequest.cpus">
+<span class="sig-name descname"><span class="pre">cpus</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#scitex_hpc.scheduler.BatchRequest.cpus" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.BatchRequest.gpus">
+<span class="sig-name descname"><span class="pre">gpus</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#scitex_hpc.scheduler.BatchRequest.gpus" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.BatchRequest.memory_mib">
+<span class="sig-name descname"><span class="pre">memory_mib</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1024</span></span><a class="headerlink" href="#scitex_hpc.scheduler.BatchRequest.memory_mib" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.BatchRequest.priority">
+<span class="sig-name descname"><span class="pre">priority</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><span class="pre">Optional</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.BatchRequest.priority" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.BatchRequest.walltime_seconds">
+<span class="sig-name descname"><span class="pre">walltime_seconds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">60</span></span><a class="headerlink" href="#scitex_hpc.scheduler.BatchRequest.walltime_seconds" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.BatchRequest.working_directory">
+<span class="sig-name descname"><span class="pre">working_directory</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.BatchRequest.working_directory" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.Charge">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">Charge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">most</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">least</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.Charge" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Points for one job: <code class="docutils literal notranslate"><span class="pre">most</span></code> if it uses all booked time, <code class="docutils literal notranslate"><span class="pre">least</span></code> if it ends at once.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.Charge.least">
+<span class="sig-name descname"><span class="pre">least</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.Charge.least" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.Charge.most">
+<span class="sig-name descname"><span class="pre">most</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.Charge.most" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.Charge.rule">
+<span class="sig-name descname"><span class="pre">rule</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.Charge.rule" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ComputeClient">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">ComputeClient</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">runner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">syncer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ComputeClient" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Single-node batch lifecycle with explicit host/scheduler selection.</p>
+<p>Does not modify legacy Slurm reservations, stage files, read credentials,
+auto-resubmit, or claim site admission. The runner injection uses the
+existing scitex-ssh exec_remote signature and is useful for offline tests.</p>
+<p>Every call goes through the site policy (<code class="docutils literal notranslate"><span class="pre">scitex_hpc.site_policy</span></code>): a
+host that belongs to a registered site is checked against its limits and
+recorded in the shared ledger first, and a refusal raises
+<code class="docutils literal notranslate"><span class="pre">PolicyViolation</span></code> – the command was NOT sent.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ComputeClient.cancel">
+<span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ComputeClient.cancel" title="Link to this definition"></a></dt>
+<dd><p>Request cancellation; return does not certify terminal job state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ComputeClient.capabilities">
+<span class="sig-name descname"><span class="pre">capabilities</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ComputeClient.capabilities" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ComputeClient.fetch">
+<span class="sig-name descname"><span class="pre">fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_dir</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ComputeClient.fetch" title="Link to this definition"></a></dt>
+<dd><p>Pull a remote result directory to <code class="docutils literal notranslate"><span class="pre">local_dir</span></code> (rsync, no delete).</p>
+<p>Transfer only: the caller verifies content (e.g. a manifest of SHA-256).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ComputeClient.logs">
+<span class="sig-name descname"><span class="pre">logs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ComputeClient.logs" title="Link to this definition"></a></dt>
+<dd><p>Read the tail of the job’s stdout/stderr; a not-yet-written file is None.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#scitex_hpc.scheduler.JobLogs" title="scitex_hpc.scheduler._models.JobLogs"><code class="xref py py-class docutils literal notranslate"><span class="pre">JobLogs</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ComputeClient.plan">
+<span class="sig-name descname"><span class="pre">plan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ComputeClient.plan" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan" title="scitex_hpc.scheduler._plan.SubmissionPlan"><code class="xref py py-class docutils literal notranslate"><span class="pre">SubmissionPlan</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ComputeClient.status">
+<span class="sig-name descname"><span class="pre">status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ComputeClient.status" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#scitex_hpc.scheduler.JobStatus" title="scitex_hpc.scheduler._models.JobStatus"><code class="xref py py-class docutils literal notranslate"><span class="pre">JobStatus</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ComputeClient.submit">
+<span class="sig-name descname"><span class="pre">submit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ComputeClient.submit" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle" title="scitex_hpc.scheduler._models.JobHandle"><code class="xref py py-class docutils literal notranslate"><span class="pre">JobHandle</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">HostProfile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheduler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">account</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bundle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_walltime_seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module_init</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modules</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dialect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority_default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Explicit SSH alias and scheduler settings; contains no credentials.</p>
+<p>The supported TSUBAME Grid Engine dialect requires an account/group and
+a configured bundle. Requests
+describe resource minima; the chosen bundle is the explicit allocation
+ceiling, not an automatically selected or silently enlarged resource type.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.account">
+<span class="sig-name descname"><span class="pre">account</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.account" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.bundle">
+<span class="sig-name descname"><span class="pre">bundle</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#scitex_hpc.scheduler.ResourceBundle" title="scitex_hpc.scheduler._models.ResourceBundle"><span class="pre">ResourceBundle</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.bundle" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.dialect">
+<span class="sig-name descname"><span class="pre">dialect</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.dialect" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.host">
+<span class="sig-name descname"><span class="pre">host</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.host" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.max_walltime_seconds">
+<span class="sig-name descname"><span class="pre">max_walltime_seconds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.max_walltime_seconds" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.module_init">
+<span class="sig-name descname"><span class="pre">module_init</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.module_init" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.modules">
+<span class="sig-name descname"><span class="pre">modules</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.modules" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.partition">
+<span class="sig-name descname"><span class="pre">partition</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.partition" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.priority_default">
+<span class="sig-name descname"><span class="pre">priority_default</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.priority_default" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.priority_range">
+<span class="sig-name descname"><span class="pre">priority_range</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.priority_range" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.HostProfile.scheduler">
+<span class="sig-name descname"><span class="pre">scheduler</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.HostProfile.scheduler" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobHandle">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">JobHandle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheduler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">native_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cluster</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdout_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stderr_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">submitted_at</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.JobHandle" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A batch job identity scoped to an SSH host and scheduler.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobHandle.cluster">
+<span class="sig-name descname"><span class="pre">cluster</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobHandle.cluster" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobHandle.host">
+<span class="sig-name descname"><span class="pre">host</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobHandle.host" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobHandle.native_id">
+<span class="sig-name descname"><span class="pre">native_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobHandle.native_id" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobHandle.scheduler">
+<span class="sig-name descname"><span class="pre">scheduler</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobHandle.scheduler" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobHandle.stderr_path">
+<span class="sig-name descname"><span class="pre">stderr_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobHandle.stderr_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobHandle.stdout_path">
+<span class="sig-name descname"><span class="pre">stdout_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobHandle.stdout_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobHandle.submitted_at">
+<span class="sig-name descname"><span class="pre">submitted_at</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobHandle.submitted_at" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">JobLogs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stdout</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stderr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdout_bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stderr_bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdout_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stderr_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Tail of a job’s scheduler stdout/stderr; None means not written yet.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs.max_bytes">
+<span class="sig-name descname"><span class="pre">max_bytes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs.max_bytes" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs.stderr">
+<span class="sig-name descname"><span class="pre">stderr</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs.stderr" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs.stderr_bytes">
+<span class="sig-name descname"><span class="pre">stderr_bytes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs.stderr_bytes" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs.stderr_path">
+<span class="sig-name descname"><span class="pre">stderr_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs.stderr_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs.stdout">
+<span class="sig-name descname"><span class="pre">stdout</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs.stdout" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs.stdout_bytes">
+<span class="sig-name descname"><span class="pre">stdout_bytes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs.stdout_bytes" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs.stdout_path">
+<span class="sig-name descname"><span class="pre">stdout_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs.stdout_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobLogs.truncated">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">truncated</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobLogs.truncated" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobState">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">JobState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.JobState" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobState.CANCELLED">
+<span class="sig-name descname"><span class="pre">CANCELLED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'cancelled'</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobState.CANCELLED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobState.FAILED">
+<span class="sig-name descname"><span class="pre">FAILED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'failed'</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobState.FAILED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobState.QUEUED">
+<span class="sig-name descname"><span class="pre">QUEUED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'queued'</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobState.QUEUED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobState.RUNNING">
+<span class="sig-name descname"><span class="pre">RUNNING</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'running'</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobState.RUNNING" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobState.SUCCEEDED">
+<span class="sig-name descname"><span class="pre">SUCCEEDED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'succeeded'</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobState.SUCCEEDED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobState.UNKNOWN">
+<span class="sig-name descname"><span class="pre">UNKNOWN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'unknown'</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobState.UNKNOWN" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobStatus">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">JobStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">native_state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exit_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reason</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observed_at</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.JobStatus" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobStatus.exit_code">
+<span class="sig-name descname"><span class="pre">exit_code</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobStatus.exit_code" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobStatus.native_state">
+<span class="sig-name descname"><span class="pre">native_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobStatus.native_state" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobStatus.observed_at">
+<span class="sig-name descname"><span class="pre">observed_at</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobStatus.observed_at" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobStatus.reason">
+<span class="sig-name descname"><span class="pre">reason</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#scitex_hpc.scheduler.JobStatus.reason" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.JobStatus.state">
+<span class="sig-name descname"><span class="pre">state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#scitex_hpc.scheduler.JobState" title="scitex_hpc.scheduler._models.JobState"><span class="pre">JobState</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.JobStatus.state" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ResourceBundle">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">ResourceBundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resource_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpus</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_mib</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gpus</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.ResourceBundle" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Operator-verified Grid Engine allocation; sizes are per bundle unit.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ResourceBundle.cpus">
+<span class="sig-name descname"><span class="pre">cpus</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.ResourceBundle.cpus" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ResourceBundle.gpus">
+<span class="sig-name descname"><span class="pre">gpus</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#scitex_hpc.scheduler.ResourceBundle.gpus" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ResourceBundle.memory_mib">
+<span class="sig-name descname"><span class="pre">memory_mib</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.ResourceBundle.memory_mib" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.ResourceBundle.resource_type">
+<span class="sig-name descname"><span class="pre">resource_type</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.ResourceBundle.resource_type" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">SubmissionError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">outcome</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a></p>
+<p>A submission was refused or its outcome is unknown; never auto-retry.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">SubmissionPlan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheduler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">command</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requested</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planned</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warnings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdout_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stderr_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">billing_account</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allocation_observed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dialect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">directive_prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">charge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.allocation_observed">
+<span class="sig-name descname"><span class="pre">allocation_observed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.allocation_observed" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.billing_account">
+<span class="sig-name descname"><span class="pre">billing_account</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.billing_account" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.charge">
+<span class="sig-name descname"><span class="pre">charge</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#scitex_hpc.scheduler.Charge" title="scitex_hpc.scheduler._charge.Charge"><span class="pre">Charge</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.charge" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.command">
+<span class="sig-name descname"><span class="pre">command</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.command" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.dialect">
+<span class="sig-name descname"><span class="pre">dialect</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.dialect" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.directive_prefix">
+<span class="sig-name descname"><span class="pre">directive_prefix</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.directive_prefix" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.host">
+<span class="sig-name descname"><span class="pre">host</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.host" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.name" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.planned">
+<span class="sig-name descname"><span class="pre">planned</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.planned" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.requested">
+<span class="sig-name descname"><span class="pre">requested</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.requested" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.resource_type">
+<span class="sig-name descname"><span class="pre">resource_type</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.resource_type" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.scheduler">
+<span class="sig-name descname"><span class="pre">scheduler</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.scheduler" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.stderr_path">
+<span class="sig-name descname"><span class="pre">stderr_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.stderr_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.stdout_path">
+<span class="sig-name descname"><span class="pre">stdout_path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.stdout_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.SubmissionPlan.warnings">
+<span class="sig-name descname"><span class="pre">warnings</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#scitex_hpc.scheduler.SubmissionPlan.warnings" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.compute_cancel">
+<span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">compute_cancel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">job</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">runner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.compute_cancel" title="Link to this definition"></a></dt>
+<dd><p>Request cancellation of the identified job without automatic retry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.compute_plan">
+<span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">compute_plan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.compute_plan" title="Link to this definition"></a></dt>
+<dd><p>Resolve a batch plan without connecting to a host or submitting work.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#scitex_hpc.scheduler.SubmissionPlan" title="scitex_hpc.scheduler._plan.SubmissionPlan"><code class="xref py py-class docutils literal notranslate"><span class="pre">SubmissionPlan</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.compute_status">
+<span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">compute_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">job</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">runner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.compute_status" title="Link to this definition"></a></dt>
+<dd><p>Observe normalized state and original accounting/exit evidence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#scitex_hpc.scheduler.JobStatus" title="scitex_hpc.scheduler._models.JobStatus"><code class="xref py py-class docutils literal notranslate"><span class="pre">JobStatus</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.compute_submit">
+<span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">compute_submit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.compute_submit" title="Link to this definition"></a></dt>
+<dd><p>Submit once; return a domain handle, never a transport JSON envelope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#scitex_hpc.scheduler.JobHandle" title="scitex_hpc.scheduler._models.JobHandle"><code class="xref py py-class docutils literal notranslate"><span class="pre">JobHandle</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scitex_hpc.scheduler.load_profile">
+<span class="sig-prename descclassname"><span class="pre">scitex_hpc.scheduler.</span></span><span class="sig-name descname"><span class="pre">load_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_hpc.scheduler.load_profile" title="Link to this definition"></a></dt>
+<dd><p>Load profiles.NAME; explicit path &gt; SCITEX_HPC_CONFIG &gt; user HPC config.</p>
+<p>This extends the existing HPC file with a profiles mapping, without
+changing legacy JobConfig resolution. Host values reference SSH aliases;
+this is not another host inventory or a credentials store.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#scitex_hpc.scheduler.HostProfile" title="scitex_hpc.scheduler._models.HostProfile"><code class="xref py py-class docutils literal notranslate"><span class="pre">HostProfile</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="scitex_hpc.places.html" class="btn btn-neutral float-left" title="scitex_hpc.places" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../cli_reference.html" class="btn btn-neutral float-right" title="CLI Reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, SciTeX.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+</body>
+</html>

@@ -6,7 +6,9 @@ plus a healthy fixture. The network wrapper ``check_inode_quota`` is thin.
 
 from __future__ import annotations
 
-from scitex_hpc._quota import parse_df_inodes
+import subprocess
+
+from scitex_hpc._quota import _inode_command, parse_df_inodes
 
 # Real output, example names: a project fileset AT the inode wall (2026-07-06).
 _DF_AT_WALL = (
@@ -82,3 +84,15 @@ def test_parse_df_inodes_returns_none_on_garbage():
     parsed = parse_df_inodes(stdout)
     # Assert
     assert parsed is None
+
+
+def test_inode_query_accepts_a_path_with_spaces(tmp_path):
+    # Arrange
+    directory = tmp_path / "project space"
+    directory.mkdir()
+    # Act
+    result = subprocess.run(
+        ["bash", "-c", _inode_command(str(directory))], capture_output=True, check=False
+    )
+    # Assert
+    assert result.returncode == 0

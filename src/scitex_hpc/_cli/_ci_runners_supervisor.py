@@ -44,7 +44,7 @@ from . import _ci_runners_common as _common
 @click.option("--cpus", type=int, default=32, help="cores for the whole fleet.")
 @click.option("--mem", default="128G", help="RAM for the whole fleet.")
 @click.option("--time", "time_", default="7-0", help="walltime (cap: 7d cascade).")
-@click.option("--account", default="punim2354", help="SLURM account.")
+@click.option("--account", envvar="SLURM_ACCOUNT", help="Slurm account.")
 @click.option("--qos", default="publiccpu", help="SLURM QOS.")
 @click.option(
     "--confirm",

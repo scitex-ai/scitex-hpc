@@ -7,7 +7,7 @@ while the deployed bytes never move — and nothing ever says otherwise.
 
 Measured on Spartan, 2026-08-30::
 
-    /home/example-user/.venv/bin/scitex-hpc
+    ~/.venv/bin/scitex-hpc
       -> __editable__.scitex_hpc-0.8.3.pth
       -> /shared/projects/example-project/example-user/scitex-hpc
 

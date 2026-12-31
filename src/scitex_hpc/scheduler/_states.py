@@ -46,8 +46,8 @@ def _site_time(text: str) -> datetime | None:
 def _of_this_submission(records: list, submitted_at: str | None) -> list:
     """Keep the records of one submission; ``records`` are ``(time text, record)``.
 
-    Schedulers reuse job numbers. With ``submitted_at`` known, older records belong
-    to an earlier job, and of the rest the first submission is this one. Without it
+    Schedulers reuse job numbers. With ``submitted_at`` known, only records within
+    the clock margin could belong to that submission. Keep the first such time. Without it
     the newest submission counts. Several records with the same submit time stay
     together, and so stay ambiguous. A record without a readable submit time is
     kept, as nothing shows that it is another job's.
@@ -55,8 +55,12 @@ def _of_this_submission(records: list, submitted_at: str | None) -> list:
     dated = [(_site_time(text), record) for text, record in records]
     if submitted_at is not None:
         submitted = datetime.fromisoformat(submitted_at).astimezone(timezone.utc)
-        oldest = submitted.replace(tzinfo=None) - _CLOCK_MARGIN
-        dated = [(at, record) for at, record in dated if at is None or at >= oldest]
+        local_comparison = submitted.replace(tzinfo=None)
+        oldest = local_comparison - _CLOCK_MARGIN
+        newest = local_comparison + _CLOCK_MARGIN
+        dated = [
+            (at, record) for at, record in dated if at is None or oldest <= at <= newest
+        ]
     if dated and all(at is not None for at, _ in dated):
         own = (max if submitted_at is None else min)(at for at, _ in dated)
         dated = [(at, record) for at, record in dated if at == own]
